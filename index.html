@@ -619,7 +619,7 @@ function telaInicio() {
     }
   }
   const h = new Date().getHours();
-  const humor = (h >= 23 || h < 6) ? 'dormindo' : nivelMax === 2 ? 'triste' : estouro ? 'bravo' : (nivelMax === 1 || perto) ? 'preocupado' : 'feliz';
+  const humor = (h >= 23 || h < 6) ? 'dormindo' : nivelMax === 2 ? 'triste' : (nivelMax === 1 || perto) ? 'preocupado' : 'feliz';
   if (humor !== humorAtual) { humorAtual = humor; fraseAtual = sortear(FRASES[humor]); }
 
   const dias = {}; for (const c of abertas) { const d = dia(mesDe(c)).getDate(); (dias[d] ||= []).push(c); }
@@ -1554,7 +1554,8 @@ const qtdTxt = q => Number.isInteger(q) ? String(q) : String(q).replace('.', ','
 const AS_PARADAS = new Set('janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro anterior quanto gastei gasto gastos gastar com em no na de do da o a os as mes passado este esse neste nesse foi fui eu meu minha meus minhas que qual quais e para por paguei pago pagar falta mostre me diga total valor'.split(' '));
 const AS_MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const AS_SUG = ['Quanto gastei este mês?', 'Quanto falta pagar?', 'Minhas parcelas', 'Comparar com o mês passado', 'Qual foi o maior gasto?', 'Assinaturas', 'Cobrança duplicada?', 'Resumo do mês'];
-let asConv = [];
+let asConv = [], asM = null;
+const asMes = () => asM ?? (asM = mesInicial());
 const asYm = ms => ymOf(new Date(ms));
 const asGasto = l => l.tipo !== 'entrada' && l.tipo !== 'fatura' && l.tipo !== 'ignorar';
 const asCat = l => l.categoria || 'Sem categoria';
@@ -1587,9 +1588,10 @@ function asAlertas(n, lanc = S.lanc, hoje = new Date()) {
   const rec = lanc.filter(l => (l.tipo === 'compra' || l.tipo === 'saida') && l.valor > 0 && !l.serie && !(l.parcelas > 1) && l.data >= lim && l.local).sort((a, b) => a.data - b.data), vistos = new Set();
   for (let i = 0; i < rec.length; i++) for (let j = i + 1; j < rec.length; j++) {
     const a = rec[i], b = rec[j];
-    if (normCp(a.local) !== normCp(b.local) || cent(a.valor) !== cent(b.valor) || (b.data - a.data) / 86400000 > 3) continue;
+    if (normCp(a.local) !== normCp(b.local) || cent(a.valor) !== cent(b.valor) || a.valor < 5 || fdata(a.data) !== fdata(b.data)) continue;
+    if (['pix', 'iof', 'tarifa', 'transferencia', 'saque', 'ted ', 'doc '].some(x => normCp(a.local).includes(x))) continue;
     const k = normCp(a.local) + a.valor; if (vistos.has(k)) continue; vistos.add(k);
-    out.push(`🔁 Possível cobrança duplicada: ${a.local} ${money(a.valor)} em ${fdata(a.data).slice(0, 5)} e ${fdata(b.data).slice(0, 5)}.`);
+    out.push(`🔁 Possível cobrança duplicada: ${a.local} ${money(a.valor)} duas vezes em ${fdata(a.data).slice(0, 5)}.`);
   }
   const atual = {}; for (const l of asGastosDe(n, lanc)) atual[asCat(l)] = (atual[asCat(l)] || 0) + l.valor;
   for (const [c, v] of Object.entries(atual).sort((a, b) => b[1] - a[1])) {
@@ -1611,8 +1613,8 @@ function asResumo(n, lanc = S.lanc) {
   const ant = asSoma(asGastosDe(n - 1, lanc)); if (ant > 0) { const d = Math.round((tot / ant - 1) * 100); t += d >= 0 ? ` Isso é ${d}% a mais que no mês passado.` : ` Isso é ${-d}% a menos que no mês passado.`; }
   return t;
 }
-function asResponder(pergunta, base = ymOf(new Date()), lanc = S.lanc) {
-  const q = normCp(pergunta); if (!q) return 'Digite uma pergunta ou toque em uma das sugestões.';
+function asResponder(pergunta, base = asMes(), lanc = S.lanc) {
+  const q = normCp(pergunta).replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim(); if (!q) return 'Digite uma pergunta ou toque em uma das sugestões.';
   let m = base; const pq = q.split(' '), i = AS_MESES.findIndex(x => pq.includes(x));
   if (q.includes('passado') || q.includes('anterior')) m = base - 1; else if (i >= 0) { m = ymOf(new Date(ymAno(base), i, 1)); if (m > base) m -= 12; }
   let g = asGastosDe(m, lanc), tot = asSoma(g), nm = cap(ymNome(m));
@@ -1649,9 +1651,11 @@ function asPerguntar(p) {
   if (o) o.innerHTML = asConv.map(asHtml).join(''); if (e) e.value = '';
 }
 function telaAssistente() {
-  const n = ymOf(new Date()), al = asAlertas(n);
+  const n = asMes(), al = asAlertas(n);
   return `${voltarCfg()}<div class="titulo" style="margin-top:0">🧠 Pergunte ao Anota Aí</div>
   <div class="mut">Responde sobre as suas contas, direto no navegador, sem enviar nada para fora.</div>
+  <div class="mut" style="margin-top:8px"><b>Sobre qual mês você quer saber?</b></div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:4px 0"><button class="btn sec" style="width:auto" data-act="asMes" data-d="-1">◀</button><b style="font-size:18px">${esc(cap(ymNome(n)))}</b><button class="btn sec" style="width:auto" data-act="asMes" data-d="1">▶</button></div>
   <div class="card"><b>📝 Resumo de ${esc(cap(ymNome(n)))}</b><div style="margin-top:4px">${esc(asResumo(n))}</div></div>
   <div class="card"><b>🔔 Alertas</b>${al.length ? al.map(a => `<div style="margin-top:4px">${esc(a)}</div>`).join('') : '<div style="margin-top:4px">Nenhum alerta. Tudo dentro do normal. ✅</div>'}</div>
   <div class="mut" style="margin-top:8px"><b>Toque numa pergunta:</b></div>
@@ -2023,6 +2027,23 @@ function telaJogos() {
 
 const ABAS = [['inicio', '🏠', 'Início'], ['contas', '📅', 'Contas'], ['bancos', '🏦', 'Bancos'], ['cartoes', '💳', 'Cartões'], ['jogos', '🎮', 'Jogos'], ['config', '⚙️', 'Config.']];
 let pronto = false;
+// ---------- robozinho flutuante (só no Início, arrastável) ----------
+function atualizarRobo() {
+  let r = document.getElementById('robo');
+  if (!r) {
+    r = document.createElement('div'); r.id = 'robo'; r.textContent = '🤖'; r.title = 'Pergunte ao Anota Aí'; r.setAttribute('role', 'button'); r.setAttribute('aria-label', 'Pergunte ao Anota Aí');
+    r.style.cssText = 'position:fixed;width:42px;height:42px;border-radius:50%;background:var(--card);border:1px solid var(--lin);box-shadow:0 2px 8px #0003;display:none;align-items:center;justify-content:center;font-size:22px;z-index:40;touch-action:none;cursor:grab;user-select:none';
+    let pos = null; try { pos = JSON.parse(localStorage.getItem('robo') || 'null'); } catch (e) {}
+    const poe = (x, y) => { x = Math.max(4, Math.min(innerWidth - 46, x)); y = Math.max(4, Math.min(innerHeight - 46, y)); r.style.left = x + 'px'; r.style.top = y + 'px'; return [x, y]; };
+    poe(pos ? pos[0] : innerWidth - 54, pos ? pos[1] : innerHeight - 150);
+    let ini = null, mov = false;
+    r.addEventListener('pointerdown', e => { ini = [e.clientX, e.clientY, parseFloat(r.style.left), parseFloat(r.style.top)]; mov = false; r.setPointerCapture(e.pointerId); });
+    r.addEventListener('pointermove', e => { if (!ini) return; const dx = e.clientX - ini[0], dy = e.clientY - ini[1]; if (Math.abs(dx) + Math.abs(dy) > 6) mov = true; if (mov) poe(ini[2] + dx, ini[3] + dy); });
+    r.addEventListener('pointerup', e => { if (!ini) return; ini = null; if (mov) { try { localStorage.setItem('robo', JSON.stringify([parseFloat(r.style.left), parseFloat(r.style.top)])); } catch (er) {} } else { aba = 'config'; cfgSub = 'assistente'; render(); window.scrollTo(0, 0); } });
+    document.body.appendChild(r);
+  }
+  r.style.display = (user && pronto && aba === 'inicio' && !document.querySelector('.dlg, .tela-jogo')) ? 'flex' : 'none';
+}
 function render() {
   if (!user || !pronto || document.querySelector('.dlg, .tela-jogo')) return;
   if (document.activeElement && ['cp_novo', 'as_q'].includes(document.activeElement.id)) return; // não apaga o que está sendo digitado // não redesenha por cima de janela aberta
@@ -2038,6 +2059,7 @@ function render() {
     <button class="fab" data-act="fab" aria-label="${esc(rotuloLancar())}">+ ${esc(rotuloLancar(true))}</button>
     <nav class="baixo">${ABAS.map(([k, i, n]) => `<button data-act="aba" data-aba="${k}" class="${aba === k ? 'on' : ''}"><span>${i}</span>${n}</button>`).join('')}</nav>`;
   window.scrollTo(0, y);
+  atualizarRobo();
 }
 $app.addEventListener('focusout', e => { if (['cp_novo', 'as_q'].includes(e.target.id)) setTimeout(render, 150); });
 $app.addEventListener('input', e => { if (e.target.id === 'cp_novo') cpSugestoes(); });
@@ -2082,7 +2104,9 @@ $app.addEventListener('click', e => {
   }
   else if (a === 'ajuda') abrirAjuda();
   else if (a === 'asSug') asPerguntar(D.q);
+  else if (a === 'asMes') { asM = asMes() + (+D.d); asConv = []; render(); }
   else if (a === 'asOk') asPerguntar((document.getElementById('as_q') || {}).value);
+  else if (a === 'irAssist') { aba = 'config'; cfgSub = 'assistente'; render(); window.scrollTo(0, 0); }
   else if (a === 'irCompras') { aba = 'config'; cfgSub = 'compras'; render(); window.scrollTo(0, 0); }
   else if (a === 'cpAdd') cpAdd();
   else if (a === 'cpColar') cpColar();
