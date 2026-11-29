@@ -1585,12 +1585,14 @@ function asAssinaturas(lanc = S.lanc) {
 }
 function asAlertas(n, lanc = S.lanc, hoje = new Date()) {
   const out = [], lim = hoje.getTime() - 35 * 86400000;
-  const rec = lanc.filter(l => (l.tipo === 'compra' || l.tipo === 'saida') && l.valor > 0 && !l.serie && !(l.parcelas > 1) && l.data >= lim && l.local).sort((a, b) => a.data - b.data), vistos = new Set();
-  for (let i = 0; i < rec.length; i++) for (let j = i + 1; j < rec.length; j++) {
-    const a = rec[i], b = rec[j];
-    if (normCp(a.local) !== normCp(b.local) || cent(a.valor) !== cent(b.valor) || a.valor < 5 || fdata(a.data) !== fdata(b.data)) continue;
-    if (['pix', 'iof', 'tarifa', 'transferencia', 'saque', 'ted ', 'doc '].some(x => normCp(a.local).includes(x))) continue;
-    const k = normCp(a.local) + a.valor; if (vistos.has(k)) continue; vistos.add(k);
+  const gr = {};
+  for (const l of lanc) {
+    if ((l.tipo !== 'compra' && l.tipo !== 'saida') || l.valor < 5 || l.serie || l.parcelas > 1 || !l.local || l.data < lim) continue;
+    (gr[`${l.local.trim().toLowerCase()}|${cent(l.valor)}|${fdata(l.data)}`] ||= []).push(l);
+  }
+  for (const v of Object.values(gr)) {
+    if (v.length < 2) continue; const a = v[0], nl = normCp(a.local);
+    if (['pix', 'iof', 'tarifa', 'transferencia', 'saque', 'ted ', 'doc '].some(x => nl.includes(x))) continue;
     out.push(`🔁 Possível cobrança duplicada: ${a.local} ${money(a.valor)} duas vezes em ${fdata(a.data).slice(0, 5)}.`);
   }
   const atual = {}; for (const l of asGastosDe(n, lanc)) atual[asCat(l)] = (atual[asCat(l)] || 0) + l.valor;
