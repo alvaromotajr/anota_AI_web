@@ -1550,6 +1550,115 @@ const codCompra = c => [c.id, c.nome.replace(/\|/g, '-'), c.qtd, c.preco, c.ok ?
 const gravarCompras = l => salvarLista('compras', l.map(codCompra)).catch(er => toast('Não consegui: ' + (er.code || er.message)));
 const subCompra = c => cent(c.qtd * c.preco);
 const qtdTxt = q => Number.isInteger(q) ? String(q) : String(q).replace('.', ',');
+// ---------- assistente (sem IA externa, tudo no navegador) ----------
+const AS_PARADAS = new Set('janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro anterior quanto gastei gasto gastos gastar com em no na de do da o a os as mes passado este esse neste nesse foi fui eu meu minha meus minhas que qual quais e para por paguei pago pagar falta mostre me diga total valor'.split(' '));
+const AS_MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const AS_SUG = ['Quanto gastei este mês?', 'Quanto falta pagar?', 'Minhas parcelas', 'Comparar com o mês passado', 'Qual foi o maior gasto?', 'Assinaturas', 'Cobrança duplicada?', 'Resumo do mês'];
+let asConv = [];
+const asYm = ms => ymOf(new Date(ms));
+const asGasto = l => l.tipo !== 'entrada' && l.tipo !== 'fatura' && l.tipo !== 'ignorar';
+const asCat = l => l.categoria || 'Sem categoria';
+const asGastosDe = (n, lanc = S.lanc) => lanc.filter(l => asGasto(l) && asYm(mesDe(l)) === n);
+const asSoma = a => a.reduce((s, l) => s + l.valor, 0);
+const asPend = (n, lanc = S.lanc) => lanc.filter(l => l.tipo === 'conta' && !l.pago && asYm(mesDe(l)) === n);
+function asParcelado(n, lanc = S.lanc) {
+  let total = 0, c = 0, este = 0, prox = 0;
+  for (const l of lanc) {
+    if (l.tipo !== 'compra' || !(l.parcelas > 1)) continue;
+    const por = l.valor / l.parcelas, base = asYm(l.data); let fut = false;
+    for (let k = 0; k < l.parcelas; k++) { const m = base + k; if (m < n) continue; fut = true; total += por; if (m === n) este += por; if (m === n + 1) prox += por; }
+    if (fut) c++;
+  }
+  return { total: cent(total), compras: c, este: cent(este), prox: cent(prox) };
+}
+function asAssinaturas(lanc = S.lanc) {
+  const g = {};
+  for (const l of lanc) if (asGasto(l) && !(l.parcelas > 1) && l.valor > 0 && l.local) (g[normCp(l.local).replace(/\s*\(\d+\/\d+\)$/, '')] ||= []).push(l);
+  const out = [];
+  for (const arr of Object.values(g)) {
+    const porValor = {}; for (const l of arr) (porValor[cent(l.valor)] ||= new Set()).add(asYm(mesDe(l)));
+    const best = Object.entries(porValor).sort((a, b) => b[1].size - a[1].size)[0];
+    if (best && best[1].size >= 3) out.push([arr[0].local, +best[0]]);
+  }
+  return out.sort((a, b) => b[1] - a[1]);
+}
+function asAlertas(n, lanc = S.lanc, hoje = new Date()) {
+  const out = [], lim = hoje.getTime() - 35 * 86400000;
+  const rec = lanc.filter(l => (l.tipo === 'compra' || l.tipo === 'saida') && l.valor > 0 && !l.serie && !(l.parcelas > 1) && l.data >= lim && l.local).sort((a, b) => a.data - b.data), vistos = new Set();
+  for (let i = 0; i < rec.length; i++) for (let j = i + 1; j < rec.length; j++) {
+    const a = rec[i], b = rec[j];
+    if (normCp(a.local) !== normCp(b.local) || cent(a.valor) !== cent(b.valor) || (b.data - a.data) / 86400000 > 3) continue;
+    const k = normCp(a.local) + a.valor; if (vistos.has(k)) continue; vistos.add(k);
+    out.push(`🔁 Possível cobrança duplicada: ${a.local} ${money(a.valor)} em ${fdata(a.data).slice(0, 5)} e ${fdata(b.data).slice(0, 5)}.`);
+  }
+  const atual = {}; for (const l of asGastosDe(n, lanc)) atual[asCat(l)] = (atual[asCat(l)] || 0) + l.valor;
+  for (const [c, v] of Object.entries(atual).sort((a, b) => b[1] - a[1])) {
+    const antes = [1, 2, 3].map(k => asSoma(asGastosDe(n - k, lanc).filter(l => asCat(l) === c))).filter(x => x > 0);
+    if (antes.length < 2) continue; const media = antes.reduce((a, b) => a + b, 0) / antes.length;
+    if (media >= 50 && v > media * 1.4 && v - media >= 50) out.push(`⚠️ ${c}: ${money(v)} neste mês, ${Math.round((v / media - 1) * 100)}% acima da média (${money(media)}).`);
+  }
+  return out.slice(0, 6);
+}
+function asResumo(n, lanc = S.lanc) {
+  const g = asGastosDe(n, lanc); if (!g.length) return `Em ${cap(ymNome(n))} ainda não há gastos lançados.`;
+  const tot = asSoma(g); let t = `Em ${cap(ymNome(n))} você gastou ${money(tot)} em ${g.length} lançamento${g.length > 1 ? 's' : ''}.`;
+  const porCat = {}; for (const l of g) porCat[asCat(l)] = (porCat[asCat(l)] || 0) + l.valor;
+  const top = Object.entries(porCat).sort((a, b) => b[1] - a[1])[0];
+  if (top && tot > 0) t += ` O que mais pesou foi ${top[0]}: ${money(top[1])} (${Math.round(top[1] / tot * 100)}%).`;
+  const ent = asSoma(lanc.filter(l => l.tipo === 'entrada' && asYm(l.data) === n)); if (ent > 0) t += ` Entrou ${money(ent)}.`;
+  const falta = asSoma(asPend(n, lanc)); if (falta > 0) t += ` Ainda falta pagar ${money(falta)} em boletos.`;
+  const p = asParcelado(n, lanc); if (p.compras) t += ` Parcelado: ${money(p.total)} ainda a pagar em ${p.compras} compra${p.compras > 1 ? 's' : ''}; ${money(p.este)} caem neste mês.`;
+  const ant = asSoma(asGastosDe(n - 1, lanc)); if (ant > 0) { const d = Math.round((tot / ant - 1) * 100); t += d >= 0 ? ` Isso é ${d}% a mais que no mês passado.` : ` Isso é ${-d}% a menos que no mês passado.`; }
+  return t;
+}
+function asResponder(pergunta, base = ymOf(new Date()), lanc = S.lanc) {
+  const q = normCp(pergunta); if (!q) return 'Digite uma pergunta ou toque em uma das sugestões.';
+  let m = base; const pq = q.split(' '), i = AS_MESES.findIndex(x => pq.includes(x));
+  if (q.includes('passado') || q.includes('anterior')) m = base - 1; else if (i >= 0) { m = ymOf(new Date(ymAno(base), i, 1)); if (m > base) m -= 12; }
+  let g = asGastosDe(m, lanc), tot = asSoma(g), nm = cap(ymNome(m));
+  if (q.includes('resumo') || q.includes('como estou') || q.includes('como foi')) return asResumo(m, lanc);
+  if (q.includes('parcel')) { const p = asParcelado(base, lanc); return p.compras ? `Você ainda tem ${money(p.total)} a pagar em ${p.compras} compra${p.compras > 1 ? 's' : ''} parcelada${p.compras > 1 ? 's' : ''}. Neste mês caem ${money(p.este)} e no mês que vem ${money(p.prox)}.` : 'Você não tem compras parceladas a pagar. 🎉'; }
+  if (q.includes('assinatura') || q.includes('recorrente') || q.includes('todo mes')) { const a = asAssinaturas(lanc); return a.length ? 'Gastos que se repetem todo mês:\n' + a.map(x => `• ${x[0]}: ${money(x[1])}`).join('\n') + `\nTotal: ${money(a.reduce((s, x) => s + x[1], 0))} por mês.` : 'Não achei gastos que se repetem todo mês com o mesmo valor.'; }
+  if (q.includes('duplicad') || q.includes('repetid') || q.includes('cobranca')) { const a = asAlertas(base, lanc).filter(x => x.startsWith('🔁')); return a.length ? a.join('\n') : 'Não achei cobranças duplicadas nos últimos 35 dias. ✅'; }
+  if (q.includes('fora do padrao') || q.includes('alerta') || q.includes('acima da media')) { const a = asAlertas(base, lanc); return a.length ? a.join('\n') : 'Nenhum alerta por enquanto. Tudo dentro do normal. ✅'; }
+  if (q.includes('compar') || q.includes('diferenca')) {
+    if (i < 0 && m !== base) { m = base; g = asGastosDe(m, lanc); tot = asSoma(g); nm = cap(ymNome(m)); }
+    const ant = asGastosDe(m - 1, lanc), ta = asSoma(ant); if (ta <= 0) return `Não há gastos em ${cap(ymNome(m - 1))} para comparar.`;
+    const dif = tot - ta; let t = `${nm}: ${money(tot)}\n${cap(ymNome(m - 1))}: ${money(ta)}\n` + (dif >= 0 ? `Você gastou ${money(dif)} a mais.` : `Você gastou ${money(-dif)} a menos.`);
+    const cs = [...new Set([...g, ...ant].map(asCat))].map(c => [c, asSoma(g.filter(l => asCat(l) === c)) - asSoma(ant.filter(l => asCat(l) === c))]).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 3);
+    return t + '\nMaiores mudanças:' + cs.map(c => `\n• ${c[0]}: ${c[1] >= 0 ? '+' : '-'}${money(Math.abs(c[1]))}`).join('');
+  }
+  if (q.includes('maior') || q.includes('mais caro')) { const top = [...g].sort((a, b) => b.valor - a.valor)[0]; return top ? `O maior gasto de ${nm} foi ${top.local || '(sem nome)'}: ${money(top.valor)}.` : `Não há gastos em ${nm}.`; }
+  if (q.includes('falta') || q.includes('pendente') || q.includes('a pagar') || q.includes('boleto')) {
+    const p = asPend(m, lanc); return p.length ? `Falta pagar ${money(asSoma(p))} em ${p.length} conta${p.length > 1 ? 's' : ''} em ${nm}:\n` + p.sort((a, b) => a.venc - b.venc).slice(0, 8).map(l => `• ${l.local || '(sem nome)'}: ${money(l.valor)}`).join('\n') : `Não há contas pendentes em ${nm}. ✅`;
+  }
+  if (q.includes('receb') || q.includes('entrou') || q.includes('entrada') || q.includes('ganh')) { const e = lanc.filter(l => l.tipo === 'entrada' && asYm(l.data) === m); return e.length ? `Em ${nm} entrou ${money(asSoma(e))} em ${e.length} entradas.` : `Não há entradas lançadas em ${nm}.`; }
+  const temGasto = q.includes('gast') || q.includes('quanto') || q.includes('paguei');
+  const cats = [...new Set(lanc.filter(asGasto).map(asCat))], c = cats.find(x => normCp(x).length >= 3 && q.includes(normCp(x)));
+  if (c) { const l = g.filter(x => asCat(x) === c); return l.length ? `Em ${nm} você gastou ${money(asSoma(l))} em ${c} (${l.length} lançamento${l.length > 1 ? 's' : ''}).` : `Em ${nm} você não gastou nada em ${c}.`; }
+  const pal = q.split(' ').filter(p => p.length >= 3 && !AS_PARADAS.has(p));
+  for (const p of pal) { const l = g.filter(x => normCp(x.local).includes(p)); if (l.length) return `Em ${nm} você gastou ${money(asSoma(l))} em "${l[0].local}" (${l.length} lançamento${l.length > 1 ? 's' : ''}).`; }
+  if (pal.length && temGasto) return `Não achei gastos de "${pal.join(' ')}" em ${nm}.`;
+  if (temGasto) { if (!g.length) return `Ainda não há gastos em ${nm}.`; const pc = {}; for (const l of g) pc[asCat(l)] = (pc[asCat(l)] || 0) + l.valor; return `Em ${nm} você gastou ${money(tot)}. Mais pesaram: ` + Object.entries(pc).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => `${x[0]} (${money(x[1])})`).join(', ') + '.'; }
+  return 'Não entendi essa. Tente: "quanto gastei com mercado?", "quanto falta pagar?", "minhas parcelas", "comparar com o mês passado", "maior gasto" ou "assinaturas".';
+}
+const asHtml = c => `<div class="card"><b>🙋 ${esc(c[0])}</b><div style="white-space:pre-line;margin-top:4px">🧠 ${esc(c[1])}</div></div>`;
+function asPerguntar(p) {
+  p = String(p || '').trim(); if (!p) return;
+  asConv.unshift([p, asResponder(p)]); const o = document.getElementById('as_out'), e = document.getElementById('as_q');
+  if (o) o.innerHTML = asConv.map(asHtml).join(''); if (e) e.value = '';
+}
+function telaAssistente() {
+  const n = ymOf(new Date()), al = asAlertas(n);
+  return `${voltarCfg()}<div class="titulo" style="margin-top:0">🧠 Pergunte ao Anota Aí</div>
+  <div class="mut">Responde sobre as suas contas, direto no navegador, sem enviar nada para fora.</div>
+  <div class="card"><b>📝 Resumo de ${esc(cap(ymNome(n)))}</b><div style="margin-top:4px">${esc(asResumo(n))}</div></div>
+  <div class="card"><b>🔔 Alertas</b>${al.length ? al.map(a => `<div style="margin-top:4px">${esc(a)}</div>`).join('') : '<div style="margin-top:4px">Nenhum alerta. Tudo dentro do normal. ✅</div>'}</div>
+  <div class="mut" style="margin-top:8px"><b>Toque numa pergunta:</b></div>
+  <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${AS_SUG.map(s => `<button class="btn sec" style="width:auto" data-act="asSug" data-q="${esc(s)}">${esc(s)}</button>`).join('')}</div>
+  <div class="card"><div style="display:flex;gap:8px"><input id="as_q" placeholder="Ou escreva (ex.: quanto gastei com mercado?)" autocomplete="off" style="flex:1"><button class="btn" data-act="asOk" style="width:auto">Perguntar</button></div></div>
+  <div id="as_out">${asConv.map(asHtml).join('')}</div>`;
+}
 function telaCompras() {
   const l = lerCompras(), tot = cent(l.reduce((a, c) => a + subCompra(c), 0)), car = cent(l.filter(c => c.ok).reduce((a, c) => a + subCompra(c), 0)), mar = l.filter(c => c.ok).length;
   const linhas = [...l].sort((a, b) => a.ok - b.ok).map(c => `<div class="lin" style="gap:10px;align-items:center"><input type="checkbox" ${c.ok ? 'checked' : ''} data-act="cpTog" data-id="${esc(c.id)}" style="width:22px;height:22px">
@@ -1615,6 +1724,7 @@ function telaConfig() {
   if (LISTAS[cfgSub]) return telaLista(cfgSub);
   if (cfgSub === 'guia') return telaGuia();
   if (cfgSub === 'compras') return telaCompras();
+  if (cfgSub === 'assistente') return telaAssistente();
   if (cfgSub === 'layout') return `${voltarCfg()}<div class="titulo" style="margin-top:0">🎨 Layout</div><div class="mut">Vale só neste navegador.</div><div class="card">${TEMAS.map(([k, n]) => `<div class="lin clic-lin" data-act="tema" data-t="${k}"><div class="t"><b>${n}</b></div><span>${document.documentElement.dataset.tema === k ? '✅' : ''}</span></div>`).join('')}</div>
     <div class="titulo">🐾 Mascote</div><div class="card">${MASCOTES.map(([k, n]) => `<div class="lin clic-lin" data-act="mascote" data-t="${k}"><div class="t"><b>${n}</b></div><span>${tipoMascote() === k ? '✅' : ''}</span></div>`).join('')}</div>`;
   if (cfgSub === 'familia') {
@@ -1630,6 +1740,7 @@ function telaConfig() {
   const it = (em, t, s, act, extra = '') => `<div class="lin clic-lin menu-it" data-act="${act}" ${extra}><span class="em">${em}</span><div class="t"><b>${t}</b><small>${s}</small></div><span class="mut">›</span></div>`;
   return `<div class="titulo">⚙️ Configurações</div>
   <div class="card" style="padding:4px 14px">
+    ${it('🧠', 'Pergunte ao Anota Aí', 'Resumo, alertas e respostas sobre as suas contas', 'csub', 'data-s="assistente"')}
     ${it('🛒', 'Lista de compras', 'Lista da família com quantidade, preço e total', 'csub', 'data-s="compras"')}
     ${it('💰', 'Meu nome e saldo inicial', `${esc(meuNome())} • cada pessoa tem o seu saldo`, 'perfil')}
     ${it('📋', 'Fixas e salários', 'Contas que se repetem todo mês e rendas fixas', 'fixas')}
@@ -1914,7 +2025,7 @@ const ABAS = [['inicio', '🏠', 'Início'], ['contas', '📅', 'Contas'], ['ban
 let pronto = false;
 function render() {
   if (!user || !pronto || document.querySelector('.dlg, .tela-jogo')) return;
-  if (document.activeElement && document.activeElement.id === 'cp_novo') return; // não apaga o que está sendo digitado // não redesenha por cima de janela aberta
+  if (document.activeElement && ['cp_novo', 'as_q'].includes(document.activeElement.id)) return; // não apaga o que está sendo digitado // não redesenha por cima de janela aberta
   const corpo = aba === 'inicio' ? telaInicio() : aba === 'contas' ? telaContas() : aba === 'cartoes' ? telaCartoes() : aba === 'config' ? telaConfig() : aba === 'jogos' ? telaJogos() : telaBancos();
   const y = window.scrollY;
   $app.innerHTML = `<header class="topo"><div class="topo-in">
@@ -1928,9 +2039,9 @@ function render() {
     <nav class="baixo">${ABAS.map(([k, i, n]) => `<button data-act="aba" data-aba="${k}" class="${aba === k ? 'on' : ''}"><span>${i}</span>${n}</button>`).join('')}</nav>`;
   window.scrollTo(0, y);
 }
-$app.addEventListener('focusout', e => { if (e.target.id === 'cp_novo') setTimeout(render, 150); });
+$app.addEventListener('focusout', e => { if (['cp_novo', 'as_q'].includes(e.target.id)) setTimeout(render, 150); });
 $app.addEventListener('input', e => { if (e.target.id === 'cp_novo') cpSugestoes(); });
-$app.addEventListener('keydown', e => { if (e.target.id === 'cp_novo' && e.key === 'Enter') cpAdd(); });
+$app.addEventListener('keydown', e => { if (e.target.id === 'cp_novo' && e.key === 'Enter') cpAdd(); if (e.target.id === 'as_q' && e.key === 'Enter') asPerguntar(e.target.value); });
 $app.addEventListener('click', e => {
   const b = e.target.closest('[data-recebi]'); if (b) { receberFixa(b.dataset.recebi); return; }
   const ck = e.target.closest('input[data-act=cpTog]'); if (ck) { const c0 = lerCompras().find(c => c.id === ck.dataset.id); gravarCompras(lerCompras().map(c => c.id === ck.dataset.id ? { ...c, ok: ck.checked } : c)); if (c0 && ck.checked) gravarHist(regHist(lerHist(), c0.nome, c0.preco)); return; }
@@ -1970,6 +2081,8 @@ $app.addEventListener('click', e => {
     if (r !== null) { const n = pnum(r); lsSet('meta', isNaN(n) ? '0' : String(n)); render(); }
   }
   else if (a === 'ajuda') abrirAjuda();
+  else if (a === 'asSug') asPerguntar(D.q);
+  else if (a === 'asOk') asPerguntar((document.getElementById('as_q') || {}).value);
   else if (a === 'irCompras') { aba = 'config'; cfgSub = 'compras'; render(); window.scrollTo(0, 0); }
   else if (a === 'cpAdd') cpAdd();
   else if (a === 'cpColar') cpColar();
