@@ -338,7 +338,7 @@ function valorEm(f, n) {
   const ct = Math.round(f.valorTotal * 100), base = Math.floor(ct / f.parcelas), resto = ct - base * f.parcelas;
   return (base + (k === 0 ? resto : 0)) / 100;
 }
-const nomeEm = (f, n) => f.parcelas > 0 ? `${f.nome} (${(indiceEm(f, n) ?? 0) + 1}/${f.parcelas})` : f.nome;
+const nomeEm = (f, n) => f.parcelas > 1 ? `${f.nome} (${(indiceEm(f, n) ?? 0) + 1}/${f.parcelas})` : f.nome;
 const vencFixa = (f, n) => f.diaUtil ? diaUtil(n, f.dia) : diaDoMes(n, f.dia);
 function valorPrevisto(f, n) {
   const e = (S.cfg.previstos || []).find(x => x.startsWith(`${f.id}|${ymStr(n)}|`));
@@ -600,7 +600,7 @@ function telaInicio() {
   const grupos = resumirGrupos(contas, aReceber, entradasL);
   const previsto = cent(-soma(grupos, g => g.resta)), sobra = previsto > 0 ? previsto : 0;
   const baseBarra = pagoTot + falta + sobra, pct = v => baseBarra <= 0 ? 0 : Math.round(v / baseBarra * 100);
-  const atual = ym === ymOf(new Date());
+  const atual = ym >= ymOf(new Date());
   const meta = parseFloat(lsGet('meta', '0')) || 0;
 
   // mascote: cara conforme a situação do mês
@@ -1035,19 +1035,20 @@ async function criarFaltando(f) {
     await criarSeNaoExiste(lancDe(f, n));
   }
 }
-function dlgFixa(f0, tipoNovo = 'conta') {
-  const novo = !f0, f = f0 || { id: uuid(), nome: '', valor: 0, dia: 5, tipo: tipoNovo, categoria: '', paraQuem: '', dono: meuNome(), cartao: '', ativa: true, diaUtil: tipoNovo === 'entrada', grupo: '', banco: '', inicio: '', parcelas: 0, valorTotal: 0 };
+function dlgFixa(f0, tipoNovo = 'conta', pre = {}) {
+  const novo = !f0, f = f0 || { id: uuid(), nome: '', valor: 0, dia: 5, tipo: tipoNovo, categoria: '', paraQuem: '', dono: meuNome(), cartao: '', ativa: true, diaUtil: tipoNovo === 'entrada', grupo: '', banco: '', inicio: '', parcelas: 0, valorTotal: 0, ...(pre.unico ? { nome: pre.nome || '', parcelas: 1, inicio: ymStr(pre.ym ?? ymOf(new Date())) } : {}) };
   const renda = f.tipo === 'entrada';
   const cats = comAtual(lista('categorias'), f.categoria), grps = comAtual(lista('grupos'), f.grupo);
   form({
     titulo: renda ? (novo ? 'Novo salário / renda fixa' : 'Editar renda fixa') : (novo ? 'Nova conta fixa' : 'Editar conta fixa'),
-    sub: renda ? 'Cai todo mês; você toca em "Recebi" para lançar.' : 'Vira uma conta em cada mês.',
+    sub: renda ? 'Cai todo mês (ou só uma vez, se marcar abaixo); você toca em "Recebi" para lançar.' : 'Vira uma conta em cada mês.',
     campos: () => [
       { id: 'nome', l: 'Nome', t: 't', val: f.nome },
       { id: 'valor', l: renda ? 'Valor previsto (R$)' : 'Valor (R$)', t: 'n', val: nstr(f.valor) },
       { id: 'dia', l: f.diaUtil ? 'Qual dia útil do mês (1 a 22)' : 'Dia do mês', t: 'i', val: f.dia },
       { id: 'diaUtil', l: 'O dia é contado em dias úteis (ex.: 5º dia útil)', t: 'c', val: f.diaUtil },
-      ...(renda ? [] : [{ id: 'categoria', l: 'Categoria', t: 's', opts: cats, val: f.categoria || cats[0] }]),
+      ...(renda ? [{ id: 'unico', l: '1️⃣ Só uma vez (ex.: 13º, bônus) — não repete todo mês', t: 'c', val: f.parcelas === 1 },
+        { id: 'inicio', l: 'Mês do recebimento (se for só uma vez) ou começa em (opcional)', t: 'm', val: f.inicio }] : [{ id: 'categoria', l: 'Categoria', t: 's', opts: cats, val: f.categoria || cats[0] }]),
       { id: 'dono', l: 'De quem é (dono)', t: 's', opts: donosLista(f.dono), val: f.dono || meuNome() },
       { id: 'grupo', l: renda ? 'Recebido para (grupo)' : 'Pago com (grupo)', t: 's', opts: opcoes(grps, '—'), val: f.grupo },
       { id: 'banco', l: 'Conta bancária', t: 's', opts: [['', '—'], ...S.bancos.filter(b => b.ativa !== false || b.id === f.banco).map(b => [b.id, b.nome])], val: f.banco },
@@ -1055,7 +1056,7 @@ function dlgFixa(f0, tipoNovo = 'conta') {
         { id: 'inicio', l: 'Começa em (opcional)', t: 'm', val: f.inicio },
         { id: 'parcelas', l: 'Termina depois de quantos meses? (0 = nunca)', t: 'i', val: f.parcelas },
         { id: 'valorTotal', l: 'Valor total, se for parcelada (R$)', t: 'n', val: nstr(f.valorTotal), dica: 'Só para parcelada (ex.: IPVA em 5x): o valor mensal é o total dividido.' }]),
-      { id: 'ativa', l: 'Ativa', t: 'c', val: f.ativa }],
+      { id: 'ativa', l: 'Ativa (desmarque para parar de aparecer)', t: 'c', val: f.ativa }],
     extras: novo ? [] : [{ t: '🗑 Apagar (e os meses ainda não pagos)', fn: async () => {
       if (!confirm('Apagar esta fixa e os meses ainda não pagos?')) return false;
       for (const l of S.lanc.filter(x => x.id.startsWith(`fixa_${f.id}_`) && !x.pago)) await deleteDoc(docLanc(l.id));
@@ -1067,7 +1068,7 @@ function dlgFixa(f0, tipoNovo = 'conta') {
       if (!(val > 0)) return 'Digite o valor.';
       const lim = v.diaUtil ? 22 : 31; if (!(v.dia >= 1 && v.dia <= lim)) return `O dia precisa ficar entre 1 e ${lim}.`;
       const n = { ...f, nome: v.nome, valor: cent(val), dia: v.dia, diaUtil: v.diaUtil, categoria: v.categoria ?? f.categoria, dono: v.dono, grupo: v.grupo, banco: v.banco,
-        cartao: v.cartao ?? f.cartao, inicio: v.inicio ?? f.inicio, parcelas: renda ? 0 : parc, valorTotal: renda ? 0 : tot, ativa: v.ativa };
+        cartao: v.cartao ?? f.cartao, inicio: renda && v.unico ? (v.inicio || ymStr(ymOf(new Date()))) : (v.inicio ?? f.inicio), parcelas: renda ? (v.unico ? 1 : 0) : parc, valorTotal: renda ? 0 : tot, ativa: v.ativa };
       await salvarFixa(n); await reaplicar(n); await criarFaltando(n);
       toast(novo ? 'Fixa criada ✅' : 'Fixa salva ✅');
     }
@@ -1188,7 +1189,8 @@ function abrirLancar() {
     const modelos = lista('modelosLanc');
     return menu('Lançar em Contas', cap(ymNome(ym)), [
       ...modelos.map(nome => [nome, () => nome === 'Salário' ? dlgFixa(null, 'entrada') : nome === 'Conta fixa' ? dlgFixa(null, 'conta')
-        : dlgLanc('conta', { titulo: nome === 'Boleto' ? 'Novo boleto / conta' : nome, pre: { local: nome === 'Boleto' ? '' : nome }, data: mesOutro })]),
+        : nome === 'Boleto' ? dlgLanc('conta', { titulo: 'Novo boleto / conta', pre: { local: '' }, data: mesOutro })
+        : menu(nome, 'Esse lançamento é um recebimento (entra dinheiro) ou um boleto (conta a pagar)?', [['💰 Recebimento (entra dinheiro)', () => dlgFixa(null, 'entrada', { unico: true, nome, ym })], ['🧾 Boleto (conta a pagar)', () => dlgLanc('conta', { titulo: nome, pre: { local: nome }, data: mesOutro })]])]),
       ['💰 Entrada avulsa (Pix, resgate, dinheiro…)', () => dlgLanc('entrada', { titulo: 'Entrada avulsa', data: mesOutro }), 'sec'],
       ['💸 Saída avulsa (Pix, débito, dinheiro…)', () => dlgLanc('saida', { titulo: 'Saída avulsa', data: mesOutro }), 'sec'],
       ['📋 Ver e editar fixas e salários', gerenciarFixas, 'sec']]);
