@@ -108,6 +108,12 @@ select.mini option{color:#111;background:#fff}
 .baixo{display:none;position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--lin);justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:12}
 .baixo button{flex:1;border:0;background:none;color:var(--tx2);font-size:12px;padding:6px 0;border-radius:14px}
 .baixo button span{display:block;font-size:21px}
+.lin[data-selk]{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.lin.marc{outline:3px solid var(--pri);outline-offset:-3px;border-radius:10px;background:var(--sv)}
+.selbar{position:fixed;left:0;right:0;bottom:calc(66px + env(safe-area-inset-bottom));z-index:30;display:flex;justify-content:center;padding:0 10px;pointer-events:none}
+.selbar>div{pointer-events:auto;width:100%;max-width:560px;background:var(--card);border:1px solid var(--lin);border-radius:20px;padding:12px 14px;box-shadow:0 8px 30px #0005}
+.selbar .bt{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.selbar .bt .btn{width:auto;flex:1;padding:8px 6px;font-size:14px}
+@media(min-width:821px){.selbar{bottom:16px}}
 .baixo button.on{color:var(--pri);font-weight:700;background:var(--sv)}
 .fab{display:none;position:fixed;right:16px;bottom:calc(78px + env(safe-area-inset-bottom));width:58px;height:58px;border-radius:50%;border:0;background:var(--dest);color:#fff;font-size:30px;font-weight:700;box-shadow:0 4px 12px #0004;z-index:13}
 [data-tema=roxo] .fab{color:#2A0A40}[data-tema=escuro] .fab{color:#101800}[data-tema=original] .fab{color:#042F2E}
@@ -687,7 +693,7 @@ function linhaConta(c, hoje) {
   const atras = !c.pago && mesDe(c) < hoje;
   const sub = `vence ${fdata(mesDe(c))}${c.dono ? ' • ' + esc(c.dono) : ''}${atras ? ' • atrasada' : ''}`;
   const semBaixa = c.virtual || (c.banco || '').startsWith('cc:');
-  return `<div class="lin clic-lin" ${c.virtual ? `data-act="cartao" data-id="${esc(c.cartaoObj.id)}" data-ym="${c.ymF}"` : `data-act="edLanc" data-id="${esc(c.id)}"`}>
+  return `<div class="lin clic-lin${selC.has('l:' + c.id) ? ' marc' : ''}" data-selk="l:${esc(c.id)}" ${c.virtual ? `data-act="cartao" data-id="${esc(c.cartaoObj.id)}" data-ym="${c.ymF}"` : `data-act="edLanc" data-id="${esc(c.id)}"`}>
     <input type="checkbox" class="chk" ${c.pago ? 'checked' : ''} ${semBaixa ? 'disabled title="Pague a fatura pelo app"' : `data-baixa="${esc(c.id)}"`}>
     <div class="t"><b>${esc(c.local)}</b><small class="${atras ? 'neg' : ''}">${sub}</small></div><div class="v">${money(c.valor)}</div></div>`;
 }
@@ -714,12 +720,72 @@ function telaContas() {
    ${cob.length ? `<div class="card clic" data-act="cobrar"><b>💸 A cobrar de terceiros • fatura de ${esc(cap(ymNome(ym)))}</b><div class="amb" style="font-size:22px;font-weight:800">${money(soma(cob, x => x.it.valor))}</div><div class="mut">${pessoasCob} ${pessoasCob === 1 ? 'pessoa' : 'pessoas'} • toque para ver por nome</div></div>` : ''}
   </div>
   ${aReceber.length ? `${faixa('💰 A receber', totalReceber)}<div class="grid-auto">${agruparPorGrupo(aReceber, f => f.grupo, 'A receber').map(([g, l]) => `<div class="card"><div class="cab"><b style="color:var(--tx)">${esc(g)}</b><span>${money(soma(l))}</span></div>
-     ${l.map(f => `<div class="lin clic-lin" data-act="menuRec" data-id="${esc(f.id)}"><div class="t"><b>${esc(f.nome)}</b><small>dia ${fdata(vencFixa(f, ym).getTime())} • ${esc(f.dono || '?')}</small></div><div class="v pos">+ ${money(f.valor)}</div><button class="btn txt" data-recebi="${esc(f.id)}">✔ Recebi</button></div>`).join('')}</div>`).join('')}</div>` : ''}
+     ${l.map(f => `<div class="lin clic-lin${selC.has('f:' + f.id) ? ' marc' : ''}" data-selk="f:${esc(f.id)}" data-act="menuRec" data-id="${esc(f.id)}"><div class="t"><b>${esc(f.nome)}</b><small>dia ${fdata(vencFixa(f, ym).getTime())} • ${esc(f.dono || '?')}</small></div><div class="v pos">+ ${money(f.valor)}</div><button class="btn txt" data-recebi="${esc(f.id)}">✔ Recebi</button></div>`).join('')}</div>`).join('')}</div>` : ''}
   ${recebidos.length ? `${faixa('✅ Recebidos', soma(recebidos))}<div class="grid-auto">${agruparPorGrupo(recebidos, l => l.grupo, 'Recebidos').map(([g, l]) => `<div class="card"><div class="cab"><b style="color:var(--tx)">${esc(g)}</b><span>${money(soma(l))}</span></div>
-     ${l.map(x => `<div class="lin clic-lin" data-act="edLanc" data-id="${esc(x.id)}"><div class="t"><b>${esc(x.local)}</b><small>${fdata(x.data)}${x.dono ? ' • ' + esc(x.dono) : ''}</small></div><div class="v pos">+ ${money(x.valor)}</div></div>`).join('')}</div>`).join('')}</div>` : ''}
+     ${l.map(x => `<div class="lin clic-lin${selC.has('l:' + x.id) ? ' marc' : ''}" data-selk="l:${esc(x.id)}" data-act="edLanc" data-id="${esc(x.id)}"><div class="t"><b>${esc(x.local)}</b><small>${fdata(x.data)}${x.dono ? ' • ' + esc(x.dono) : ''}</small></div><div class="v pos">+ ${money(x.valor)}</div></div>`).join('')}</div>`).join('')}</div>` : ''}
   ${faixa('🧾 Contas e boletos')}
   ${contas.length ? `<div class="grid-auto">${agruparPorGrupo(contas, c => c.grupo, 'Contas e boletos').map(([g, l]) => `<div class="card"><div class="cab"><b style="color:var(--tx)">${esc(g)}</b><span>${money(soma(l))}</span></div>${l.map(c => linhaConta(c, hoje)).join('')}</div>`).join('')}</div>` : '<p class="mut">Nenhuma conta neste mês.</p>'}
-  <p class="mut">Fatura de cartão: toque na linha para ver as compras e pagar a fatura.</p>`;
+  <p class="mut">Fatura de cartão: toque na linha para ver as compras e pagar a fatura. <b>Segure</b> uma linha para selecionar vários e somar.</p>${selBarra()}`;
+}
+
+// ---------- seleção na aba Contas (segurar): conta = negativo, salário/entrada = positivo ----------
+let selC = new Set(), selYm = null, lpFlag = false, lpTime = 0;
+function selMapa() {
+  const { contas, aReceber } = calcularContas(ym), m = new Map();
+  aReceber.forEach(f => m.set('f:' + f.id, { v: f.valor, f }));
+  S.lanc.filter(l => l.tipo === 'entrada' && ymOf(dia(l.data)) === ym && ehFixo(l)).forEach(l => m.set('l:' + l.id, { v: l.valor, l }));
+  contas.forEach(c => m.set('l:' + c.id, { v: -c.valor, l: c, virtual: !!c.virtual }));
+  return m;
+}
+function selAtivos() { const m = selMapa(); return [...selC].filter(k => m.has(k)).map(k => ({ k, ...m.get(k) })); }
+function selBarra() {
+  if (aba !== 'contas') return '';
+  const a = selAtivos(); if (!a.length) return '';
+  const mais = cent(soma(a.filter(x => x.v > 0), x => x.v)), menos = cent(soma(a.filter(x => x.v < 0), x => -x.v)), res = cent(mais - menos);
+  const edit = a.filter(x => x.l && !x.virtual).length;
+  return `<div style="height:270px"></div><div class="selbar"><div>
+    <div style="display:flex;justify-content:space-between;align-items:center"><b>${a.length} ${a.length === 1 ? 'selecionado' : 'selecionados'}</b><button class="btn txt" data-act="selLimpar" style="width:auto">✕ Limpar</button></div>
+    <div style="display:flex;justify-content:space-between;margin-top:6px"><div><div class="mut">Entradas (+)</div><b class="pos">+ ${money(mais)}</b></div><div style="text-align:right"><div class="mut">Contas (−)</div><b class="neg">- ${money(menos)}</b></div></div>
+    <div class="mut" style="margin-top:6px">Resultado (entradas − contas)</div><div style="font-size:24px;font-weight:800" class="${res < 0 ? 'neg' : res > 0 ? 'pos' : ''}">${res > 0 ? '+ ' : res < 0 ? '- ' : ''}${money(Math.abs(res))}</div>
+    <div class="bt">${a.length === 1 ? '<button class="btn sec" data-act="selEditar">✏️ Editar</button>' : ''}
+      <button class="btn sec" data-act="selAlterar" ${edit ? '' : 'disabled'}>🔁 Alterar</button><button class="btn sec" data-act="selExcluir" ${edit ? '' : 'disabled'}>🗑 Excluir</button></div>
+    <div class="bt"><button class="btn txt" data-act="selBaixa">✔ Pago / recebido</button><button class="btn txt" data-act="selDesfaz">↩ Desfazer baixa</button></div>
+  </div></div>`;
+}
+const selLancs = () => selAtivos().filter(x => x.l && !x.virtual).map(x => S.lanc.find(l => l.id === x.l.id)).filter(Boolean);
+async function selAcao(a) {
+  const at = selAtivos(), ls = selLancs();
+  try {
+    if (a === 'selLimpar') { selC.clear(); render(); return; }
+    if (a === 'selEditar') {
+      const x = at[0]; if (!x) return; selC.clear();
+      if (x.f) menuReceber(x.f.id); else if (x.virtual) { cartaoSel = x.l.cartaoObj.id; aba = 'cartoes'; fatYm = x.l.ymF; render(); window.scrollTo(0, 0); } else editarLanc(x.l.id);
+      return;
+    }
+    if (a === 'selExcluir') {
+      if (!ls.length || !confirm(`Excluir ${ls.length} lançamento(s) (soma ${money(soma(ls))})?`)) return;
+      const bak = ls.map(l => ({ ...l })); for (const l of ls) await deleteDoc(docLanc(l.id));
+      selC.clear(); toast(`${bak.length} apagado(s) 🗑`, () => bak.forEach(gravarLanc)); render(); return;
+    }
+    if (a === 'selBaixa') {
+      for (const l of ls.filter(l => l.tipo === 'conta' && !l.pago)) await updateDoc(docLanc(l.id), { pago: true, por: euMesmo(), em: Date.now() });
+      for (const x of at.filter(x => x.f)) await receberFixa(x.f.id);
+      selC.clear(); render(); return;
+    }
+    if (a === 'selDesfaz') {
+      for (const l of ls.filter(l => l.tipo === 'conta' && l.pago)) await updateDoc(docLanc(l.id), { pago: false, por: euMesmo(), em: Date.now() });
+      selC.clear(); render(); return;
+    }
+    if (a === 'selAlterar') {
+      const mudar = async campos => { for (const l of ls) await updateDoc(docLanc(l.id), { ...campos, por: euMesmo(), em: Date.now() }); selC.clear(); toast('Alterado ✅'); render(); };
+      menu(`🔁 Alterar ${ls.length} item(ns)`, '', [
+        ['🏷️ Categoria', () => menu('Categoria', '', lista('categorias').map(c => [c, () => mudar({ categoria: c }), 'sec']))],
+        ['💼 Pago com (grupo)', () => menu('Pago com', '', lista('grupos').map(g => [g, () => mudar({ grupo: g }), 'sec']))],
+        ['📅 Vencimento / data', () => form({ titulo: 'Novo vencimento', campos: () => [{ id: 'd', l: 'Data', t: 'd', val: hojeStr() }],
+          salvar: async v => { if (!v.d) return 'Escolha a data.'; for (const l of ls) await updateDoc(docLanc(l.id), l.tipo === 'conta' ? { venc: v.d } : { data: v.d }); selC.clear(); toast('Alterado ✅'); } })]
+      ].map(x => x.length === 2 ? [x[0], x[1], 'sec'] : x));
+    }
+  } catch (e) { toast('Não consegui: ' + (e.code || e.message)); }
 }
 
 function telaCartoes() {
@@ -2149,6 +2215,7 @@ function atualizarRobo() {
 }
 function render() {
   if (!user || !pronto || document.querySelector('.dlg, .tela-jogo')) return;
+  if (aba !== 'contas' || selYm !== ym) { selC.clear(); selYm = ym; }
   if (document.activeElement && ['cp_novo', 'as_q'].includes(document.activeElement.id)) return; // não apaga o que está sendo digitado // não redesenha por cima de janela aberta
   const corpo = aba === 'inicio' ? telaInicio() : aba === 'contas' ? telaContas() : aba === 'cartoes' ? telaCartoes() : aba === 'config' ? telaConfig() : aba === 'jogos' ? telaJogos() : telaBancos();
   const y = window.scrollY;
@@ -2169,6 +2236,22 @@ function render() {
 $app.addEventListener('focusout', e => { if (['cp_novo', 'as_q'].includes(e.target.id)) setTimeout(render, 150); });
 $app.addEventListener('input', e => { if (e.target.id === 'cp_novo') cpSugestoes(); });
 $app.addEventListener('keydown', e => { if (e.target.id === 'cp_novo' && e.key === 'Enter') cpAdd(); if (e.target.id === 'as_q' && e.key === 'Enter') asPerguntar(e.target.value); });
+function selToggle(k) { selYm = ym; if (selC.has(k)) selC.delete(k); else selC.add(k); lpTime = Date.now(); render(); }
+let lpT = null, lpXY = null;
+$app.addEventListener('pointerdown', e => {
+  const el = aba === 'contas' && e.target.closest('[data-selk]'); if (!el || e.target.closest('.dlg')) return;
+  lpXY = [e.clientX, e.clientY]; clearTimeout(lpT);
+  lpT = setTimeout(() => { lpFlag = true; selToggle(el.dataset.selk); }, 450);
+});
+$app.addEventListener('pointermove', e => { if (lpXY && Math.hypot(e.clientX - lpXY[0], e.clientY - lpXY[1]) > 10) { clearTimeout(lpT); lpXY = null; } });
+['pointerup', 'pointercancel'].forEach(ev => $app.addEventListener(ev, () => { clearTimeout(lpT); lpXY = null; setTimeout(() => { lpFlag = false; }, 120); }));
+$app.addEventListener('contextmenu', e => { const el = aba === 'contas' && e.target.closest('[data-selk]'); if (!el) return; e.preventDefault(); if (Date.now() - lpTime > 900) selToggle(el.dataset.selk); });
+$app.addEventListener('click', e => {
+  if (lpFlag) { lpFlag = false; if (e.target.closest('[data-selk]')) { e.preventDefault(); e.stopPropagation(); return; } }
+  const el = aba === 'contas' && selC.size && e.target.closest('[data-selk]');
+  if (el) { e.preventDefault(); e.stopPropagation(); selToggle(el.dataset.selk); return; }
+  const sa = e.target.closest('[data-act^=sel]'); if (sa && /^sel(Limpar|Editar|Alterar|Excluir|Baixa|Desfaz)$/.test(sa.dataset.act)) { e.stopPropagation(); selAcao(sa.dataset.act); return; }
+}, true);
 $app.addEventListener('click', e => {
   const b = e.target.closest('[data-recebi]'); if (b) { receberFixa(b.dataset.recebi); return; }
   const ck = e.target.closest('input[data-act=cpTog]'); if (ck) { const c0 = lerCompras().find(c => c.id === ck.dataset.id); gravarCompras(lerCompras().map(c => c.id === ck.dataset.id ? { ...c, ok: ck.checked } : c)); if (c0 && ck.checked) gravarHist(regHist(lerHist(), c0.nome, c0.preco)); return; }
