@@ -443,7 +443,7 @@ function ouvir() {
   mapa('perfis', 'perfis', d => { const x = d.data(); return { email: d.id.toLowerCase(), nome: x.nome || '', saldoInicial: x.saldoInicial || 0, desde: x.desde || 0 }; });
   unsubs.push(onSnapshot(col('acoes'), s => { S.acoes = s.docs.map(d => { const x = d.data(); return { banco: x.banco || '', qtd: x.qtd || 0, preco: x.preco || 0, data: x.data || 0, venda: !!x.venda }; }); render(); }, () => {}));
   unsubs.push(onSnapshot(col('pendentes'), s => { S.pend = s.size; render(); }, () => {}));
-  for (const nome of ['categorias', 'pessoas', 'rendas', 'grupos', 'modelosLanc', 'previstos', 'cobrancasOk', 'compras', 'hist_precos', 'orcamentos', 'compras_ultima', 'compras_modelos']) {
+  for (const nome of ['categorias', 'pessoas', 'rendas', 'grupos', 'modelosLanc', 'previstos', 'cobrancasOk', 'compras', 'hist_precos', 'orcamentos', 'compras_ultima', 'compras_modelos', 'cardapio_pref', 'cardapio_plano']) {
     unsubs.push(onSnapshot(cfgDoc(nome), s => { S.cfg[nome] = (s.data()?.itens || []).map(String); carregou.add('cfg_' + nome); render(); }, () => {}));
   }
 }
@@ -1619,6 +1619,116 @@ const codCompra = c => [c.id, c.nome.replace(/\|/g, '-'), c.qtd, c.preco, c.ok ?
 const gravarCompras = l => salvarLista('compras', l.map(codCompra)).catch(er => toast('Não consegui: ' + (er.code || er.message)));
 const subCompra = c => cent(c.qtd * c.preco);
 const qtdTxt = q => Number.isInteger(q) ? String(q) : String(q).replace('.', ',');
+// ---------- cardápio da semana (receitas e regras no próprio navegador, sem IA paga) ----------
+const CARD_REC = [["Arroz, feijão e frango grelhado",["frango","light"],[],[["Arroz (kg)",0.4,6.0],["Feijão (kg)",0.4,8.0],["Peito de frango (kg)",0.6,21.0],["Alface (un)",1.0,4.0],["Tomate (kg)",0.3,8.0]]],["Strogonoff de frango com arroz",["frango"],["lactose"],[["Peito de frango (kg)",0.6,21.0],["Creme de leite (un)",1.0,4.0],["Molho de tomate (sachê)",1.0,3.0],["Arroz (kg)",0.4,6.0],["Cebola (kg)",0.2,6.0]]],["Macarrão à bolonhesa",["carne","massa"],["gluten"],[["Macarrão (pacote)",1.0,5.0],["Carne moída (kg)",0.5,36.0],["Molho de tomate (sachê)",2.0,3.0],["Cebola (kg)",0.2,6.0]]],["Carne moída com batata e arroz",["carne"],[],[["Carne moída (kg)",0.5,36.0],["Batata (kg)",0.6,6.0],["Arroz (kg)",0.4,6.0],["Cebola (kg)",0.2,6.0],["Tomate (kg)",0.3,8.0]]],["Feijoada leve de linguiça",["porco"],[],[["Feijão (kg)",0.5,8.0],["Linguiça (kg)",0.4,22.0],["Arroz (kg)",0.4,6.0],["Couve (maço)",1.0,4.0],["Cebola (kg)",0.2,6.0]]],["Omelete com salada e arroz",["ovo","veg","rapido"],["ovo"],[["Ovos (dúzia)",1.0,13.0],["Arroz (kg)",0.4,6.0],["Tomate (kg)",0.3,8.0],["Alface (un)",1.0,4.0],["Cebola (kg)",0.1,6.0]]],["Frango assado com batatas",["frango"],[],[["Coxa de frango (kg)",1.0,14.0],["Batata (kg)",0.8,6.0],["Cebola (kg)",0.2,6.0],["Cenoura (kg)",0.3,5.0]]],["Sopa de legumes com macarrão",["sopa","veg"],["gluten"],[["Batata (kg)",0.4,6.0],["Cenoura (kg)",0.4,5.0],["Chuchu (kg)",0.4,5.0],["Macarrão (pacote)",0.5,5.0],["Cebola (kg)",0.2,6.0]]],["Canja de galinha",["frango","sopa"],[],[["Coxa de frango (kg)",0.8,14.0],["Arroz (kg)",0.2,6.0],["Cenoura (kg)",0.3,5.0],["Cebola (kg)",0.2,6.0]]],["Peixe assado com legumes",["peixe","light"],[],[["Filé de peixe (kg)",0.6,42.0],["Batata (kg)",0.6,6.0],["Brócolis (maço)",1.0,7.0],["Cenoura (kg)",0.3,5.0]]],["Sardinha com arroz e salada",["peixe","rapido"],[],[["Sardinha (lata)",3.0,6.0],["Arroz (kg)",0.4,6.0],["Tomate (kg)",0.3,8.0],["Alface (un)",1.0,4.0],["Cebola (kg)",0.2,6.0]]],["Atum com macarrão",["peixe","massa","rapido"],["gluten"],[["Atum (lata)",2.0,8.0],["Macarrão (pacote)",1.0,5.0],["Tomate (kg)",0.3,8.0],["Cebola (kg)",0.2,6.0]]],["Escondidinho de carne com batata",["carne"],["lactose"],[["Carne moída (kg)",0.5,36.0],["Batata (kg)",0.8,6.0],["Leite (litro)",0.2,5.5],["Mussarela (kg)",0.2,45.0]]],["Frango à parmegiana",["frango"],["gluten","ovo","lactose"],[["Peito de frango (kg)",0.6,21.0],["Ovos (dúzia)",0.5,13.0],["Farinha de trigo (kg)",0.2,5.0],["Molho de tomate (sachê)",1.0,3.0],["Mussarela (kg)",0.2,45.0],["Arroz (kg)",0.4,6.0]]],["Lasanha de presunto e queijo",["massa"],["gluten","lactose"],[["Macarrão (pacote)",1.0,5.0],["Presunto (kg)",0.3,38.0],["Mussarela (kg)",0.4,45.0],["Molho de tomate (sachê)",2.0,3.0],["Leite (litro)",0.5,5.5]]],["Arroz com lentilha e ovo",["ovo","veg"],["ovo"],[["Lentilha (pacote)",1.0,9.0],["Arroz (kg)",0.4,6.0],["Ovos (dúzia)",0.5,13.0],["Cebola (kg)",0.2,6.0]]],["Arroz, feijão e legumes refogados",["vegan","veg","light","rapido"],[],[["Arroz (kg)",0.4,6.0],["Feijão (kg)",0.4,8.0],["Abobrinha (kg)",0.4,8.0],["Cenoura (kg)",0.3,5.0],["Brócolis (maço)",1.0,7.0]]],["Grão-de-bico com batata-doce",["vegan","veg"],[],[["Grão-de-bico (pacote)",1.0,10.0],["Batata-doce (kg)",0.6,7.0],["Cebola (kg)",0.2,6.0],["Tomate (kg)",0.3,8.0]]],["Tofu mexido com arroz",["vegan","veg"],["soja"],[["Tofu (un)",1.0,11.0],["Arroz (kg)",0.4,6.0],["Tomate (kg)",0.3,8.0],["Cebola (kg)",0.2,6.0],["Pimentão (un)",1.0,4.0]]],["Macarrão ao molho com brócolis",["vegan","veg","massa","rapido"],["gluten"],[["Macarrão (pacote)",1.0,5.0],["Molho de tomate (sachê)",2.0,3.0],["Brócolis (maço)",1.0,7.0],["Alho (cabeça)",1.0,1.5]]],["Carne de panela com mandioca",["carne"],[],[["Acém em cubos (kg)",0.6,34.0],["Mandioca (kg)",0.8,6.0],["Cebola (kg)",0.2,6.0],["Cenoura (kg)",0.3,5.0]]],["Bife acebolado com arroz e feijão",["carne"],[],[["Bife (kg)",0.5,42.0],["Cebola (kg)",0.4,6.0],["Arroz (kg)",0.4,6.0],["Feijão (kg)",0.4,8.0]]],["Linguiça com farofa e vinagrete",["porco"],[],[["Linguiça (kg)",0.5,22.0],["Farinha de mandioca (pacote)",1.0,7.0],["Tomate (kg)",0.3,8.0],["Cebola (kg)",0.2,6.0],["Arroz (kg)",0.4,6.0]]],["Pernil assado com purê",["porco"],["lactose"],[["Pernil (kg)",0.8,22.0],["Batata (kg)",0.8,6.0],["Leite (litro)",0.2,5.5]]],["Camarão ao alho com arroz",["peixe"],["mar"],[["Camarão (kg)",0.4,60.0],["Arroz (kg)",0.4,6.0],["Alho (cabeça)",2.0,1.5],["Tomate (kg)",0.3,8.0]]],["Moqueca de peixe",["peixe"],[],[["Filé de peixe (kg)",0.6,42.0],["Tomate (kg)",0.4,8.0],["Pimentão (un)",1.0,4.0],["Cebola (kg)",0.3,6.0],["Arroz (kg)",0.4,6.0]]],["Hambúrguer caseiro com batata",["carne"],["gluten","ovo"],[["Carne moída (kg)",0.5,36.0],["Pão de forma (pacote)",1.0,8.0],["Batata (kg)",0.8,6.0],["Ovos (dúzia)",0.3,13.0]]],["Queijo quente com salada",["veg","rapido"],["gluten","lactose"],[["Pão de forma (pacote)",1.0,8.0],["Mussarela (kg)",0.2,45.0],["Tomate (kg)",0.3,8.0],["Alface (un)",1.0,4.0]]],["Cuscuz de fubá com ovo",["ovo","veg","rapido"],["ovo"],[["Fubá (pacote)",1.0,5.0],["Ovos (dúzia)",0.5,13.0],["Tomate (kg)",0.3,8.0]]],["Polenta com molho de carne moída",["carne"],[],[["Fubá (pacote)",1.0,5.0],["Carne moída (kg)",0.4,36.0],["Molho de tomate (sachê)",1.0,3.0],["Cebola (kg)",0.2,6.0]]],["Frango com quiabo",["frango"],[],[["Coxa de frango (kg)",1.0,14.0],["Quiabo (kg)",0.5,12.0],["Arroz (kg)",0.4,6.0],["Cebola (kg)",0.2,6.0]]],["Berinjela recheada",["veg","light"],["lactose"],[["Berinjela (kg)",0.8,9.0],["Mussarela (kg)",0.2,45.0],["Molho de tomate (sachê)",1.0,3.0],["Cebola (kg)",0.2,6.0]]],["Panqueca de carne",["carne"],["gluten","ovo","lactose"],[["Farinha de trigo (kg)",0.3,5.0],["Ovos (dúzia)",0.5,13.0],["Leite (litro)",0.5,5.5],["Carne moída (kg)",0.4,36.0],["Molho de tomate (sachê)",1.0,3.0]]],["Sopa de feijão com macarrão",["sopa","porco"],["gluten"],[["Feijão (kg)",0.3,8.0],["Macarrão (pacote)",0.3,5.0],["Batata (kg)",0.4,6.0],["Cenoura (kg)",0.3,5.0],["Linguiça (kg)",0.2,22.0]]],["Salpicão de frango",["frango","light"],[],[["Peito de frango (kg)",0.5,21.0],["Cenoura (kg)",0.3,5.0],["Milho (lata)",1.0,4.5],["Alface (un)",1.0,4.0]]],["Risoto de frango",["frango"],["lactose"],[["Arroz (kg)",0.4,6.0],["Peito de frango (kg)",0.5,21.0],["Cebola (kg)",0.2,6.0],["Creme de leite (un)",1.0,4.0]]],["Estrogonofe de carne",["carne"],["lactose"],[["Bife (kg)",0.5,42.0],["Creme de leite (un)",1.0,4.0],["Molho de tomate (sachê)",1.0,3.0],["Arroz (kg)",0.4,6.0],["Cebola (kg)",0.2,6.0]]],["Torta de legumes de liquidificador",["veg"],["gluten","ovo","lactose"],[["Farinha de trigo (kg)",0.3,5.0],["Ovos (dúzia)",0.5,13.0],["Leite (litro)",0.4,5.5],["Cenoura (kg)",0.3,5.0],["Brócolis (maço)",1.0,7.0],["Mussarela (kg)",0.2,45.0]]],["Omelete de queijo com batata",["ovo","veg"],["ovo","lactose"],[["Ovos (dúzia)",1.0,13.0],["Mussarela (kg)",0.2,45.0],["Batata (kg)",0.6,6.0]]],["Arroz de forno com frango",["frango"],["lactose"],[["Arroz (kg)",0.4,6.0],["Peito de frango (kg)",0.5,21.0],["Mussarela (kg)",0.2,45.0],["Milho (lata)",1.0,4.5],["Molho de tomate (sachê)",1.0,3.0]]]];
+const CARD_DIETAS = ['Come de tudo', 'Flexitariano', 'Pescetariano', 'Vegetariano', 'Vegano'];
+const CARD_ALERG = { 'Glúten': 'gluten', 'Lactose': 'lactose', 'Ovo': 'ovo', 'Frutos do mar': 'mar', 'Soja': 'soja', 'Amendoim': 'amendoim' };
+const CARD_DETESTA = ['Cebola', 'Pimentão', 'Peixe', 'Ovo', 'Berinjela', 'Quiabo', 'Couve', 'Brócolis', 'Abobrinha', 'Tofu', 'Linguiça', 'Fígado'];
+const CARD_QUER = { 'Frango': 'frango', 'Carne': 'carne', 'Porco': 'porco', 'Peixe': 'peixe', 'Massas': 'massa', 'Sopas': 'sopa', 'Light': 'light', 'Rápido': 'rapido', 'Vegetariano': 'veg' };
+const cardN = s => String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+const cardProt = r => r[1].includes('frango') ? 'frango' : r[1].includes('carne') ? 'carne' : r[1].includes('porco') ? 'porco' : r[1].includes('peixe') ? 'peixe' : 'outra';
+let cardForm = null, cardAbertos = new Set();
+function cardLerPref() {
+  const l = S.cfg.cardapio_pref || [], v = k => (l.find(x => x.startsWith(k + '=')) || '').split('=').slice(1).join('=');
+  const c = k => v(k).split(',').map(x => x.trim()).filter(Boolean);
+  return { adultos: v('adultos') === '' ? 2 : +v('adultos'), criancas: +v('criancas') || 0, orc: parseFloat(v('orc')) || 0, dieta: v('dieta') || 'Come de tudo', alerg: c('alerg'), detesta: c('detesta'), quer: c('quer') };
+}
+const cardCod = p => [`adultos=${p.adultos}`, `criancas=${p.criancas}`, `orc=${p.orc}`, `dieta=${p.dieta}`, `alerg=${p.alerg.join(',')}`, `detesta=${p.detesta.join(',')}`, `quer=${p.quer.join(',')}`];
+const cardPessoas = p => p.adultos + 0.5 * p.criancas;
+function cardAceita(r, p) {
+  const t = r[1];
+  if (p.dieta === 'Pescetariano' && (t.includes('carne') || t.includes('frango') || t.includes('porco'))) return false;
+  if (p.dieta === 'Vegetariano' && !(t.includes('veg') || t.includes('vegan'))) return false;
+  if (p.dieta === 'Vegano' && !t.includes('vegan')) return false;
+  if (p.alerg.some(a => CARD_ALERG[a] && r[2].includes(CARD_ALERG[a]))) return false;
+  for (const d of p.detesta) { const k = cardN(d);
+    if (k === 'peixe' && t.includes('peixe')) return false;
+    if (k === 'ovo' && (t.includes('ovo') || r[3].some(i => cardN(i[0]).startsWith('ovos')))) return false;
+    if (r[3].some(i => cardN(i[0]).includes(k)) || cardN(r[0]).includes(k)) return false; }
+  return true;
+}
+function cardPreco(nome) { const h = lerHist().find(x => x.chave === normCp(nome)); return h && h.ultimo ? h.ultimo : null; }
+const cardCusto = (r, pes) => cent(r[3].reduce((s, i) => s + i[1] * (pes / 4) * (cardPreco(i[0]) ?? i[2]), 0));
+const cardTotal = (pl, p) => cent(pl.reduce((s, r) => s + cardCusto(r, cardPessoas(p)), 0));
+function cardGerar(p) {
+  const cand = CARD_REC.filter(r => cardAceita(r, p)); if (!cand.length) return [];
+  const usados = {}, plano = [], pes = cardPessoas(p);
+  for (let i = 0; i < 14; i++) {
+    const ant = plano[plano.length - 1]; let melhor = null, mn = -1e9;
+    for (const r of cand) {
+      let s = Math.random() * 2 - (usados[r[0]] || 0) * 4 - (ant && cardProt(ant) === cardProt(r) && cardProt(r) !== 'outra' ? 2.5 : 0);
+      p.quer.forEach(q => { if (CARD_QUER[q] && r[1].includes(CARD_QUER[q])) s += 2; }); if (p.dieta === 'Flexitariano' && r[1].includes('veg')) s += 1.5;
+      if (s > mn) { mn = s; melhor = r; }
+    }
+    plano.push(melhor); usados[melhor[0]] = (usados[melhor[0]] || 0) + 1;
+  }
+  if (p.orc > 0) for (let t = 0; t < 30 && cardTotal(plano, p) > p.orc; t++) {
+    let ci = 0; plano.forEach((r, i) => { if (cardCusto(r, pes) > cardCusto(plano[ci], pes)) ci = i; });
+    const at = cardCusto(plano[ci], pes), nomes = plano.map(r => r[0]);
+    const bar = cand.filter(r => cardCusto(r, pes) < at); if (!bar.length) break;
+    const prefer = bar.filter(r => !nomes.includes(r[0])); const lista = (prefer.length ? prefer : bar).sort((a, b) => cardCusto(a, pes) - cardCusto(b, pes));
+    plano[ci] = lista[0];
+  }
+  return plano;
+}
+function cardPlano() { const n = S.cfg.cardapio_plano || []; const pl = n.map(x => CARD_REC.find(r => r[0] === x)).filter(Boolean); return pl.length === 14 ? pl : []; }
+function cardGrade(titulo, opcoes, marc, unico, chave) {
+  return `<div class="card"><b>${titulo}</b><div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${opcoes.map(o => `<button class="chip${marc.includes(o) ? ' on' : ''}" data-act="cardOp" data-k="${chave}" data-v="${esc(o)}" data-u="${unico ? 1 : 0}">${marc.includes(o) ? '✓ ' : ''}${esc(o)}</button>`).join('')}</div></div>`;
+}
+function telaCardapio() {
+  const plano = cardPlano();
+  if (!plano.length || cardForm) {
+    const f = cardForm || (cardForm = cardLerPref());
+    return `<div class="titulo">🍽️ Cardápio da semana</div><button class="btn txt" data-act="cardVoltar" style="width:auto">← Voltar</button>
+    <p class="mut">Responda e o Anota Aí monta almoço e jantar de 7 dias, com a lista de compras.</p>
+    <div class="card"><b>Você cozinha para quem?</b>
+      <div class="lin"><div class="t"><b>Adultos</b></div><button class="mini" data-act="cardN" data-k="adultos" data-d="-1">−</button><b style="padding:0 10px">${f.adultos}</b><button class="mini" data-act="cardN" data-k="adultos" data-d="1">+</button></div>
+      <div class="lin"><div class="t"><b>Crianças</b></div><button class="mini" data-act="cardN" data-k="criancas" data-d="-1">−</button><b style="padding:0 10px">${f.criancas}</b><button class="mini" data-act="cardN" data-k="criancas" data-d="1">+</button></div></div>
+    <div class="card"><b>Orçamento de compras da semana (R$)</b><input id="card_orc" inputmode="decimal" placeholder="0,00 = sem limite" value="${f.orc ? String(f.orc).replace('.', ',') : ''}" style="width:100%;margin-top:6px"></div>
+    ${cardGrade('Sua alimentação', CARD_DIETAS, [f.dieta], true, 'dieta')}
+    ${cardGrade('Alguma alergia ou intolerância?', Object.keys(CARD_ALERG), f.alerg, false, 'alerg')}
+    ${cardGrade('Algum alimento que você detesta?', CARD_DETESTA, f.detesta, false, 'detesta')}
+    ${cardGrade('Do que você está a fim esta semana?', Object.keys(CARD_QUER), f.quer, false, 'quer')}
+    <p class="neg" id="card_aviso"></p><button class="btn" data-act="cardGerar">🍽️ Gerar cardápio</button>`;
+  }
+  const p = cardLerPref(), pes = cardPessoas(p), total = cardTotal(plano, p), dentro = !p.orc || total <= p.orc, DIAS = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+  return `<div class="titulo">🍽️ Cardápio da semana</div><button class="btn txt" data-act="cardVoltar" style="width:auto">← Voltar</button>
+  <div class="card"><div class="mut">Para ${p.adultos} adulto(s)${p.criancas ? ` e ${p.criancas} criança(s)` : ''} • ${esc(p.dieta)}</div><b style="font-size:20px">Gasto estimado: ${money(total)}</b>
+    ${p.orc ? `<div class="${dentro ? 'pos' : 'neg'}">${dentro ? `✅ Dentro do orçamento de ${money(p.orc)} (sobra ${money(p.orc - total)})` : `⚠️ ${money(total - p.orc)} acima do orçamento de ${money(p.orc)}`}</div>` : ''}
+    <div class="mut">Estimativa: usa o último preço que você pagou; sem histórico, um preço médio.</div></div>
+  ${DIAS.map((d, di) => `<div class="card"><b>${d}</b>${[0, 1].map(m => { const pos = di * 2 + m, r = plano[pos], ab = cardAbertos.has(pos);
+    return `<div class="lin" style="gap:8px"><div class="t clic-lin" data-act="cardAbre" data-pos="${pos}" style="cursor:pointer;flex:1"><small>${m ? '🌙 Jantar' : '☀️ Almoço'}</small><b>${esc(r[0])}</b><small>${money(cardCusto(r, pes))} • toque para ver os ingredientes</small>
+      ${ab ? `<small>${r[3].map(i => `• ${esc(i[0])}: ${String(Math.round(i[1] * pes / 4 * 100) / 100).replace('.', ',')}`).join('<br>')}</small>` : ''}</div><button class="btn txt" data-act="cardTroca" data-pos="${pos}" style="width:auto">🔄 Trocar</button></div>`; }).join('')}</div>`).join('')}
+  <button class="btn" data-act="cardLista">🛒 Enviar ingredientes para a Lista de compras</button>
+  <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec" data-act="cardMudar">⚙️ Mudar respostas</button><button class="btn sec" data-act="cardOutro">🎲 Gerar de novo</button></div><div style="height:30px"></div>`;
+}
+async function cardAcao(a, el) {
+  try {
+    if (a === 'cardVoltar') { if (cardForm && cardPlano().length) cardForm = null; else { cardForm = null; cfgSub = null; } render(); window.scrollTo(0, 0); return; }
+    if (cardForm) { const o = document.getElementById('card_orc'); if (o) cardForm.orc = parseFloat(String(o.value).replace(/\./g, '').replace(',', '.')) || 0; }
+    if (a === 'cardOp') { const f = cardForm, k = el.dataset.k, v = el.dataset.v; if (el.dataset.u === '1') f[k] = v; else f[k] = f[k].includes(v) ? f[k].filter(x => x !== v) : [...f[k], v]; render(); return; }
+    if (a === 'cardN') { const f = cardForm, k = el.dataset.k; f[k] = Math.max(0, Math.min(12, f[k] + (+el.dataset.d))); render(); return; }
+    if (a === 'cardGerar') {
+      const f = cardForm; f.orc = parseFloat(String(document.getElementById('card_orc').value).replace(/\./g, '').replace(',', '.')) || 0;
+      const pl = cardGerar(f); if (!pl.length) { document.getElementById('card_aviso').textContent = 'Não achei receitas com essas restrições. Tire alguma alergia ou "o que detesta".'; return; }
+      await salvarLista('cardapio_pref', cardCod(f)); await salvarLista('cardapio_plano', pl.map(r => r[0])); cardForm = null; cardAbertos = new Set(); render(); return;
+    }
+    if (a === 'cardMudar') { cardForm = cardLerPref(); render(); return; }
+    if (a === 'cardOutro') { await salvarLista('cardapio_plano', cardGerar(cardLerPref()).map(r => r[0])); cardAbertos = new Set(); render(); return; }
+    if (a === 'cardAbre') { const pos = +el.dataset.pos; cardAbertos.has(pos) ? cardAbertos.delete(pos) : cardAbertos.add(pos); render(); return; }
+    if (a === 'cardTroca') {
+      const pos = +el.dataset.pos, p = cardLerPref(), pl = cardPlano(), nomes = pl.map(r => r[0]);
+      const cand = CARD_REC.filter(r => cardAceita(r, p) && r[0] !== pl[pos][0]); if (!cand.length) return;
+      const fora = cand.filter(r => !nomes.includes(r[0])), lista = fora.length ? fora : cand; pl[pos] = lista[Math.floor(Math.random() * lista.length)];
+      await salvarLista('cardapio_plano', pl.map(r => r[0])); render(); return;
+    }
+    if (a === 'cardLista') {
+      const p = cardLerPref(), pl = cardPlano(), pes = cardPessoas(p), soma = new Map();
+      const prec = {}; pl.forEach(r => r[3].forEach(i => { soma.set(i[0], (soma.get(i[0]) || 0) + i[1] * pes / 4); prec[i[0]] = i[2]; }));
+      await cpAddVarios([...soma].map(([n, q]) => [n, Math.max(1, Math.ceil(q - 0.0001)), prec[n]]), 'Cardápio'); return;
+    }
+  } catch (e) { toast('Não consegui: ' + (e.code || e.message)); }
+}
 // ---------- assistente (sem IA externa, tudo no navegador) ----------
 const AS_PARADAS = new Set('janeiro fevereiro marco abril maio junho julho agosto setembro outubro novembro dezembro anterior quanto gastei gasto gastos gastar com em no na de do da o a os as mes passado este esse neste nesse foi fui eu meu minha meus minhas que qual quais e para por paguei pago pagar falta mostre me diga total valor'.split(' '));
 const AS_MESES = ['janeiro', 'fevereiro', 'marco', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
@@ -1809,8 +1919,8 @@ const lerUlt = () => (S.cfg.compras_ultima || []).map(x => x.split('|')).filter(
 const lerModelos = () => (S.cfg.compras_modelos || []).map(x => x.split('|')).filter(p => p.length >= 3).map(p => ({ nome: p[0], itens: Array.from({ length: Math.floor((p.length - 1) / 2) }, (_, i) => [p[1 + 2 * i], parseFloat(p[2 + 2 * i]) || 1]) }));
 async function cpAddVarios(novos, origem) {
   const l = lerCompras(), vistos = new Set(l.map(c => normCp(c.nome))), hist = lerHist(); let h2 = hist; const add = [];
-  for (const [n, q] of novos) { const k = normCp(n); if (!k || vistos.has(k)) continue; vistos.add(k); const h = hist.find(x => x.chave === k); h2 = regHist(h2, n, 0);
-    add.push({ id: (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)), nome: h ? h.nome : n, qtd: q, preco: h ? h.ultimo : 0, ok: false }); }
+  for (const [n, q, pr] of novos) { const k = normCp(n); if (!k || vistos.has(k)) continue; vistos.add(k); const h = hist.find(x => x.chave === k); h2 = regHist(h2, n, 0);
+    add.push({ id: (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)), nome: h ? h.nome : n, qtd: q, preco: (h && h.ultimo) ? h.ultimo : (pr || 0), ok: false }); }
   if (add.length) { await gravarCompras([...l, ...add]); gravarHist(h2); }
   toast(`${origem}: ${add.length} adicionados • ${novos.length - add.length} já estavam`); render();
 }
@@ -1893,6 +2003,7 @@ function telaConfig() {
   if (LISTAS[cfgSub]) return telaLista(cfgSub);
   if (cfgSub === 'guia') return telaGuia();
   if (cfgSub === 'compras') return telaCompras();
+  if (cfgSub === 'cardapio') return telaCardapio();
   if (cfgSub === 'assistente') return telaAssistente();
   if (cfgSub === 'orcamento') return telaOrcamento();
   if (cfgSub === 'conquistas') return telaConquistas();
@@ -1915,6 +2026,7 @@ function telaConfig() {
     ${it('💸', 'Orçamento por categoria', 'Limite por mês e aviso quando chegar perto', 'csub', 'data-s="orcamento"')}
     ${it('🧠', 'Pergunte ao Anota Aí', 'Resumo, alertas e respostas sobre as suas contas', 'csub', 'data-s="assistente"')}
     ${it('🛒', 'Lista de compras', 'Lista da família com quantidade, preço e total', 'csub', 'data-s="compras"')}
+    ${it('🍽️', 'Cardápio da semana', 'Monta almoço e jantar de 7 dias no orçamento e já faz a lista de compras', 'csub', 'data-s="cardapio"')}
     ${it('💰', 'Meu nome e saldo inicial', `${esc(meuNome())} • cada pessoa tem o seu saldo`, 'perfil')}
     ${it('📋', 'Fixas e salários', 'Contas que se repetem todo mês e rendas fixas', 'fixas')}
     ${it('💳', 'Cartões', 'Fechamento, vencimento, limite, titular', 'aba', 'data-aba="cartoes"')}
@@ -2297,6 +2409,7 @@ $app.addEventListener('click', e => {
   else if (a === 'irAssist') { aba = 'config'; cfgSub = 'assistente'; render(); window.scrollTo(0, 0); }
   else if (a === 'irCompras') { aba = 'config'; cfgSub = 'compras'; render(); window.scrollTo(0, 0); }
   else if (a === 'cpAdd') cpAdd();
+  else if (a.startsWith('card')) cardAcao(a, e.target.closest('[data-act]'));
   else if (a === 'cpColar') cpColar();
   else if (a === 'cpTog') { const c0 = lerCompras().find(c => c.id === D.id); gravarCompras(lerCompras().map(c => c.id === D.id ? { ...c, ok: !c.ok } : c)); if (c0 && !c0.ok) gravarHist(regHist(lerHist(), c0.nome, c0.preco)); }
   else if (a === 'cpSug') cpSug(D.k);
