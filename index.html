@@ -1699,6 +1699,17 @@ function cardLinhas(f, p) {
     return `• ${nome}: ${String(Math.round(q * 100) / 100).replace('.', ',')} ${un}`;
   });
 }
+function cardCompras(pl, p) {
+  const soma = new Map(), prec = {};
+  pl.forEach(f => cardIngs(f, p).forEach(([i, q]) => { soma.set(i[0], (soma.get(i[0]) || 0) + q); prec[i[0]] = cardPreco(i[0]) ?? i[2]; }));
+  return [...soma].map(([n, q]) => [n, (n.includes('(kg)') || n.includes('(litro)')) ? Math.max(0.1, Math.ceil(q * 10 - 0.0001) / 10) : Math.max(1, Math.ceil(q - 0.0001)), prec[n]]);
+}
+function cardResumo(pl, p) {
+  const l = cardCompras(pl, p), kg = l.filter(x => x[0].includes('(kg)')).reduce((a, x) => a + x[1], 0), f1 = n => String(Math.round(n * 100) / 100).replace('.', ',');
+  return `<div class="card"><b>🛒 O que comprar (${esc(p.periodo.toLowerCase())})</b><div class="mut">Calculado pelas porções de ${f1(cardPessoas(p))} pessoa(s) em ${cardDias(p)} dia(s).</div>
+    ${l.map(([n, q, pr]) => { const u = cardUnid(n), t = u === 'kg' ? f1(q) + ' kg' : u === 'litro' ? f1(q) + ' L' : q + ' ' + u; return `<div class="lin"><div class="t">• ${esc(n.split(' (')[0])}: ${t}</div><span>${money(cent(q * pr))}</span></div>`; }).join('')}
+    <b>Total em quilos: ${f1(kg)} kg</b></div>`;
+}
 function cardSortMist(r, p) {
   if (!p.mistura) return null;
   const c = CARD_MIST.filter(m => cardAceitaMist(m, p) && m[1] !== cardProt(r)); if (!c.length) return null;
@@ -1772,6 +1783,7 @@ function telaCardapio() {
   ${cardDiasLista(p).map((d, idx) => `<div class="card"><b>${cardPerDias(p) <= 7 ? DIAS[d % 7] : `Dia ${d + 1} • ${DIAS[d % 7]}`}</b>${Array.from({ length: pd }, (_, m) => { const pos = idx * pd + m, f = plano[pos], ab = cardAbertos.has(pos), alm = pd === 2 ? m === 0 : p.refeicoes === 'Só almoço';
     return `<div class="lin" style="gap:8px"><div class="t clic-lin" data-act="cardAbre" data-pos="${pos}" style="cursor:pointer;flex:1"><small>${alm ? '☀️ Almoço' : '🌙 Jantar'}</small><b>${esc(f.r[0])}</b>${f.m ? `<small>➕ Mistura: ${esc(f.m[0])}</small>` : ''}<small>${money(cardCusto(f, p))} • toque para ver as gramas</small>
       ${ab ? `<small>${cardLinhas(f, p).map(esc).join('<br>')}</small>` : ''}</div><div style="display:flex;flex-direction:column;align-items:flex-end"><button class="btn txt" data-act="cardTroca" data-pos="${pos}" style="width:auto">🔄 Prato</button>${f.m ? `<button class="btn txt" data-act="cardMist" data-pos="${pos}" style="width:auto">🔁 Mistura</button>` : ''}</div></div>`; }).join('')}</div>`).join('')}
+  ${cardResumo(plano, p)}
   <button class="btn" data-act="cardLista">🛒 Enviar ingredientes para a Lista de compras</button>
   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec" data-act="cardMudar">⚙️ Respostas e gramagem</button><button class="btn sec" data-act="cardOutro">🎲 Gerar de novo</button></div><div style="height:30px"></div>`;
 }
