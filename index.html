@@ -1641,6 +1641,7 @@ const cardUnid = nome => (nome.match(/\(([^)]*)\)/) || [])[1] || '';
 const cardGUn = nome => { const u = cardUnid(nome); return (u === 'kg' || u === 'litro') ? 1000 : /^(Macarrão|Lentilha|Grão|Fubá|Farinha de mandioca)/.test(nome) ? 500 : 0; };
 const cardGrupo = nome => /^Arroz/.test(nome) ? 'arroz' : /^Feijão/.test(nome) ? 'feijao' : /^(Carne moída|Acém|Bife)/.test(nome) ? 'bovino' : /^(Peito de frango|Coxa)/.test(nome) ? 'ave' : /^(Linguiça|Pernil)/.test(nome) ? 'suino' : /^(Filé de peixe|Camarão)/.test(nome) ? 'peixe' : /^Macarrão/.test(nome) ? 'massa' : /^(Batata|Mandioca)/.test(nome) ? 'tuber' : null;
 const cardCru = (g, gr) => ({ arroz: gr.arroz / 3, feijao: gr.feijao / 2.2, bovino: gr.bovino, ave: gr.ave, suino: gr.suino, peixe: gr.peixe, massa: gr.massa, tuber: gr.tuber })[g];
+const CARD_PREP = {"Arroz, feijão e frango grelhado":["40 min",["Cozinhe o arroz e o feijão como de costume.","Tempere o frango com sal, alho e limão.","Grelhe em frigideira quente, 5 min de cada lado, até dourar.","Corte alface e tomate para a salada.","Sirva tudo junto."]],"Strogonoff de frango com arroz":["40 min",["Corte o frango em cubos e tempere com sal e alho.","Doure na panela com cebola.","Junte o molho de tomate e 1/2 xícara de água"," cozinhe 10 min.","Desligue o fogo e misture o creme de leite.","Sirva com o arroz."]],"Macarrão à bolonhesa":["35 min",["Refogue a cebola"," junte a carne moída e frite até secar.","Acrescente o molho de tomate e cozinhe 15 min.","Cozinhe o macarrão em água com sal, conforme a embalagem.","Escorra e cubra com o molho."]],"Carne moída com batata e arroz":["40 min",["Cozinhe o arroz.","Refogue cebola e a carne moída até soltar do fundo.","Junte a batata em cubos, tomate e 1 xícara de água.","Tampe e cozinhe 20 min até a batata amaciar."]],"Feijoada leve de linguiça":["1 h",["Cozinhe o feijão na panela de pressão (25 min).","Frite a linguiça em rodelas com cebola.","Junte ao feijão e deixe apurar 10 min.","Refogue a couve em tiras finas com alho.","Sirva com arroz."]],"Omelete com salada e arroz":["25 min",["Cozinhe o arroz.","Bata os ovos com sal e cebola picada.","Despeje em frigideira untada e cozinhe tampada em fogo baixo até firmar.","Corte tomate e alface para a salada."]],"Frango assado com batatas":["1 h 10 min",["Tempere o frango com sal, alho e limão.","Coloque em assadeira com batatas, cebola e cenoura.","Regue com um fio de óleo.","Asse a 200 °C por 50 min, virando uma vez."]],"Sopa de legumes com macarrão":["40 min",["Corte batata, cenoura e chuchu em cubos.","Refogue a cebola e junte os legumes com água.","Cozinhe 20 min até amaciar.","Junte o macarrão e cozinhe mais 8 min.","Ajuste o sal."]],"Canja de galinha":["50 min",["Cozinhe o frango em água com sal e cebola por 25 min.","Retire, desfie e volte à panela.","Junte arroz e cenoura em cubos.","Cozinhe 15 min até o arroz ficar macio."]],"Peixe assado com legumes":["45 min",["Tempere o peixe com sal, limão e alho.","Cozinhe batata, cenoura e brócolis por 5 min.","Monte tudo numa assadeira e regue com azeite.","Asse a 200 °C por 25 min."]],"Sardinha com arroz e salada":["25 min",["Cozinhe o arroz.","Abra as latas e aqueça a sardinha com cebola refogada.","Corte tomate e alface.","Sirva junto."]],"Atum com macarrão":["25 min",["Cozinhe o macarrão.","Refogue a cebola e o tomate picado.","Junte o atum escorrido e aqueça 3 min.","Misture ao macarrão."]],"Escondidinho de carne com batata":["1 h",["Cozinhe a batata e amasse com leite e sal (purê).","Refogue a carne moída com tempero.","Monte: carne no fundo, purê por cima, mussarela.","Leve ao forno a 200 °C por 15 min."]],"Frango à parmegiana":["50 min",["Corte o peito em filés e tempere.","Passe na farinha, no ovo batido e na farinha de novo.","Frite ou asse até dourar.","Cubra com molho de tomate e mussarela.","Leve ao forno 10 min para gratinar."]],"Lasanha de presunto e queijo":["1 h 10 min",["Cozinhe a massa e escorra.","Faça um molho branco: leite quente + farinha + sal.","Monte camadas: massa, molho de tomate, presunto, queijo.","Cubra com mussarela.","Asse a 200 °C por 30 min."]],"Arroz com lentilha e ovo":["45 min",["Cozinhe a lentilha por 20 min.","Refogue a cebola e junte o arroz e a lentilha com água.","Cozinhe até secar.","Frite os ovos e sirva por cima."]],"Arroz, feijão e legumes refogados":["45 min",["Cozinhe arroz e feijão.","Corte abobrinha, cenoura e brócolis.","Refogue com alho e um fio de azeite por 8 min.","Sirva junto."]],"Grão-de-bico com batata-doce":["50 min",["Deixe o grão-de-bico de molho na noite anterior e cozinhe 30 min.","Refogue a cebola e o tomate.","Junte a batata-doce em cubos e o grão-de-bico.","Cozinhe 15 min até amaciar."]],"Tofu mexido com arroz":["30 min",["Cozinhe o arroz.","Refogue cebola, pimentão e tomate.","Esfarele o tofu e junte com sal e açafrão.","Mexa por 5 min."]],"Macarrão ao molho com brócolis":["25 min",["Cozinhe o macarrão e reserve.","Cozinhe o brócolis por 3 min.","Doure o alho no azeite e junte o molho de tomate.","Misture a massa e o brócolis."]],"Carne de panela com mandioca":["1 h 20 min",["Doure o acém com cebola.","Junte água e cozinhe na pressão por 30 min.","Acrescente mandioca e cenoura.","Cozinhe mais 15 min até amaciar."]],"Bife acebolado com arroz e feijão":["35 min",["Cozinhe arroz e feijão.","Tempere os bifes com sal e alho.","Grelhe 3 min de cada lado.","Na mesma frigideira, doure a cebola em rodelas.","Cubra o bife com a cebola."]],"Linguiça com farofa e vinagrete":["35 min",["Fure e asse ou frite a linguiça até dourar.","Faça a farofa: refogue cebola, junte a farinha e mexa 3 min.","Vinagrete: tomate e cebola picados com sal e vinagre.","Sirva com o arroz."]],"Pernil assado com purê":["2 h 30 min",["Tempere o pernil com sal, alho e limão na véspera.","Asse coberto com papel-alumínio a 180 °C por 2 h.","Cozinhe a batata e amasse com leite para o purê.","Sirva fatiado com o purê."]],"Camarão ao alho com arroz":["30 min",["Cozinhe o arroz.","Doure o alho no azeite.","Junte o camarão limpo e cozinhe 4 min.","Acrescente tomate picado e sal."]],"Moqueca de peixe":["45 min",["Tempere o peixe com sal e limão.","Faça camadas de cebola, tomate e pimentão na panela.","Coloque o peixe por cima e cozinhe tampado 15 min.","Sirva com arroz."]],"Hambúrguer caseiro com batata":["45 min",["Tempere a carne moída e modele os hambúrgueres.","Corte a batata em palitos e asse a 220 °C por 30 min.","Grelhe os hambúrgueres 4 min de cada lado.","Monte no pão."]],"Queijo quente com salada":["15 min",["Monte o pão com mussarela.","Doure na frigideira ou sanduicheira dos dois lados.","Corte tomate e alface para a salada."]],"Cuscuz de fubá com ovo":["25 min",["Umedeça o fubá com água e sal.","Cozinhe no vapor por 15 min.","Frite os ovos.","Sirva com tomate."]],"Polenta com molho de carne moída":["40 min",["Cozinhe o fubá em 4 partes de água com sal, mexendo 15 min.","Refogue cebola e a carne moída.","Junte o molho de tomate e cozinhe 10 min.","Sirva sobre a polenta."]],"Frango com quiabo":["50 min",["Doure o frango temperado com cebola.","Junte água e cozinhe 20 min.","Acrescente o quiabo cortado e cozinhe mais 10 min sem mexer muito.","Sirva com arroz."]],"Berinjela recheada":["50 min",["Corte a berinjela ao meio e cozinhe 10 min.","Retire a polpa e refogue com cebola e molho de tomate.","Recheie e cubra com mussarela.","Asse a 200 °C por 15 min."]],"Panqueca de carne":["50 min",["Bata no liquidificador leite, ovos e farinha.","Frite a massa em frigideira untada, fazendo discos finos.","Refogue a carne moída com molho de tomate.","Recheie, enrole e cubra com molho."]],"Sopa de feijão com macarrão":["1 h",["Cozinhe o feijão na pressão e bata parte no liquidificador.","Refogue a linguiça com cebola.","Junte batata e cenoura em cubos e o caldo.","Cozinhe 15 min e acrescente o macarrão por 8 min."]],"Salpicão de frango":["40 min",["Cozinhe o peito de frango e desfie.","Cozinhe e rale ou pique a cenoura.","Misture com milho e alface picada.","Tempere com maionese, sal e limão.","Leve à geladeira antes de servir."]],"Risoto de frango":["45 min",["Cozinhe e desfie o frango.","Refogue a cebola e o arroz.","Vá juntando caldo quente aos poucos, mexendo.","Quando estiver macio, misture o frango e o creme de leite."]],"Estrogonofe de carne":["40 min",["Corte o bife em tiras e tempere.","Doure com cebola.","Junte molho de tomate e água"," cozinhe 10 min.","Desligue e misture o creme de leite.","Sirva com arroz."]],"Torta de legumes de liquidificador":["1 h",["Bata no liquidificador ovos, leite, farinha e sal.","Junte cenoura e brócolis cozidos e picados.","Despeje em forma untada.","Asse a 180 °C por 35 min."]],"Omelete de queijo com batata":["30 min",["Cozinhe a batata em cubos e doure na frigideira.","Bata os ovos com sal.","Despeje sobre a batata, junte a mussarela.","Tampe e cozinhe em fogo baixo até firmar."]],"Arroz de forno com frango":["55 min",["Cozinhe o arroz e o frango desfiado.","Misture com milho e molho de tomate.","Coloque em travessa e cubra com mussarela.","Asse a 200 °C por 20 min."]],"Linguiça calabresa":["15 min",["Corte em rodelas.","Frite em frigideira sem óleo até dourar."]],"Linguiça toscana":["20 min",["Fure a linguiça com um garfo.","Asse a 200 °C por 20 min ou frite em fogo médio, virando."]],"Carne moída refogada":["15 min",["Refogue alho e cebola.","Junte a carne moída e mexa até secar e dourar.","Acerte o sal."]],"Bife acebolado":["15 min",["Tempere o bife com sal e alho.","Grelhe 3 min de cada lado.","Doure cebola em rodelas e cubra o bife."]],"Sobrecoxa assada":["50 min",["Tempere com sal, alho e limão.","Asse a 200 °C por 45 min, virando na metade."]],"Filé de frango grelhado":["15 min",["Tempere o filé com sal, alho e limão.","Grelhe em frigideira quente, 5 min de cada lado."]],"Ovo frito":["5 min",["Aqueça um pouco de óleo.","Quebre o ovo e frite até a clara firmar."]]};
 let cardForm = null, cardAbertos = new Set();
 function cardLerPref() {
   const l = S.cfg.cardapio_pref || [], v = k => (l.find(x => x.startsWith(k + '=')) || '').split('=').slice(1).join('=');
@@ -1781,8 +1782,8 @@ function telaCardapio() {
     ${p.orc ? `<div class="${dentro ? 'pos' : 'neg'}">${dentro ? `✅ Dentro do orçamento de ${money(p.orc)} (sobra ${money(p.orc - total)})` : `⚠️ ${money(total - p.orc)} acima do orçamento de ${money(p.orc)}`}</div>` : ''}
     <div class="mut">Estimativa: usa o último preço que você pagou; sem histórico, um preço médio.</div></div>
   ${cardDiasLista(p).map((d, idx) => `<div class="card"><b>${cardPerDias(p) <= 7 ? DIAS[d % 7] : `Dia ${d + 1} • ${DIAS[d % 7]}`}</b>${Array.from({ length: pd }, (_, m) => { const pos = idx * pd + m, f = plano[pos], ab = cardAbertos.has(pos), alm = pd === 2 ? m === 0 : p.refeicoes === 'Só almoço';
-    return `<div class="lin" style="gap:8px"><div class="t clic-lin" data-act="cardAbre" data-pos="${pos}" style="cursor:pointer;flex:1"><small>${alm ? '☀️ Almoço' : '🌙 Jantar'}</small><b>${esc(f.r[0])}</b>${f.m ? `<small>➕ Mistura: ${esc(f.m[0])}</small>` : ''}<small>${money(cardCusto(f, p))} • toque para ver as gramas</small>
-      ${ab ? `<small>${cardLinhas(f, p).map(esc).join('<br>')}</small>` : ''}</div><div style="display:flex;flex-direction:column;align-items:flex-end"><button class="btn txt" data-act="cardTroca" data-pos="${pos}" style="width:auto">🔄 Prato</button>${f.m ? `<button class="btn txt" data-act="cardMist" data-pos="${pos}" style="width:auto">🔁 Mistura</button>` : ''}</div></div>`; }).join('')}</div>`).join('')}
+    return `<div class="lin" style="gap:8px"><div class="t clic-lin" data-act="cardAbre" data-pos="${pos}" style="cursor:pointer;flex:1"><small>${alm ? '☀️ Almoço' : '🌙 Jantar'}</small><b>${esc(f.r[0])}</b>${f.m ? `<small>➕ Mistura: ${esc(f.m[0])}</small>` : ''}<small>${money(cardCusto(f, p))} • toque para ver gramas e modo de preparo</small>
+      ${ab ? `<small>${cardLinhas(f, p).map(esc).join('<br>')}</small>${[f.r[0], f.m && f.m[0]].filter(n => n && CARD_PREP[n]).map(n => `<small><b>👩‍🍳 Modo de preparo: ${esc(n)} (${CARD_PREP[n][0]})</b><br>${CARD_PREP[n][1].map((t, i) => `${i + 1}. ${esc(t)}`).join('<br>')}</small>`).join('')}` : ''}</div><div style="display:flex;flex-direction:column;align-items:flex-end"><button class="btn txt" data-act="cardTroca" data-pos="${pos}" style="width:auto">🔄 Prato</button>${f.m ? `<button class="btn txt" data-act="cardMist" data-pos="${pos}" style="width:auto">🔁 Mistura</button>` : ''}</div></div>`; }).join('')}</div>`).join('')}
   ${cardResumo(plano, p)}
   <button class="btn" data-act="cardLista">🛒 Enviar ingredientes para a Lista de compras</button>
   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec" data-act="cardMudar">⚙️ Respostas e gramagem</button><button class="btn sec" data-act="cardOutro">🎲 Gerar de novo</button></div><div style="height:30px"></div>`;
@@ -2223,7 +2224,7 @@ const RANK_JOGOS = [
   ['paciencia', '♠️', 'Paciência', 1, 0, ' pts'], ['spider', '🕷️', 'Spider', 1, 0, ' pts'], ['tetris', '🧱', 'Tetris', 1, 0, ' pts'],
   ['cobrinha', '🐍', 'Cobrinha', 1, 0, ' pts'], ['2048', '🔳', '2048', 1, 0, ' pts'], ['sudoku_f', '🔢', 'Sudoku fácil', 0, 1, ''],
   ['sudoku_m', '🔢', 'Sudoku médio', 0, 1, ''], ['sudoku_d', '🔢', 'Sudoku difícil', 0, 1, ''], ['memoria', '🃏', 'Memória', 0, 0, ' jogadas'],
-  ['forca', '🔠', 'Forca', 1, 0, ' seguidas'], ['cruzadas', '🔤', 'Cruzadas', 1, 0, ' resolvidas']];
+  ['forca', '🔠', 'Forca', 1, 0, ' seguidas'], ['termo', '🟩', 'Termo', 1, 0, ' seguidas'], ['poker', '♥️', 'Poker', 1, 0, ' fichas'], ['cruzadas', '🔤', 'Cruzadas', 1, 0, ' resolvidas']];
 const fmtRank = (j, v) => j[4] ? `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}` : v + j[5];
 const recLocal = k => +lsGet('rk_' + k, 0) || 0;
 async function registrar(chave, valor) {
@@ -2339,6 +2340,227 @@ function jogoForca(el, info) {
   novo(); return off;
 }
 
+// --- Termo (adivinhe a palavra de 5 letras em 6 tentativas)
+const TERMO_PAL = "abrir afeto agora ainda algum amigo ameno amplo andar anexo antes apoio aroma arroz asilo atual aviso balde banco barco barro baixo beijo bicho bispo bolsa bravo breve brisa bruto burro cabra cacho calor campo canto carro casal causa certo chave cheio choro cinco cinza circo clima cobra comer corpo corte couro crime curso dança dente dever dizer dorme drama ducha durar etapa exame exato extra falar falso fazer feliz ferro festa fibra firme folha força forma forno forte frase freio fruta fundo gente gesto globo golpe gosto grama grato grave grupo gripe hotel humor ideia imune irmão jeito jovem julho junto justo lance largo lazer legal leite lenta letra levar libra limão linda lindo livro local longe lugar lutar magia major mamãe manga mania marca massa mente metal metro minha mundo museu nariz natal navio negro nobre noite norte nuvem ombro ontem ordem outro ouvir padre pagar palco panda papel parar parte passo pausa peixe pente perto pesar piano pilha pinta pista placa plano plena poder ponte porta posse prato praia prazo preço preto prova pulso quase queda quero rádio rapaz raiva reino resto ritmo roupa rural sabão sabor sacar saber salão salto samba saúde selva sexta signo silvo sinal sobre solto somar sonho sorte suave super tábua tarde tecla tempo tenda tenis terra texto tigre tirar tomar touro trama trato trigo troca tropa turma valer valor vapor vazio velho vento verde verso viver vidro vinho visão vista vital vivaz zebra zelar".split(' ');
+const termoN = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+function termoAvaliar(t, a) {
+  const r = Array(5).fill('c'), usada = Array(5).fill(false);
+  for (let i = 0; i < 5; i++) if (t[i] === a[i]) { r[i] = 'v'; usada[i] = true; }
+  for (let i = 0; i < 5; i++) if (r[i] !== 'v') { const j = [...a].findIndex((c, k) => c === t[i] && !usada[k]); if (j >= 0) { usada[j] = true; r[i] = 'a'; } }
+  return r;
+}
+function jogoTermo(el, info) {
+  let alvo = '', alvoN = '', tent = [], atual = '', fim = '', modo = null, seq = +lsGet('termo_seq', 0) || 0;
+  const COR = { v: '#16A34A', a: '#CA8A04', c: '#6B7280' };
+  const dia = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
+  const novo = m => { modo = m; alvo = m === 'dia' ? TERMO_PAL[(dia() * 7919) % TERMO_PAL.length] : TERMO_PAL[Math.floor(Math.random() * TERMO_PAL.length)]; alvoN = termoN(alvo); tent = []; atual = ''; fim = ''; desenha(); };
+  const enviar = () => {
+    if (fim || atual.length < 5) { if (!fim) toast('Faltam letras'); return; }
+    tent.push(atual);
+    if (atual === alvoN) { fim = 'ganhou'; seq++; lsSet('termo_seq', String(seq)); registrar('termo', seq); }
+    else if (tent.length >= 6) { fim = 'perdeu'; seq = 0; lsSet('termo_seq', '0'); }
+    atual = ''; desenha();
+  };
+  const letra = l => { if (!fim && atual.length < 5) { atual += l; desenha(); } };
+  const apagar = () => { if (!fim) { atual = atual.slice(0, -1); desenha(); } };
+  const desenha = () => {
+    info(`Seguidas ${seq} • Recorde ${Math.max(recLocal('termo'), seq)}`);
+    if (!modo) { el.innerHTML = `<h2>🟩 Termo</h2><p class="mut" style="max-width:340px;text-align:center">Descubra a palavra de 5 letras em 6 tentativas.<br>🟩 letra certa no lugar certo<br>🟨 letra certa no lugar errado<br>⬜ letra que não tem na palavra</p>
+      <button class="btn" id="t_dia" style="max-width:340px">📅 Palavra do dia (igual para todos)</button><button class="btn sec" id="t_ale" style="max-width:340px;margin-top:8px">🎲 Palavra aleatória</button>`;
+      el.querySelector('#t_dia').onclick = () => novo('dia'); el.querySelector('#t_ale').onclick = () => novo('ale'); return; }
+    const cor = {}; tent.forEach(t => termoAvaliar(t, alvoN).forEach((c, i) => { const k = t[i], p = { v: 3, a: 2, c: 1 }; if (!cor[k] || p[c] > p[cor[k]]) cor[k] = c; }));
+    const caixa = (ch, bg) => `<div style="width:50px;height:50px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;border-radius:8px;${bg ? `background:${bg};color:#fff` : 'border:2px solid var(--lin,#999)'}">${ch || ''}</div>`;
+    const grade = Array.from({ length: 6 }, (_, i) => `<div style="display:flex;gap:6px;justify-content:center;margin-bottom:6px">${Array.from({ length: 5 }, (_, j) => i < tent.length ? caixa(tent[i][j], COR[termoAvaliar(tent[i], alvoN)[j]]) : caixa(i === tent.length ? atual[j] : '', null)).join('')}</div>`).join('');
+    const linhas = ['QWERTYUIOP', 'ASDFGHJKL', '*ZXCVBNM#'];
+    const tec = linhas.map(l => `<div style="display:flex;gap:4px;justify-content:center;margin-bottom:5px">${[...l].map(k => k === '*' ? '<button data-k="ENTER" style="padding:12px 8px;border-radius:8px;font-weight:700">⏎</button>' : k === '#' ? '<button data-k="BACK" style="padding:12px 8px;border-radius:8px;font-weight:700">⌫</button>' : `<button data-k="${k}" style="min-width:30px;padding:12px 0;flex:1;max-width:38px;border-radius:8px;font-weight:700;${cor[k] ? `background:${COR[cor[k]]};color:#fff` : ''}">${k}</button>`).join('')}</div>`).join('');
+    el.innerHTML = `<div style="font-size:13px" class="mut">${modo === 'dia' ? '📅 Palavra do dia' : '🎲 Palavra aleatória'}</div>${grade}
+      ${fim === 'ganhou' ? `<h3>🎉 Acertou em ${tent.length}!</h3>` : fim === 'perdeu' ? `<h3>😢 A palavra era <b>${alvo.toUpperCase()}</b></h3>` : ''}
+      ${fim ? `<button class="btn" id="t_nova" style="max-width:340px;margin-bottom:8px">🎲 Outra palavra</button>` : ''}<div style="width:min(96vw,420px)">${tec}</div>`;
+    el.querySelectorAll('[data-k]').forEach(b => b.onclick = () => { const k = b.dataset.k; k === 'ENTER' ? enviar() : k === 'BACK' ? apagar() : letra(k); });
+    const nv = el.querySelector('#t_nova'); if (nv) nv.onclick = () => novo('ale');
+  };
+  const off = teclas(e => { if (!modo) return false; const l = termoN(e.key || ''); if (/^[A-Z]$/.test(l) && (e.key || '').length === 1) { letra(l); return true; } if (e.key === 'Enter') { enviar(); return true; } if (e.key === 'Backspace') { apagar(); return true; } return false; });
+  desenha(); return off;
+}
+
+// --- Poker (Texas Hold'em contra 3 jogadores do computador)
+const PK_NAIPES = ['♠', '♥', '♦', '♣'], PK_VAL = { 11: 'J', 12: 'Q', 13: 'K', 14: 'A' };
+const pkNome = v => PK_VAL[v] || String(v);
+function pkAvalia5(c) {
+  const v = c.map(x => x[0]).sort((a, b) => b - a), cont = {}; v.forEach(x => cont[x] = (cont[x] || 0) + 1);
+  const grupos = Object.entries(cont).map(([r, n]) => [n, +r]).sort((a, b) => b[0] - a[0] || b[1] - a[1]);
+  const flush = c.every(x => x[1] === c[0][1]); let seq = false, alta = v[0];
+  if (grupos.length === 5) { if (v[0] - v[4] === 4) seq = true; else if (v.join() === '14,5,4,3,2') { seq = true; alta = 5; } }
+  let cat, ks;
+  if (seq && flush) { cat = 8; ks = [alta]; } else if (grupos[0][0] === 4) { cat = 7; ks = [grupos[0][1], grupos[1][1]]; } else if (grupos[0][0] === 3 && grupos[1][0] === 2) { cat = 6; ks = [grupos[0][1], grupos[1][1]]; }
+  else if (flush) { cat = 5; ks = v; } else if (seq) { cat = 4; ks = [alta]; } else if (grupos[0][0] === 3) { cat = 3; ks = grupos.map(g => g[1]); } else if (grupos[0][0] === 2 && grupos[1][0] === 2) { cat = 2; ks = grupos.map(g => g[1]); }
+  else if (grupos[0][0] === 2) { cat = 1; ks = grupos.map(g => g[1]); } else { cat = 0; ks = v; }
+  let n = cat; for (let i = 0; i < 5; i++) n = n * 15 + (ks[i] || 0); return n;
+}
+function pkMelhor(cartas) {
+  let m = 0; const n = cartas.length;
+  for (let a = 0; a < n; a++) for (let b = a + 1; b < n; b++) { const r = cartas.filter((_, i) => i !== a && i !== b); if (r.length === 5) m = Math.max(m, pkAvalia5(r)); }
+  if (n === 5) m = pkAvalia5(cartas);
+  return m;
+}
+const PK_CAT = ['Carta alta', 'Par', 'Dois pares', 'Trinca', 'Sequência', 'Flush', 'Full house', 'Quadra', 'Straight flush'];
+const pkCatDe = n => PK_CAT[Math.floor(n / Math.pow(15, 5))];
+function jogoPoker(el, info) {
+  const BB = 20, SB = 10, INI = 1000; let timer = null, vivo = true;
+  let J, baralho, mesa, dealer = 0, fase, apostaAtual, pendentes, vez, msg, fimMao, pico = INI, over = false;
+  const nomes = ['Você', 'Bia', 'Carlos', 'Dona Rita'];
+  const cartaTxt = c => `<span style="display:inline-block;min-width:34px;padding:6px 4px;margin:0 2px;border-radius:6px;background:#fff;color:${c[1] > 0 && c[1] < 3 ? '#DC2626' : '#111'};font-weight:800;border:1px solid #999">${pkNome(c[0])}${PK_NAIPES[c[1]]}</span>`;
+  const verso = '<span style="display:inline-block;min-width:34px;padding:6px 4px;margin:0 2px;border-radius:6px;background:#2563EB;color:#2563EB;border:1px solid #999">▒▒</span>';
+  const novoBaralho = () => { const b = []; for (let v = 2; v <= 14; v++) for (let n = 0; n < 4; n++) b.push([v, n]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+  const proxVivo = i => { for (let k = 1; k <= 4; k++) { const j = (i + k) % 4; if (J[j].fichas > 0 || J[j].tot > 0) return j; } return i; };
+  const ativos = () => J.filter(p => !p.dobrou);
+  const paga = (p, q) => { q = Math.min(q, p.fichas); p.fichas -= q; p.ap += q; p.tot += q; if (p.fichas === 0) p.allin = true; };
+  const pote = () => J.reduce((a, p) => a + p.tot, 0);
+  function novaMao() {
+    if (J[0].fichas <= 0) { over = true; registrar('poker', pico); desenha(); return; }
+    if (J.slice(1).every(p => p.fichas <= 0)) { over = true; registrar('poker', pico); desenha(); return; }
+    baralho = novoBaralho(); mesa = []; fase = 0; fimMao = false; msg = '';
+    J.forEach(p => { p.mao = p.fichas > 0 ? [baralho.pop(), baralho.pop()] : []; p.dobrou = p.fichas <= 0; p.allin = false; p.ap = 0; p.tot = 0; p.ult = ''; });
+    do { dealer = (dealer + 1) % 4; } while (J[dealer].fichas <= 0);
+    let sb = dealer; do { sb = (sb + 1) % 4; } while (J[sb].dobrou); let bb = sb; do { bb = (bb + 1) % 4; } while (J[bb].dobrou);
+    if (J.filter(p => !p.dobrou).length === 2) { bb = sb; sb = dealer; do { bb = (bb + 1) % 4; } while (J[bb].dobrou); }
+    paga(J[sb], SB); paga(J[bb], BB); apostaAtual = BB;
+    pendentes = []; let i = bb; for (let k = 0; k < 4; k++) { i = (i + 1) % 4; if (!J[i].dobrou && !J[i].allin) pendentes.push(i); }
+    if (!pendentes.includes(bb) && !J[bb].allin) pendentes.push(bb);
+    vez = pendentes[0]; desenha(); passo();
+  }
+  function forcaBot(p) {
+    const [a, b] = p.mao; let s;
+    if (mesa.length === 0) { const hi = Math.max(a[0], b[0]), lo = Math.min(a[0], b[0]); s = (hi + lo) / 40 + (a[0] === b[0] ? 0.3 + hi / 60 : 0) + (a[1] === b[1] ? 0.05 : 0) + (hi - lo <= 2 ? 0.04 : 0); }
+    else { const n = pkMelhor([...p.mao, ...mesa]), cat = Math.floor(n / Math.pow(15, 5)); s = [0.15, 0.4, 0.62, 0.72, 0.82, 0.86, 0.93, 0.97, 1][cat]; if (cat === 1) { const top = Math.max(...mesa.map(c => c[0])); if (p.mao.some(c => c[0] >= top)) s += 0.08; } }
+    return Math.max(0, Math.min(1, s + (Math.random() - 0.5) * 0.25));
+  }
+  function decideBot(p) {
+    const s = forcaBot(p), falta = apostaAtual - p.ap, odds = falta / (pote() + falta || 1);
+    if (falta <= 0) { if (s > 0.7 && Math.random() < 0.7) return ['aumentar', Math.max(BB, Math.round(pote() * (0.4 + Math.random() * 0.5) / 10) * 10)]; return ['passar']; }
+    if (s < odds * 0.9 && falta > p.fichas * 0.08) return ['desistir'];
+    if (s > 0.82 && Math.random() < 0.6) return ['aumentar', Math.max(BB, Math.round(pote() * 0.6 / 10) * 10)];
+    return ['pagar'];
+  }
+  function agir(i, a) {
+    const p = J[i]; pendentes = pendentes.filter(x => x !== i); const falta = apostaAtual - p.ap;
+    if (a[0] === 'desistir') { p.dobrou = true; p.ult = 'desistiu'; }
+    else if (a[0] === 'passar') { p.ult = 'passou'; }
+    else if (a[0] === 'pagar') { paga(p, falta); p.ult = falta > 0 ? (p.allin ? 'all-in' : 'pagou ' + falta) : 'passou'; }
+    else { const alvo = Math.min(apostaAtual + a[1], p.ap + p.fichas); paga(p, alvo - p.ap); if (p.ap > apostaAtual) { apostaAtual = p.ap; pendentes = []; for (let k = 1; k < 4; k++) { const j = (i + k) % 4; if (!J[j].dobrou && !J[j].allin) pendentes.push(j); } } p.ult = p.allin ? 'all-in' : 'aumentou para ' + p.ap; }
+    seguir();
+  }
+  function seguir() {
+    const vivos = ativos();
+    if (vivos.length === 1) { premia(); return; }
+    pendentes = pendentes.filter(i => !J[i].dobrou && !J[i].allin);
+    if (pendentes.length === 0) { proximaFase(); return; }
+    vez = pendentes[0]; desenha(); passo();
+  }
+  function proximaFase() {
+    J.forEach(p => { p.ap = 0; p.ult = p.dobrou ? p.ult : ''; }); apostaAtual = 0; fase++;
+    if (fase === 1) { mesa.push(baralho.pop(), baralho.pop(), baralho.pop()); } else if (fase === 2 || fase === 3) mesa.push(baralho.pop()); else { premia(); return; }
+    const podem = J.filter(p => !p.dobrou && !p.allin);
+    if (podem.length <= 1) { desenha(); timer = setTimeout(proximaFase, 900); return; }
+    pendentes = []; let i = dealer; for (let k = 0; k < 4; k++) { i = (i + 1) % 4; if (!J[i].dobrou && !J[i].allin) pendentes.push(i); }
+    vez = pendentes[0]; desenha(); passo();
+  }
+  function premia() {
+    while (mesa.length < 5 && ativos().length > 1) mesa.push(baralho.pop());
+    const vivos = ativos(), niveis = [...new Set(J.map(p => p.tot).filter(x => x > 0))].sort((a, b) => a - b); let ant = 0; const ganhos = [0, 0, 0, 0]; const sc = {}; let txt = [];
+    vivos.forEach(p => sc[J.indexOf(p)] = vivos.length > 1 ? pkMelhor([...p.mao, ...mesa]) : 0);
+    niveis.forEach(nv => {
+      const parte = J.reduce((a, p) => a + Math.max(0, Math.min(p.tot, nv) - ant), 0), el_ = vivos.filter(p => p.tot >= nv).map(p => J.indexOf(p)); ant = nv;
+      if (!el_.length) { ganhos[J.findIndex(p => !p.dobrou)] += parte; return; }
+      const mx = Math.max(...el_.map(i => sc[i])), gs = el_.filter(i => sc[i] === mx); gs.forEach(i => ganhos[i] += Math.floor(parte / gs.length)); ganhos[gs[0]] += parte - Math.floor(parte / gs.length) * gs.length;
+    });
+    ganhos.forEach((g, i) => J[i].fichas += g);
+    const venc = ganhos.map((g, i) => [g, i]).filter(x => x[0] > 0).map(x => x[1]);
+    msg = vivos.length === 1 ? `${nomes[venc[0]]} ganhou ${ganhos[venc[0]]} (todos desistiram)` : venc.map(i => `${nomes[i]} ganhou ${ganhos[i]} com ${pkCatDe(sc[i])}`).join(' • ');
+    fimMao = true; pico = Math.max(pico, J[0].fichas); registrar('poker', pico); vez = -1; desenha();
+  }
+  function passo() {
+    if (!vivo) return;
+    if (vez === 0) return;
+    timer = setTimeout(() => { if (vivo) agir(vez, decideBot(J[vez])); }, 700);
+  }
+  function desenha() {
+    info(`Fichas ${J[0].fichas} • Pico ${Math.max(pico, recLocal('poker'))}`);
+    if (over) { el.innerHTML = `<h2>${J[0].fichas > 0 ? '🏆 Você ganhou de todo mundo!' : '😢 Acabaram as suas fichas'}</h2><p class="mut">Maior quantidade de fichas: ${pico}</p><button class="btn" id="pk_novo" style="max-width:320px">🔄 Jogar de novo</button>`; el.querySelector('#pk_novo').onclick = inicio; return; }
+    const mostra = i => fimMao && !J[i].dobrou;
+    const bots = [1, 2, 3].map(i => { const p = J[i]; return `<div class="card" style="flex:1;min-width:0;padding:6px;text-align:center;${vez === i ? 'outline:2px solid #16A34A' : ''}${p.dobrou ? ';opacity:.45' : ''}"><b style="font-size:13px">${nomes[i]}${dealer === i ? ' 🅓' : ''}</b><div style="font-size:12px">💰 ${p.fichas}</div><div style="min-height:34px">${p.mao.length ? (mostra(i) ? p.mao.map(cartaTxt).join('') : verso + verso) : ''}</div><div class="mut" style="font-size:11px;min-height:14px">${p.fichas <= 0 && p.tot === 0 ? 'sem fichas' : p.ult}</div></div>`; }).join('');
+    const mesaTxt = Array.from({ length: 5 }, (_, i) => mesa[i] ? cartaTxt(mesa[i]) : '<span style="display:inline-block;min-width:34px;padding:6px 4px;margin:0 2px;border-radius:6px;border:1px dashed #999">&nbsp;&nbsp;</span>').join('');
+    const eu = J[0], falta = apostaAtual - eu.ap, minha = vez === 0 && !fimMao;
+    const bt = (id, t, on = true) => `<button class="btn ${id === 'd' ? 'sec' : ''}" data-a="${id}" ${on ? '' : 'disabled'} style="flex:1;padding:10px 4px;font-size:14px">${t}</button>`;
+    const pt = pote();
+    el.innerHTML = `<div style="width:min(96vw,460px)"><div style="display:flex;gap:6px">${bots}</div>
+      <div class="card" style="text-align:center;margin:8px 0"><div class="mut">Pote: <b>${pt}</b></div><div>${mesaTxt}</div></div>
+      <div class="card" style="text-align:center;${minha ? 'outline:2px solid #16A34A' : ''}"><b>Você${dealer === 0 ? ' 🅓' : ''}</b> • 💰 ${eu.fichas} <small class="mut">${eu.ult}</small><div style="margin-top:4px">${eu.mao.length ? eu.mao.map(cartaTxt).join('') : ''}</div>${!fimMao && eu.mao.length && !eu.dobrou ? `<div class="mut" style="font-size:12px">${mesa.length ? pkCatDe(pkMelhor([...eu.mao, ...mesa].length >= 5 ? [...eu.mao, ...mesa] : [...eu.mao, ...mesa])) : ''}</div>` : ''}</div>
+      <div style="min-height:40px;text-align:center;margin:6px 0"><b>${msg}</b>${!fimMao && !minha && !eu.dobrou && !eu.allin ? '<span class="mut">Aguarde a vez…</span>' : ''}${!fimMao && eu.dobrou ? '<span class="mut">Você desistiu. Aguarde…</span>' : ''}</div>
+      ${fimMao ? '<button class="btn" data-a="prox">▶ Próxima mão</button>' : `<div style="display:flex;gap:6px">${bt('d', 'Desistir', minha)}${bt('p', falta > 0 ? `Pagar ${Math.min(falta, eu.fichas)}` : 'Passar', minha)}</div>
+      <div style="display:flex;gap:6px;margin-top:6px">${bt('r1', `+${Math.max(BB, Math.round(pt / 2 / 10) * 10)}`, minha && eu.fichas > falta)}${bt('r2', `+${Math.max(BB * 2, Math.round(pt / 10) * 10)}`, minha && eu.fichas > falta)}${bt('r3', 'Tudo', minha && eu.fichas > 0)}</div>`}</div>`;
+    el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+      const a = b.dataset.a; if (a === 'prox') { novaMao(); return; } if (vez !== 0 || fimMao) return;
+      const f = apostaAtual - J[0].ap;
+      if (a === 'd') agir(0, ['desistir']); else if (a === 'p') agir(0, f > 0 ? ['pagar'] : ['passar']);
+      else if (a === 'r1') agir(0, ['aumentar', Math.max(BB, Math.round(pote() / 2 / 10) * 10)]); else if (a === 'r2') agir(0, ['aumentar', Math.max(BB * 2, Math.round(pote() / 10) * 10)]); else agir(0, ['aumentar', J[0].fichas]);
+    });
+  }
+  function inicio() { J = nomes.map((n, i) => ({ nome: n, fichas: INI, mao: [], dobrou: false, allin: false, ap: 0, tot: 0, ult: '' })); pico = INI; over = false; dealer = Math.floor(Math.random() * 4); novaMao(); }
+  inicio();
+  return () => { vivo = false; if (timer) clearTimeout(timer); };
+}
+
+// --- Sudoku (3 níveis, notas, dica; recorde = menor tempo)
+const SDK_NIV = [['Fácil', 38, 'sudoku_f'], ['Médio', 46, 'sudoku_m'], ['Difícil', 52, 'sudoku_d']];
+const sdkCand = (g, p) => { const r = Math.floor(p / 9), c = p % 9, u = Array(10).fill(false); for (let i = 0; i < 9; i++) { u[g[r * 9 + i]] = true; u[g[i * 9 + c]] = true; } const br = r - r % 3, bc = c - c % 3; for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) u[g[(br + i) * 9 + bc + j]] = true; const o = []; for (let v = 1; v <= 9; v++) if (!u[v]) o.push(v); return o; };
+function sdkProx(g) { let m = -1, mn = 10; for (let p = 0; p < 81; p++) { if (g[p]) continue; const n = sdkCand(g, p).length; if (n < mn) { mn = n; m = p; if (n <= 1) break; } } return m; }
+const sdkMisturar = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function sdkResolver(g) { const p = sdkProx(g); if (p < 0) return true; for (const v of sdkMisturar(sdkCand(g, p))) { g[p] = v; if (sdkResolver(g)) return true; } g[p] = 0; return false; }
+function sdkContar(g, lim) { const p = sdkProx(g); if (p < 0) return 1; let n = 0; for (const v of sdkCand(g, p)) { g[p] = v; n += sdkContar(g, lim - n); g[p] = 0; if (n >= lim) return n; } return n; }
+function sdkCriar(buracos) {
+  const sol = Array(81).fill(0); sdkResolver(sol); const puz = [...sol]; let t = 0;
+  for (const p of sdkMisturar([...Array(81).keys()])) { if (t >= buracos) break; const b = puz[p]; puz[p] = 0; if (sdkContar([...puz], 2) !== 1) puz[p] = b; else t++; }
+  return [puz, sol];
+}
+function jogoSudoku(el, info) {
+  let nivel = 0, puz, sol, val, notas, sel = -1, modoNota = false, erros = false, seg = 0, venceu = false, novoRec = false, dicas = 0, tm = null;
+  const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const novo = () => { el.innerHTML = '<p class="mut">Preparando um jogo novo…</p>'; setTimeout(() => { [puz, sol] = sdkCriar(SDK_NIV[nivel][1]); val = [...puz]; notas = Array(81).fill(0); sel = -1; erros = false; seg = 0; venceu = false; novoRec = false; dicas = 0; desenha(); }, 30); };
+  tm = setInterval(() => { if (puz && !venceu) { seg++; info('⏱ ' + fmt(seg)); } }, 1000);
+  const conflito = i => { const v = val[i]; if (!v) return false; const r = Math.floor(i / 9), c = i % 9; for (let k = 0; k < 9; k++) { if (k !== c && val[r * 9 + k] === v) return true; if (k !== r && val[k * 9 + c] === v) return true; } const br = r - r % 3, bc = c - c % 3; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const j = (br + a) * 9 + bc + b; if (j !== i && val[j] === v) return true; } return false; };
+  const conferir = () => { if (val.every((v, i) => v === sol[i])) { venceu = true; const ch = SDK_NIV[nivel][2], ant = recLocal(ch); if (!ant || seg < ant) novoRec = true; registrar(ch, seg); } };
+  const digitar = d => { if (sel < 0 || venceu || puz[sel]) return; erros = false; if (modoNota) { val[sel] = 0; notas[sel] ^= (1 << d); } else { val[sel] = val[sel] === d ? 0 : d; notas[sel] = 0; conferir(); } desenha(); };
+  const desenha = () => {
+    info('⏱ ' + fmt(seg));
+    const selV = sel >= 0 ? val[sel] : 0, T = Math.min(innerWidth - 24, 440);
+    const cel = i => {
+      const r = Math.floor(i / 9), c = i % 9, v = val[i], dado = puz[i] !== 0, mesma = sel >= 0 && (Math.floor(sel / 9) === r || sel % 9 === c || (Math.floor(sel / 27) === Math.floor(r / 3) && Math.floor(sel % 9 / 3) === Math.floor(c / 3)));
+      const fundo = i === sel ? '#BFDBFE' : erros && v && !dado && v !== sol[i] ? '#FECACA' : selV && v === selV ? '#DDD6FE' : mesma ? '#EFF6FF' : '#fff';
+      const bd = `border-right:${c % 3 === 2 && c < 8 ? 2 : 0.5}px solid #475569;border-bottom:${r % 3 === 2 && r < 8 ? 2 : 0.5}px solid #475569;`;
+      let in_ = v ? `<span style="font-size:${T / 17}px;font-weight:${dado ? 800 : 400};color:${conflito(i) ? '#DC2626' : dado ? '#0F172A' : '#2563EB'}">${v}</span>` : notas[i] ? `<div style="display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;font-size:${T / 40}px;color:#64748B;line-height:1">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<span>${notas[i] & (1 << d) ? d : ''}</span>`).join('')}</div>` : '';
+      return `<div data-i="${i}" style="background:${fundo};${bd}display:flex;align-items:center;justify-content:center;aspect-ratio:1;cursor:pointer">${in_}</div>`;
+    };
+    el.innerHTML = `<div style="display:flex;gap:6px;width:${T}px;margin-bottom:8px">${SDK_NIV.map((n, k) => `<button class="btn ${k === nivel ? '' : 'sec'}" data-n="${k}" style="flex:1;padding:8px 4px">${n[0]}</button>`).join('')}</div>
+      <div style="display:grid;grid-template-columns:repeat(9,1fr);width:${T}px;border:2px solid #475569;background:#fff;color:#000">${Array.from({ length: 81 }, (_, i) => cel(i)).join('')}</div>
+      <div style="display:flex;gap:4px;width:${T}px;margin-top:8px">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(d => `<button data-d="${d}" style="flex:1;padding:12px 0;border-radius:8px;font-size:20px;font-weight:800">${d}</button>`).join('')}</div>
+      <div style="display:flex;gap:4px;width:${T}px;margin-top:6px"><button class="btn ${modoNota ? '' : 'sec'}" data-x="nota" style="flex:1;padding:8px 2px;font-size:12px">✏️ Notas</button><button class="btn sec" data-x="ap" style="flex:1;padding:8px 2px;font-size:12px">⌫ Apagar</button><button class="btn sec" data-x="dica" style="flex:1;padding:8px 2px;font-size:12px">💡 Dica</button><button class="btn sec" data-x="conf" style="flex:1;padding:8px 2px;font-size:12px">✔ Conferir</button></div>
+      ${venceu ? `<h3>🎉 ${novoRec ? 'Novo recorde: ' : 'Terminou em '}${fmt(seg)}${dicas ? ` (com ${dicas} dica(s))` : ''}</h3><button class="btn" data-x="novo" style="max-width:300px">Novo jogo</button>` : '<p class="mut" style="width:' + T + 'px;font-size:12px">Toque numa casa e depois num número. Em Notas, os números viram anotações pequenas.</p>'}`;
+    el.querySelectorAll('[data-i]').forEach(c => c.onclick = () => { sel = +c.dataset.i; desenha(); });
+    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => digitar(+b.dataset.d));
+    el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => { nivel = +b.dataset.n; novo(); });
+    el.querySelectorAll('[data-x]').forEach(b => b.onclick = () => {
+      const x = b.dataset.x;
+      if (x === 'nota') modoNota = !modoNota; else if (x === 'novo') { novo(); return; }
+      else if (x === 'conf') erros = !erros;
+      else if (sel >= 0 && !venceu && !puz[sel]) { if (x === 'ap') { val[sel] = 0; notas[sel] = 0; erros = false; } else if (x === 'dica') { val[sel] = sol[sel]; notas[sel] = 0; dicas++; conferir(); } }
+      desenha();
+    });
+  };
+  const off = teclas(e => { if (!puz || venceu) return false; if (/^[1-9]$/.test(e.key)) { digitar(+e.key); return true; } if (e.key === 'Backspace' || e.key === 'Delete') { if (sel >= 0 && !puz[sel]) { val[sel] = 0; notas[sel] = 0; desenha(); } return true; } if (sel >= 0 && /^Arrow/.test(e.key)) { const d = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (sel + d >= 0 && sel + d < 81) { sel += d; desenha(); } return true; } return false; });
+  novo(); return () => { clearInterval(tm); off(); };
+}
+
 // --- Cobrinha
 function jogoCobrinha(el, info) {
   const N = 20, T = 20; let cobra, dir, prox, comida, pts, estado, tm; // estado: parado | rodando | fim
@@ -2436,7 +2658,7 @@ function jogoRanking(el, info) {
   carrega(); return () => { tk++; };
 }
 
-const JOGOS_SITE = { ranking: ['🏆 Ranking da família', jogoRanking], '2048': ['🔳 2048', jogo2048], memoria: ['🃏 Jogo da memória', jogoMemoria], forca: ['🔠 Forca', jogoForca], cobrinha: ['🐍 Cobrinha', jogoCobrinha], tetris: ['🧱 Tetris', jogoTetris] };
+const JOGOS_SITE = { ranking: ['🏆 Ranking da família', jogoRanking], '2048': ['🔳 2048', jogo2048], memoria: ['🃏 Jogo da memória', jogoMemoria], forca: ['🔠 Forca', jogoForca], termo: ['🟩 Termo', jogoTermo], poker: ['♥️ Poker', jogoPoker], sudoku: ['🔢 Sudoku', jogoSudoku], cobrinha: ['🐍 Cobrinha', jogoCobrinha], tetris: ['🧱 Tetris', jogoTetris] };
 function telaFamiliaAba() {
   if (cfgSub === 'compras') return telaCompras();
   if (cfgSub === 'cardapio') return telaCardapio();
@@ -2459,11 +2681,14 @@ function telaJogos() {
     ${it('🏆', 'Ranking da família', 'Compare as pontuações de cada perfil', 'ranking')}
     ${it('🔳', '2048', 'Recorde: ' + rec('2048'), '2048')}
     ${it('🃏', 'Jogo da memória', 'Menos jogadas: ' + rec('memoria'), 'memoria')}
+    ${it('🔢', 'Sudoku', '3 níveis, notas e dica • melhor: ' + ['sudoku_f', 'sudoku_m', 'sudoku_d'].map((k, i) => recLocal(k) ? 'FMD'[i] + ' ' + fmtRank(RANK_JOGOS.find(x => x[0] === k), recLocal(k)) : '').filter(Boolean).join('  ') , 'sudoku')}
+    ${it('♥️', 'Poker', 'Texas Hold\'em contra 3 • pico: ' + rec('poker'), 'poker')}
+    ${it('🟩', 'Termo', 'Palavra de 5 letras • seguidas: ' + rec('termo'), 'termo')}
     ${it('🔠', 'Forca', 'Maior sequência: ' + rec('forca'), 'forca')}
     ${it('🐍', 'Cobrinha', 'Recorde: ' + rec('cobrinha'), 'cobrinha')}
     ${it('🧱', 'Tetris', 'Recorde: ' + rec('tetris'), 'tetris')}
   </div>
-  <p class="mut">Sudoku, Palavras cruzadas, Paciência e Spider já estão no app e chegam ao site em breve. As pontuações aparecem no ranking dos dois.</p>`;
+  <p class="mut">Palavras cruzadas, Paciência e Spider já estão no app e chegam ao site em breve. As pontuações aparecem no ranking dos dois.</p>`;
 }
 
 const ABAS = [['inicio', '🏠', 'Início'], ['contas', '📅', 'Contas'], ['bancos', '🏦', 'Bancos'], ['cartoes', '💳', 'Cartões'], ['familia', '👨‍👩‍👧', 'Família'], ['config', '⚙️', 'Config.']];
