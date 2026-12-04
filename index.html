@@ -443,7 +443,7 @@ function ouvir() {
   mapa('perfis', 'perfis', d => { const x = d.data(); return { email: d.id.toLowerCase(), nome: x.nome || '', saldoInicial: x.saldoInicial || 0, desde: x.desde || 0 }; });
   unsubs.push(onSnapshot(col('acoes'), s => { S.acoes = s.docs.map(d => { const x = d.data(); return { banco: x.banco || '', qtd: x.qtd || 0, preco: x.preco || 0, data: x.data || 0, venda: !!x.venda }; }); render(); }, () => {}));
   unsubs.push(onSnapshot(col('pendentes'), s => { S.pend = s.size; render(); }, () => {}));
-  for (const nome of ['categorias', 'pessoas', 'rendas', 'grupos', 'modelosLanc', 'previstos', 'cobrancasOk', 'compras', 'hist_precos', 'orcamentos', 'compras_ultima', 'compras_modelos', 'cardapio_pref', 'cardapio_plano']) {
+  for (const nome of ['categorias', 'pessoas', 'rendas', 'grupos', 'modelosLanc', 'previstos', 'cobrancasOk', 'compras', 'compras_apelidos', 'hist_precos', 'orcamentos', 'compras_ultima', 'compras_modelos', 'cardapio_pref', 'cardapio_plano']) {
     unsubs.push(onSnapshot(cfgDoc(nome), s => { S.cfg[nome] = (s.data()?.itens || []).map(String); carregou.add('cfg_' + nome); render(); }, () => {}));
   }
 }
@@ -1647,12 +1647,15 @@ function cardLerPref() {
   const c = k => v(k).split(',').map(x => x.trim()).filter(Boolean);
   const gv = v('gram').split(',').map(x => parseFloat(x)), gr = {}; Object.keys(CARD_GRAM0).forEach((k, i) => { gr[k] = gv[i] > 0 ? gv[i] : CARD_GRAM0[k]; });
   return { adultos: v('adultos') === '' ? 2 : +v('adultos'), criancas: +v('criancas') || 0, orc: parseFloat(v('orc')) || 0, dieta: v('dieta') || 'Come de tudo', alerg: c('alerg'), detesta: c('detesta'), quer: c('quer'),
-    periodo: v('periodo') || 'Semanal', refeicoes: v('refeicoes') || 'Almoço e jantar', prot: c('prot'), mistura: v('mistura') !== '0', gram: gr };
+    semana: (c('semana').map(Number).filter(n => n >= 0 && n <= 6).length ? c('semana').map(Number).filter(n => n >= 0 && n <= 6) : [0, 1, 2, 3, 4, 5, 6]), periodo: v('periodo') || 'Semanal', refeicoes: v('refeicoes') || 'Almoço e jantar', prot: c('prot'), mistura: v('mistura') !== '0', gram: gr };
 }
 const cardCod = p => [`adultos=${p.adultos}`, `criancas=${p.criancas}`, `orc=${p.orc}`, `dieta=${p.dieta}`, `alerg=${p.alerg.join(',')}`, `detesta=${p.detesta.join(',')}`, `quer=${p.quer.join(',')}`,
-  `periodo=${p.periodo}`, `refeicoes=${p.refeicoes}`, `prot=${p.prot.join(',')}`, `mistura=${p.mistura ? 1 : 0}`, `gram=${Object.keys(CARD_GRAM0).map(k => p.gram[k]).join(',')}`];
+  `periodo=${p.periodo}`, `refeicoes=${p.refeicoes}`, `prot=${p.prot.join(',')}`, `mistura=${p.mistura ? 1 : 0}`, `gram=${Object.keys(CARD_GRAM0).map(k => p.gram[k]).join(',')}`, `semana=${[...p.semana].sort().join(',')}`];
 const cardPessoas = p => p.adultos + p.criancas * p.gram.criancaPct / 100;
-const cardDias = p => p.periodo === 'Quinzenal' ? 14 : p.periodo === 'Mensal' ? 30 : 7;
+const cardPerDias = p => p.periodo === 'Quinzenal' ? 14 : p.periodo === 'Mensal' ? 30 : 7;
+const cardDiasLista = p => Array.from({ length: cardPerDias(p) }, (_, i) => i).filter(i => p.semana.includes(i % 7));
+const cardDias = p => cardDiasLista(p).length;
+const CARD_SEM = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
 const cardPorDia = p => p.refeicoes === 'Almoço e jantar' ? 2 : 1;
 const cardTotalSlots = p => cardDias(p) * cardPorDia(p);
 function cardAceita(r, p) {
@@ -1745,6 +1748,7 @@ function telaCardapio() {
     return `<div class="titulo">🍽️ Cardápio</div><button class="btn txt" data-act="cardVoltar" style="width:auto">← Voltar</button>
     <p class="mut">Responda e o Anota Aí monta as refeições do período, com a lista de compras.</p>
     ${cardGrade('Para quanto tempo?', 'Semanal = 7 dias • Quinzenal = 14 • Mensal = 30', CARD_PERIODOS, [f.periodo], true, 'periodo')}
+    ${cardGrade('Quais dias da semana?', 'Marque só os dias que quer cardápio.', CARD_SEM.map(x => x.slice(0, 3)), f.semana.map(i => CARD_SEM[i].slice(0, 3)), false, 'semana')}
     ${cardGrade('Quais refeições?', '', CARD_REFEICOES, [f.refeicoes], true, 'refeicoes')}
     <div class="card"><b>Você cozinha para quem?</b>
       <div class="lin"><div class="t"><b>Adultos</b></div><button class="mini" data-act="cardN" data-k="adultos" data-d="-1">−</button><b style="padding:0 10px">${f.adultos}</b><button class="mini" data-act="cardN" data-k="adultos" data-d="1">+</button></div>
@@ -1765,7 +1769,7 @@ function telaCardapio() {
   <div class="card"><div class="mut">${nd} dias • ${esc(p.refeicoes)} • ${p.adultos} adulto(s)${p.criancas ? ` e ${p.criancas} criança(s)` : ''} • ${esc(p.dieta)}</div><b style="font-size:20px">Gasto estimado: ${money(total)}</b>
     ${p.orc ? `<div class="${dentro ? 'pos' : 'neg'}">${dentro ? `✅ Dentro do orçamento de ${money(p.orc)} (sobra ${money(p.orc - total)})` : `⚠️ ${money(total - p.orc)} acima do orçamento de ${money(p.orc)}`}</div>` : ''}
     <div class="mut">Estimativa: usa o último preço que você pagou; sem histórico, um preço médio.</div></div>
-  ${Array.from({ length: nd }, (_, d) => `<div class="card"><b>${nd <= 7 ? DIAS[d % 7] : `Dia ${d + 1} • ${DIAS[d % 7]}`}</b>${Array.from({ length: pd }, (_, m) => { const pos = d * pd + m, f = plano[pos], ab = cardAbertos.has(pos), alm = pd === 2 ? m === 0 : p.refeicoes === 'Só almoço';
+  ${cardDiasLista(p).map((d, idx) => `<div class="card"><b>${cardPerDias(p) <= 7 ? DIAS[d % 7] : `Dia ${d + 1} • ${DIAS[d % 7]}`}</b>${Array.from({ length: pd }, (_, m) => { const pos = idx * pd + m, f = plano[pos], ab = cardAbertos.has(pos), alm = pd === 2 ? m === 0 : p.refeicoes === 'Só almoço';
     return `<div class="lin" style="gap:8px"><div class="t clic-lin" data-act="cardAbre" data-pos="${pos}" style="cursor:pointer;flex:1"><small>${alm ? '☀️ Almoço' : '🌙 Jantar'}</small><b>${esc(f.r[0])}</b>${f.m ? `<small>➕ Mistura: ${esc(f.m[0])}</small>` : ''}<small>${money(cardCusto(f, p))} • toque para ver as gramas</small>
       ${ab ? `<small>${cardLinhas(f, p).map(esc).join('<br>')}</small>` : ''}</div><div style="display:flex;flex-direction:column;align-items:flex-end"><button class="btn txt" data-act="cardTroca" data-pos="${pos}" style="width:auto">🔄 Prato</button>${f.m ? `<button class="btn txt" data-act="cardMist" data-pos="${pos}" style="width:auto">🔁 Mistura</button>` : ''}</div></div>`; }).join('')}</div>`).join('')}
   <button class="btn" data-act="cardLista">🛒 Enviar ingredientes para a Lista de compras</button>
@@ -1775,7 +1779,7 @@ async function cardAcao(a, el) {
   try {
     cardCampos();
     if (a === 'cardVoltar') { if (cardForm && cardPlano(cardLerPref()).length) cardForm = null; else { cardForm = null; cfgSub = ''; } render(); window.scrollTo(0, 0); return; }
-    if (a === 'cardOp') { const f = cardForm, k = el.dataset.k, v = el.dataset.v; if (el.dataset.u === '1') f[k] = v; else f[k] = f[k].includes(v) ? f[k].filter(x => x !== v) : [...f[k], v]; render(); return; }
+    if (a === 'cardOp') { const f = cardForm, k = el.dataset.k, v = el.dataset.v; if (k === 'semana') { const i = CARD_SEM.findIndex(x => x.slice(0, 3) === v); f.semana = f.semana.includes(i) ? (f.semana.length > 1 ? f.semana.filter(x => x !== i) : f.semana) : [...f.semana, i]; render(); return; } if (el.dataset.u === '1') f[k] = v; else f[k] = f[k].includes(v) ? f[k].filter(x => x !== v) : [...f[k], v]; render(); return; }
     if (a === 'cardMistTog') { cardForm.mistura = !cardForm.mistura; render(); return; }
     if (a === 'cardN') { const f = cardForm, k = el.dataset.k; f[k] = Math.max(0, Math.min(12, f[k] + (+el.dataset.d))); render(); return; }
     if (a === 'cardGerar') {
@@ -2022,9 +2026,67 @@ function telaCompras() {
   <div class="card" style="position:sticky;top:${(document.querySelector('.topo') || {}).offsetHeight || 56}px;z-index:5"><div class="lin"><div class="t"><b>Total da lista</b></div><b style="font-size:20px">${money(tot)}</b></div>
     <div class="lin"><div class="t">No carrinho (marcados)</div><span>${money(car)}</span></div>
     <div class="mut">${l.length} itens • ${mar} marcados • faltam ${money(tot - car)}</div></div>
-  <div class="card"><div style="display:flex;gap:8px"><input id="cp_novo" placeholder="Adicionar item (ex.: Arroz)" autocomplete="off" style="flex:1"><button class="btn" data-act="cpAdd" style="width:auto">+ Adicionar</button></div><div id="cp_sug"></div><button class="btn sec" data-act="cpColar" style="margin-top:8px">📋 Colar lista</button><button class="btn sec" data-act="cpRepetir" style="margin-top:8px" ${lerUlt().length ? '' : 'disabled'}>🔁 Repetir a última compra${lerUlt().length ? ` (${lerUlt().length} itens)` : ''}</button><button class="btn sec" data-act="cpModelos" style="margin-top:8px">📋 Listas prontas (${lerModelos().length})</button></div>
+  <div class="card"><div style="display:flex;gap:8px"><input id="cp_novo" placeholder="Adicionar item (ex.: Arroz)" autocomplete="off" style="flex:1"><button class="btn" data-act="cpAdd" style="width:auto">+ Adicionar</button></div><div id="cp_sug"></div><button class="btn sec" data-act="cpColar" style="margin-top:8px">📋 Colar lista</button><button class="btn sec" data-act="cpFoto" style="margin-top:8px">📸 Foto do comprovante</button><input type="file" id="cp_foto" accept="image/*" capture="environment" style="display:none"><button class="btn sec" data-act="cpRepetir" style="margin-top:8px" ${lerUlt().length ? '' : 'disabled'}>🔁 Repetir a última compra${lerUlt().length ? ` (${lerUlt().length} itens)` : ''}</button><button class="btn sec" data-act="cpModelos" style="margin-top:8px">📋 Listas prontas (${lerModelos().length})</button></div>
   <div class="card" style="padding:4px 14px">${linhas || '<p class="mut">A lista está vazia.</p>'}</div>
   ${l.length ? `<div class="btns"><button class="btn sec" data-act="cpLimpar" ${mar ? '' : 'disabled'}>Tirar os marcados da lista</button><button class="btn sec" data-act="cpDesm" ${mar ? '' : 'disabled'}>Desmarcar tudo</button></div>` : ''}`;
+}
+// ---------- comprovante de mercado (foto → produto + valor) ----------
+const CUPOM_IGN = ['total', 'troco', 'dinheiro', 'cartao', 'credito', 'debito', 'cnpj', 'cpf', 'cupom', 'desconto', 'tributo', 'icms', 'pagamento', 'valor pago', 'nfc', 'consumidor', 'operador', 'caixa', 'qtd', 'itens', 'fiscal', 'chave', 'protocolo', 'serie', 'emissao', 'www', 'pix', 'recebido', 'acrescimo'];
+function cupomLimpa(s) {
+  let t = s.replace(/^\s*\d{1,3}\s+/, '').replace(/\b\d{6,14}\b/g, ' ').replace(/\s\d+([.,]\d+)?\s*(UN|UND|PC|CX)\b.*/i, '');
+  return t.trim().replace(/[xX*\- ]+$/, '').replace(/\s+/g, ' ').trim();
+}
+const cupomBonito = s => s.toLowerCase().split(' ').filter(Boolean).map(w => w.length >= 3 ? w[0].toUpperCase() + w.slice(1) : w).join(' ');
+function cupomParse(texto) {
+  const res = []; let pend = null;
+  for (const l of texto.split('\n')) {
+    const t = l.trim(); if (t.length < 3) continue;
+    const n = normCp(t); if (CUPOM_IGN.some(k => n.includes(k))) { pend = null; continue; }
+    const ps = [...t.matchAll(/\d{1,4}[.,]\d{2}(?!\d)/g)];
+    const nome = cupomLimpa(ps.length ? t.slice(0, ps[0].index) : t), letras = (nome.match(/\p{L}/gu) || []).length;
+    if (ps.length) {
+      const unit = parseFloat(ps[0][0].replace(',', '.')) || 0, ult = parseFloat(ps[ps.length - 1][0].replace(',', '.')) || 0; let q = 1, preco = unit;
+      if (ps.length >= 2 && unit > 0) { const qq = Math.round(ult / unit); if (qq >= 2 && qq <= 50 && Math.abs(qq * unit - ult) < 0.06) q = qq; } else preco = ult;
+      if (preco <= 0 || preco > 3000) { pend = null; continue; }
+      if (letras >= 3) { res.push({ bruto: nome, preco, qtd: q }); pend = null; } else if (pend) { res.push({ bruto: pend, preco, qtd: q }); pend = null; }
+    } else pend = letras >= 3 ? nome : null;
+  }
+  return res;
+}
+let tessPromessa = null;
+function cupomOcr(arq, prog) {
+  if (!tessPromessa) tessPromessa = new Promise((ok, er) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; sc.onload = ok; sc.onerror = () => { tessPromessa = null; er(new Error('sem internet')); }; document.head.appendChild(sc); });
+  return tessPromessa.then(() => window.Tesseract.recognize(arq, 'por', { logger: m => prog && m.status === 'recognizing text' && prog(Math.round(m.progress * 100)) })).then(r => r.data.text);
+}
+function cupomApelidos() { const m = {}; (S.cfg.compras_apelidos || []).forEach(x => { const p = x.split('|'); if (p.length >= 2) m[p[0]] = p[1]; }); return m; }
+function cupomMostrar(ls) {
+  const ap = cupomApelidos();
+  const d = janela(`<h2>🧾 Comprovante lido</h2><div class="mut">Confira o nome de cada produto. O app aprende e, nas próximas vezes, já preenche sozinho.</div>
+    ${ls.map((l, i) => { const sabe = ap[normCp(l.bruto)]; return `<div class="card" style="padding:8px"><label><input type="checkbox" data-c="${i}" checked> <small>${sabe ? '✅ já conheço' : '❓ no papel: ' + esc(l.bruto)}</small></label>
+      <input data-n="${i}" value="${esc(sabe || cupomBonito(l.bruto))}" placeholder="Produto" style="width:100%;margin-top:4px"><input data-p="${i}" inputmode="decimal" value="${String(l.preco).replace('.', ',')}" placeholder="Preço" style="width:100%;margin-top:4px"></div>`; }).join('')}
+    <div class="btns"><button class="btn" id="cp_ok">Guardar</button><button class="btn txt" id="cp_x">Cancelar</button></div>`);
+  d.querySelector('#cp_x').onclick = () => d.remove();
+  d.querySelector('#cp_ok').onclick = async () => {
+    let atual = lerCompras(), h2 = lerHist(), ap2 = (S.cfg.compras_apelidos || []).filter(x => x.split('|').length >= 2), n = 0;
+    ls.forEach((l, i) => {
+      if (!d.querySelector(`[data-c="${i}"]`).checked) return;
+      const nm = d.querySelector(`[data-n="${i}"]`).value.trim(), pr = parseFloat(d.querySelector(`[data-p="${i}"]`).value.replace(/\./g, '').replace(',', '.')) || l.preco; if (!nm) return;
+      const k = normCp(nm), kb = normCp(l.bruto); ap2 = ap2.filter(x => !x.startsWith(kb + '|')); ap2.push(kb + '|' + nm.replace(/\|/g, '-'));
+      const ja = atual.find(c => normCp(c.nome) === k);
+      if (ja) atual = atual.map(c => c.id === ja.id ? { ...c, preco: pr, ok: true } : c);
+      else atual = [...atual, { id: (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)), nome: nm, qtd: l.qtd, preco: pr, ok: true }];
+      h2 = regHist(h2, nm, pr); n++;
+    });
+    await gravarCompras(atual); gravarHist(h2); await salvarLista('compras_apelidos', ap2); d.remove(); toast(`${n} produtos com preço guardados`); render();
+  };
+}
+async function cupomArquivo(arq) {
+  toast('Lendo o comprovante… pode demorar um pouco na primeira vez.');
+  try {
+    const t = await cupomOcr(arq), ls = cupomParse(t);
+    if (!ls.length) { toast('Não consegui ler produtos. Tente outra foto, com mais luz e o papel esticado.'); return; }
+    cupomMostrar(ls);
+  } catch (e) { toast('Não consegui ler (precisa de internet na primeira vez).'); }
 }
 function cpAdd() {
   const e = document.getElementById('cp_novo'), n = e ? e.value.trim() : ''; if (!n) return;
@@ -2495,6 +2557,7 @@ $app.addEventListener('click', e => {
   else if (a === 'irAssist') { aba = 'config'; cfgSub = 'assistente'; render(); window.scrollTo(0, 0); }
   else if (a === 'irCompras') { aba = 'familia'; cfgSub = 'compras'; render(); window.scrollTo(0, 0); }
   else if (a === 'cpAdd') cpAdd();
+  else if (a === 'cpFoto') { const i = document.getElementById('cp_foto'); if (i) { i.onchange = () => { if (i.files[0]) cupomArquivo(i.files[0]); i.value = ''; }; i.click(); } }
   else if (a.startsWith('card')) cardAcao(a, e.target.closest('[data-act]'));
   else if (a === 'cpColar') cpColar();
   else if (a === 'cpTog') { const c0 = lerCompras().find(c => c.id === D.id); gravarCompras(lerCompras().map(c => c.id === D.id ? { ...c, ok: !c.ok } : c)); if (c0 && !c0.ok) gravarHist(regHist(lerHist(), c0.nome, c0.preco)); }
