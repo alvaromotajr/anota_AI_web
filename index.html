@@ -17,6 +17,12 @@
 [data-tema=suave]{--bg:#E4EEF1;--card:#F6FAFB;--tx:#1F3A40;--tx2:#4E6A70;--lin:#C9DBE0;--sv:#D9E6EA;--pri:#0E9AA7;--topo:#E4EEF1;--topotx:#1F3A40;--dest:#0E9AA7;--raio:26px;--borda:none;--sombra:0 3px 10px #0001}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;overflow-x:hidden;overflow-x:clip}
+.fade{animation:fadeUp .28s ease-out}@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
+.lua{border:0;background:transparent;font-size:20px;width:38px;height:38px;border-radius:50%;cursor:pointer;line-height:1}.lua:hover{background:var(--sv)}
+.festa{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center}.festa canvas{position:absolute;inset:0;width:100%;height:100%}
+.festa .cx{position:relative;background:var(--card);color:var(--tx);border-radius:24px;padding:18px 26px;text-align:center;box-shadow:0 10px 40px #0004;animation:pop .35s ease-out;font-weight:800}.festa .cx svg{width:90px;height:90px}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.acentos{display:flex;gap:10px;flex-wrap:wrap;margin:8px 0}.acentos button{width:34px;height:34px;border-radius:50%;border:1px solid #0003;cursor:pointer}.acentos button.on{outline:3px solid var(--tx);outline-offset:2px}
 body{background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Color Emoji",sans-serif;min-height:100vh}
 button{font:inherit;cursor:pointer}
 /* ===== topo (site) ===== */
@@ -188,7 +194,7 @@ const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
 const vg = (v, px, cor) => {
   if (typeof oculto !== 'undefined' && oculto && aba === 'inicio') return `<span class="vg"><b style="font-size:${px}px">R$ •••••</b></span>`;
   const c = cent(v), a = Math.abs(c), i = Math.floor(a + 1e-9), ct = Math.round((a - i) * 100);
-  return `<span class="vg"${cor ? ` style="color:${cor}"` : ''}><small>${c < 0 ? '-R$ ' : 'R$ '}</small><b style="font-size:${px}px">${i.toLocaleString('pt-BR')}</b><small>,${String(ct).padStart(2, '0')}</small></span>`;
+  return `<span class="vg" data-cnt="${c}" data-k="${aba}_${px}"${cor ? ` style="color:${cor}"` : ''}><small>${c < 0 ? '-R$ ' : 'R$ '}</small><b style="font-size:${px}px">${i.toLocaleString('pt-BR')}</b><small>,${String(ct).padStart(2, '0')}</small></span>`;
 };
 
 // ---------- tema ----------
@@ -200,6 +206,43 @@ function aplicarTema(t) {
   document.querySelector('meta[name=theme-color]').content = COR_TOPO[t];
 }
 aplicarTema(lsGet('tema', 'moderno'));
+const ACENTOS = ['', '#2563EB', '#16A34A', '#DB2777', '#EA580C', '#7C3AED', '#DC2626', '#0891B2'];
+function aplicarAcento(c) {
+  const r = document.documentElement.style; lsSet('acento', c || '');
+  if (!c) { ['--pri', '--dest', '--onpri'].forEach(k => r.removeProperty(k)); return; }
+  const n = parseInt(c.slice(1), 16), lum = (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+  r.setProperty('--pri', c); r.setProperty('--dest', c); r.setProperty('--onpri', lum > 0.6 ? '#000' : '#fff');
+}
+aplicarAcento(lsGet('acento', ''));
+function alternarEscuro() {
+  const t = document.documentElement.dataset.tema;
+  if (t === 'escuro') { const a = lsGet('tema_ant', 'moderno'); aplicarTema(a === 'escuro' ? 'moderno' : a); }
+  else { lsSet('tema_ant', t); aplicarTema('escuro'); }
+  render();
+}
+// ---------- festa: confete + mascote ----------
+function festa(texto, confete = true) {
+  document.querySelector('.festa')?.remove();
+  const d = document.createElement('div'); d.className = 'festa';
+  d.innerHTML = `${confete ? '<canvas></canvas>' : ''}<div class="cx">${tipoMascote() !== 'nenhum' ? mascoteSVG(tipoMascote(), 'feliz') : '<div style="font-size:48px">🎉</div>'}<div>${esc(texto)}</div></div>`;
+  document.body.appendChild(d);
+  const cv = d.querySelector('canvas');
+  if (cv) {
+    cv.width = innerWidth; cv.height = innerHeight; const g = cv.getContext('2d'), cores = ['#EF4444', '#F59E0B', '#22C55E', '#3B82F6', '#A855F7', '#EC4899'];
+    const ps = Array.from({ length: 90 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * 0.5, vy: 2 + Math.random() * 4, vx: Math.random() * 2 - 1, a: Math.random() * 6, va: Math.random() * 0.3, c: cores[Math.floor(Math.random() * cores.length)], l: 6 + Math.random() * 6 }));
+    let t0 = performance.now(); const loop = t => { if (!d.isConnected) return; g.clearRect(0, 0, cv.width, cv.height); ps.forEach(p => { p.x += p.vx; p.y += p.vy; p.a += p.va; g.save(); g.translate(p.x, p.y); g.rotate(p.a); g.fillStyle = p.c; g.fillRect(-p.l / 2, -p.l / 3, p.l, p.l * 0.6); g.restore(); }); if (t - t0 < 2600) requestAnimationFrame(loop); }; requestAnimationFrame(loop);
+  }
+  setTimeout(() => d.remove(), 2600);
+}
+// contador animado nos valores grandes
+function animarValores() {
+  document.querySelectorAll('.vg[data-cnt]').forEach(el => {
+    const alvo = parseFloat(el.dataset.cnt), b = el.querySelector('b'), sm = el.querySelectorAll('small'); if (!b || isNaN(alvo)) return;
+    const ant = parseFloat(window.__vgAnt?.[el.dataset.k] ?? 0), t0 = performance.now(); if (Math.abs(ant - alvo) < 0.005) return;
+    const passo = t => { const p = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - p, 3), v = ant + (alvo - ant) * e, a = Math.abs(cent(v)), i = Math.floor(a + 1e-9), ct = Math.round((a - i) * 100); b.textContent = i.toLocaleString('pt-BR'); if (sm[1]) sm[1].textContent = ',' + String(ct).padStart(2, '0'); if (p < 1) requestAnimationFrame(passo); else (window.__vgAnt = window.__vgAnt || {})[el.dataset.k] = alvo; };
+    requestAnimationFrame(passo);
+  });
+}
 
 if (!firebaseConfig.apiKey || firebaseConfig.apiKey.startsWith('COLE')) {
   $app.innerHTML = '<div class="centro"><h1>⚙️ Falta configurar</h1><p>Abra o arquivo <b>firebase-config.js</b> e cole a configuração do app web do Firebase (LEIA-ME.md, passo 1).</p></div>';
@@ -770,7 +813,7 @@ async function selAcao(a) {
     if (a === 'selBaixa') {
       for (const l of ls.filter(l => l.tipo === 'conta' && !l.pago)) await updateDoc(docLanc(l.id), { pago: true, por: euMesmo(), em: Date.now() });
       for (const x of at.filter(x => x.f)) await receberFixa(x.f.id);
-      selC.clear(); render(); return;
+      selC.clear(); festa('Contas pagas! 🎉'); render(); return;
     }
     if (a === 'selDesfaz') {
       for (const l of ls.filter(l => l.tipo === 'conta' && l.pago)) await updateDoc(docLanc(l.id), { pago: false, por: euMesmo(), em: Date.now() });
@@ -1026,7 +1069,7 @@ function dlgLanc(tipo, o = {}) {
   form({
     titulo: o.titulo || 'Novo lançamento', sub: o.sub, abas: o.abas, abaIni: tipo,
     campos: t => lanCampos(t, { dono: meuNome(), banco: o.banco || '', cartao: o.cartao || '', ...(o.pre || {}) }, o),
-    salvar: async (v, t) => { const l = lanDe(t, v, { dono: meuNome() }, o); await gravarLanc(l); toast('Lançamento salvo ✅', () => deleteDoc(docLanc(l.id))); }
+    salvar: async (v, t) => { const l = lanDe(t, v, { dono: meuNome() }, o); await gravarLanc(l); festa('Anotado! ✍️', false); toast('Lançamento salvo ✅', () => deleteDoc(docLanc(l.id))); }
   });
 }
 function editarLanc(id) {
@@ -2158,7 +2201,7 @@ function telaConfig() {
   if (cfgSub === 'assistente') return telaAssistente();
   if (cfgSub === 'orcamento') return telaOrcamento();
   if (cfgSub === 'conquistas') return telaConquistas();
-  if (cfgSub === 'layout') return `${voltarCfg()}<div class="titulo" style="margin-top:0">🎨 Layout</div><div class="mut">Vale só neste navegador.</div><div class="card">${TEMAS.map(([k, n]) => `<div class="lin clic-lin" data-act="tema" data-t="${k}"><div class="t"><b>${n}</b></div><span>${document.documentElement.dataset.tema === k ? '✅' : ''}</span></div>`).join('')}</div>
+  if (cfgSub === 'layout') return `${voltarCfg()}<div class="titulo" style="margin-top:0">🎨 Layout</div><div class="mut">Vale só neste navegador.</div><div class="card"><b>Cor de destaque</b><div class="acentos">${ACENTOS.map(c => `<button data-act="acento" data-c="${c}" class="${lsGet('acento', '') === c ? 'on' : ''}" style="background:${c || 'var(--sv)'}">${c ? '' : 'A'}</button>`).join('')}</div></div><div class="card">${TEMAS.map(([k, n]) => `<div class="lin clic-lin" data-act="tema" data-t="${k}"><div class="t"><b>${n}</b></div><span>${document.documentElement.dataset.tema === k ? '✅' : ''}</span></div>`).join('')}</div>
     <div class="titulo">🐾 Mascote</div><div class="card">${MASCOTES.map(([k, n]) => `<div class="lin clic-lin" data-act="mascote" data-t="${k}"><div class="t"><b>${n}</b></div><span>${tipoMascote() === k ? '✅' : ''}</span></div>`).join('')}</div>`;
   if (cfgSub === 'familia') {
     const cod = fid ? `${fid.slice(0, 5)}-${fid.slice(5)}` : '';
@@ -2932,15 +2975,16 @@ function render() {
   $app.innerHTML = `<header class="topo"><div class="topo-in">
     <div class="logo">📒 Anota Aí!</div>
     <nav class="abas-topo">${ABAS.map(([k, i, n]) => `<button data-act="aba" data-aba="${k}" class="${aba === k ? 'on' : ''}">${i} ${n}</button>`).join('')}</nav>
-    <div class="acoes">${aba === 'familia' ? '' : '<button class="mini" data-act="ajuda" title="Ajuda desta tela" aria-label="Ajuda desta tela">❓</button>'}<button class="btn-lancar" data-act="fab">${esc(rotuloLancar())}</button>
+    <div class="acoes">${aba === 'familia' ? '' : '<button class="mini" data-act="ajuda" title="Ajuda desta tela" aria-label="Ajuda desta tela">❓</button>'}<button class="btn-lancar" data-act="fab">${esc(rotuloLancar())}</button><button class="lua" data-act="lua" title="Modo escuro" aria-label="Modo escuro">${document.documentElement.dataset.tema === 'escuro' ? '☀️' : '🌙'}</button>
       <select class="mini" id="tema" title="Layout">${TEMAS.map(([k, n]) => `<option value="${k}" ${document.documentElement.dataset.tema === k ? 'selected' : ''}>${n}</option>`).join('')}</select>
       <span class="usr">${esc(meuNome())}</span><button class="mini" data-act="sair">Sair</button></div></div></header>
-    <main class="pag ${aba === 'inicio' || (aba === 'cartoes' && cartaoSel) || (aba === 'bancos' && bancoSel) ? '' : 'estreita'}">${corpo}</main>
+    <main class="pag ${(() => { const k = aba + '|' + cfgSub; const m = k !== window.__ultAba; window.__ultAba = k; return m ? 'fade ' : ''; })()}${aba === 'inicio' || (aba === 'cartoes' && cartaoSel) || (aba === 'bancos' && bancoSel) ? '' : 'estreita'}">${corpo}</main>
     <button class="fab" data-act="fab" aria-label="${esc(rotuloLancar())}">+ ${esc(rotuloLancar(true))}</button>
     <nav class="baixo">${ABAS.map(([k, i, n]) => `<button data-act="aba" data-aba="${k}" class="${aba === k ? 'on' : ''}"><span>${i}</span>${n}</button>`).join('')}</nav>`;
   window.scrollTo(0, y);
   mascarar();
   atualizarRobo();
+  animarValores();
   setTimeout(conqNovas, 400);
 }
 $app.addEventListener('focusout', e => { if (['cp_novo', 'as_q'].includes(e.target.id)) setTimeout(render, 150); });
@@ -2991,6 +3035,8 @@ $app.addEventListener('click', e => {
   else if (a === 'desPag') { const pg = pagamento(cartao(), fatYm); if (pg && confirm('Desfazer o pagamento desta fatura?')) apagarLanc(pg, 'Pagamento desfeito'); }
   else if (a === 'csub') { cfgSub = D.s; if (cfgSub === 'familia') carregarFam(); render(); window.scrollTo(0, 0); }
   else if (a === 'tema') { aplicarTema(D.t); render(); }
+  else if (a === 'lua') alternarEscuro();
+  else if (a === 'acento') { aplicarAcento(D.c); render(); }
   else if (a === 'lstAdd') { const v = (document.getElementById('lst_novo').value || '').trim(); if (v) salvarLista(D.k, [...lista(D.k), v]).catch(er => toast('Não consegui: ' + (er.code || er.message))); }
   else if (a === 'lstDel') { const l = lista(D.k); if (confirm(`Remover "${l[+D.i]}"?`)) salvarLista(D.k, l.filter((_, i) => i !== +D.i)); }
   else if (a === 'lstEd') { const l = lista(D.k), n = prompt('Novo nome:', l[+D.i]); if (n && n.trim()) salvarLista(D.k, l.map((x, i) => i === +D.i ? n.trim() : x)); }
@@ -3034,7 +3080,8 @@ $app.addEventListener('change', async e => {
   if (t.dataset.baixa) {
     const l = S.lanc.find(x => x.id === t.dataset.baixa); if (!l) return;
     try { await updateDoc(docLanc(l.id), { pago: t.checked, por: euMesmo(), em: Date.now() }); }
-    catch (er) { t.checked = !t.checked; toast('Não consegui: ' + (er.code || er.message)); }
+    catch (er) { t.checked = !t.checked; toast('Não consegui: ' + (er.code || er.message)); return; }
+    if (t.checked) festa('Conta paga! 🎉');
   }
 });
 
