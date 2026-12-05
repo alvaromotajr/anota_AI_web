@@ -862,7 +862,7 @@ function telaFatura(c) {
     <div style="margin-top:8px">Vencimento: <b>${fdata(venc.getTime())}</b> • Fecha dia ${c.fechamento}</div><div class="sp"></div>
     ${pg ? `<span class="tag ok">✅ PAGA em ${fdata(pg.data)} • ${money(pg.valor)}</span>${Math.abs(difPg) > 0.005 ? `<div class="amb mut" style="margin-top:6px">Pago ${difPg > 0 ? 'a mais' : 'a menos'} que o total das compras: ${money(Math.abs(difPg))}. Pode ser juros, desconto ou uma compra que falta no app.</div>` : ''}`
       : `<span class="tag ${venc < hoje ? 'mal' : 'amb'}">⏳ EM ABERTO • ${textoPrazo(venc)}</span>`}</div>
-  <div class="btns" style="margin-bottom:12px">${pg ? '<button class="btn sec" data-act="desPag">↩ Desfazer pagamento</button>' : '<button class="btn" data-act="pagFat">🏦 Pagar fatura</button><button class="btn sec" data-act="pagParte">Pagar uma parte</button>'}</div>
+  <div class="btns" style="margin-bottom:12px">${pg ? '<button class="btn sec" data-act="desPag">↩ Desfazer pagamento</button>' : '<button class="btn" data-act="pagFat">🏦 Pagar fatura</button><button class="btn sec" data-act="pagParte">Pagar uma parte</button>'}<button class="btn sec" data-act="estorno">↩️ Lançar estorno</button></div>
   ${ps.length ? `<div class="card"><b>Pago adiantado: ${money(adi)}</b>${!pg ? `<div class="amb" style="font-weight:600">Falta pagar: ${money(tot - adi)}</div>` : ''}${ps.map(p => `<div class="lin clic-lin" data-act="edLanc" data-id="${esc(p.id)}"><div class="t">${fdata(p.data)} • ${money(p.valor)}</div><span class="mut">✏️</span></div>`).join('')}</div>` : ''}
   </div><div>
   <div class="card"><div class="cab"><b style="color:var(--tx)">Compras (${it.length})</b><button class="btn txt" data-act="fab">+ Compra</button></div>
@@ -1014,6 +1014,18 @@ function dataParaFatura(c, alvo) {
   }
   return Date.now();
 }
+function dlgEstorno(c, n) {
+  form({
+    titulo: '↩️ Lançar estorno', sub: `Abate a fatura de ${cap(ymNome(n))} do cartão ${c.nome}`,
+    campos: () => [{ id: 'valor', l: 'Valor estornado (R$)', t: 'n', val: '' }, { id: 'local', l: 'Nome (ex.: iFood)', t: 't', val: '' },
+      { id: 'data', l: 'Data (vazio = cai nesta fatura)', t: 'd', val: '' }],
+    salvar: async v => {
+      const x = Math.abs(v.valor); if (!(x > 0)) aviso('Digite o valor do estorno.');
+      const l = { id: novoId(), tipo: 'compra', valor: -cent(x), local: 'Estorno: ' + (v.local || 'compra'), parcelas: 1, cartao: c.nome, categoria: '', paraQuem: '', banco: '', dono: c.dono || meuNome(), grupo: '', venc: 0, pago: false, data: v.data || dataParaFatura(c, n) };
+      await gravarLanc(l); festa('Estorno lançado! ↩️', false); toast('Estorno lançado ✅', () => deleteDoc(docLanc(l.id)));
+    }
+  });
+}
 async function salvarLista(k, itens) { await setDoc(cfgDoc(k), { itens }); }
 async function marcarCobrado(l, n, ok) {
   const chave = `${l.id}|${ymStr(n)}`, atual = (S.cfg.cobrancasOk || []).filter(x => x !== chave);
@@ -1049,7 +1061,7 @@ function lanCampos(tipo, l = {}, o = {}) {
   return F;
 }
 function lanDe(tipo, v, base = {}, o = {}) {
-  if (!(v.valor > 0)) aviso('Digite o valor.');
+  if (!(v.valor > 0) && !(tipo === 'compra' && v.valor < 0)) aviso('Digite o valor.');
   const l = { parcelas: 1, cartao: '', venc: 0, pago: false, categoria: '', paraQuem: '', banco: '', dono: '', grupo: '', ...base, id: base.id || novoId(), tipo, valor: cent(v.valor) };
   if (tipo !== 'fatura') l.local = v.local || (tipo === 'entrada' ? 'Entrada' : tipo === 'conta' ? 'Conta' : 'Lançamento');
   for (const k of ['categoria', 'paraQuem', 'banco', 'dono', 'grupo']) if (v[k] !== undefined) l[k] = v[k];
@@ -3032,6 +3044,7 @@ $app.addEventListener('click', e => {
   else if (a === 'editBanco') dlgBanco(banco());
   else if (a === 'pagFat') dlgPagarFatura(cartao(), fatYm, false);
   else if (a === 'pagParte') dlgPagarFatura(cartao(), fatYm, true);
+  else if (a === 'estorno') dlgEstorno(cartao(), fatYm);
   else if (a === 'desPag') { const pg = pagamento(cartao(), fatYm); if (pg && confirm('Desfazer o pagamento desta fatura?')) apagarLanc(pg, 'Pagamento desfeito'); }
   else if (a === 'csub') { cfgSub = D.s; if (cfgSub === 'familia') carregarFam(); render(); window.scrollTo(0, 0); }
   else if (a === 'tema') { aplicarTema(D.t); render(); }
