@@ -2096,7 +2096,7 @@ function telaCompras() {
   <div class="card" style="position:sticky;top:${(document.querySelector('.topo') || {}).offsetHeight || 56}px;z-index:5"><div class="lin"><div class="t"><b>Total da lista</b></div><b style="font-size:20px">${money(tot)}</b></div>
     <div class="lin"><div class="t">No carrinho (marcados)</div><span>${money(car)}</span></div>
     <div class="mut">${l.length} itens • ${mar} marcados • faltam ${money(tot - car)}</div></div>
-  <div class="card"><div style="display:flex;gap:8px"><input id="cp_novo" placeholder="Adicionar item (ex.: Arroz)" autocomplete="off" style="flex:1"><button class="btn" data-act="cpAdd" style="width:auto">+ Adicionar</button></div><div id="cp_sug"></div><button class="btn sec" data-act="cpColar" style="margin-top:8px">📋 Colar lista</button><button class="btn sec" data-act="cpFoto" style="margin-top:8px">📸 Foto do comprovante</button><input type="file" id="cp_foto" accept="image/*" capture="environment" style="display:none"><button class="btn sec" data-act="cpRepetir" style="margin-top:8px" ${lerUlt().length ? '' : 'disabled'}>🔁 Repetir a última compra${lerUlt().length ? ` (${lerUlt().length} itens)` : ''}</button><button class="btn sec" data-act="cpModelos" style="margin-top:8px">📋 Listas prontas (${lerModelos().length})</button></div>
+  <div class="card"><div style="display:flex;gap:8px"><input id="cp_novo" placeholder="Adicionar item (ex.: Arroz)" autocomplete="off" style="flex:1"><button class="btn" data-act="cpAdd" style="width:auto">+ Adicionar</button></div><div id="cp_sug"></div><button class="btn sec" data-act="cpColar" style="margin-top:8px">📋 Colar lista</button><button class="btn sec" data-act="cpFoto" style="margin-top:8px">📸 Foto do comprovante</button><button class="btn sec" data-act="cpPedido" style="margin-top:8px">🧾 Print de pedido (iFood, Carrefour…)</button><input type="file" id="cp_pedido" accept="image/*" multiple style="display:none"><input type="file" id="cp_foto" accept="image/*" capture="environment" style="display:none"><button class="btn sec" data-act="cpRepetir" style="margin-top:8px" ${lerUlt().length ? '' : 'disabled'}>🔁 Repetir a última compra${lerUlt().length ? ` (${lerUlt().length} itens)` : ''}</button><button class="btn sec" data-act="cpModelos" style="margin-top:8px">📋 Listas prontas (${lerModelos().length})</button></div>
   <div class="card" style="padding:4px 14px">${linhas || '<p class="mut">A lista está vazia.</p>'}</div>
   ${l.length ? `<div class="btns"><button class="btn sec" data-act="cpLimpar" ${mar ? '' : 'disabled'}>Tirar os marcados da lista</button><button class="btn sec" data-act="cpDesm" ${mar ? '' : 'disabled'}>Desmarcar tudo</button></div>` : ''}`;
 }
@@ -2123,6 +2123,35 @@ function cupomParse(texto) {
   }
   return res;
 }
+const PED_INC = ['detalhes do pedido', 'recriar sacola', 'itens do pedido', 'ver sacola', 'total sem', 'itens', 'kb/s', 'taxa de'];
+const PED_EXA = ['ajuda', 'inicio', 'busca', 'pedidos', 'perfil', 'gratis'];
+const PED_FIM = ['resumo de valores', 'subtotal'];
+const PED_SUB = /^(embalagem|caixa|pacote|unidade|frasco|lata|garrafa|bandeja|kit|pote|sache|saco)\b/i;
+function pedidoParse(texto) {
+  const res = []; let cur = null;
+  const flush = () => { if (cur && cur.preco > 0) { const q = cur.qtd || 1; res.push({ bruto: cur.nome, preco: Math.round(cur.preco / q * 100) / 100, qtd: q }); } cur = null; };
+  for (const l of texto.split('\n')) {
+    const t = l.trim(); if (!t) continue;
+    const n = normCp(t); if (/kb\/s/i.test(t)) continue;
+    if (PED_FIM.some(k => n.includes(k))) break;
+    if (PED_INC.some(k => n.includes(k)) || PED_EXA.includes(n)) continue;
+    if (/^\d{1,2}$/.test(t)) { if (cur && !cur.qtd) cur.qtd = parseInt(t); continue; }
+    const pm = t.match(/^R?\s?\$?\s*(\d{1,3}(?:\.\d{3})*,\d{2})$/);
+    if (pm) { if (cur && !cur.preco) cur.preco = parseFloat(pm[1].replace(/\./g, '').replace(',', '.')); continue; }
+    if ((t.match(/\p{L}/gu) || []).length < 3 || PED_SUB.test(t)) continue;
+    if (cur && cur.preco) { flush(); cur = { nome: t }; } else if (cur) cur.nome += ' ' + t; else cur = { nome: t };
+  }
+  flush(); return res;
+}
+async function pedidoArquivos(arqs) {
+  toast('Lendo o print do pedido… pode demorar um pouco na primeira vez.');
+  try {
+    const todos = [], vistos = new Set();
+    for (const f of arqs) for (const l of pedidoParse(await cupomOcr(f))) { const k = normCp(l.bruto); if (!vistos.has(k)) { vistos.add(k); todos.push(l); } }
+    if (!todos.length) { toast('Não achei produtos no print. Tente um print nítido, mostrando a lista de itens.'); return; }
+    cupomMostrar(todos);
+  } catch (e) { toast('Não consegui ler (precisa de internet na primeira vez).'); }
+}
 let tessPromessa = null;
 function cupomOcr(arq, prog) {
   if (!tessPromessa) tessPromessa = new Promise((ok, er) => { const sc = document.createElement('script'); sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js'; sc.onload = ok; sc.onerror = () => { tessPromessa = null; er(new Error('sem internet')); }; document.head.appendChild(sc); });
@@ -2131,7 +2160,7 @@ function cupomOcr(arq, prog) {
 function cupomApelidos() { const m = {}; (S.cfg.compras_apelidos || []).forEach(x => { const p = x.split('|'); if (p.length >= 2) m[p[0]] = p[1]; }); return m; }
 function cupomMostrar(ls) {
   const ap = cupomApelidos();
-  const d = janela(`<h2>🧾 Comprovante lido</h2><div class="mut">Confira o nome de cada produto. O app aprende e, nas próximas vezes, já preenche sozinho.</div>
+  const d = janela(`<h2>🧾 Itens lidos</h2><div class="mut">Confira o nome de cada produto. O app aprende e, nas próximas vezes, já preenche sozinho.</div>
     ${ls.map((l, i) => { const sabe = ap[normCp(l.bruto)]; return `<div class="card" style="padding:8px"><label><input type="checkbox" data-c="${i}" checked> <small>${sabe ? '✅ já conheço' : '❓ no papel: ' + esc(l.bruto)}</small></label>
       <input data-n="${i}" value="${esc(sabe || cupomBonito(l.bruto))}" placeholder="Produto" style="width:100%;margin-top:4px"><input data-p="${i}" inputmode="decimal" value="${String(l.preco).replace('.', ',')}" placeholder="Preço" style="width:100%;margin-top:4px"></div>`; }).join('')}
     <div class="btns"><button class="btn" id="cp_ok">Guardar</button><button class="btn txt" id="cp_x">Cancelar</button></div>`);
@@ -3066,6 +3095,7 @@ $app.addEventListener('click', e => {
   else if (a === 'irAssist') { aba = 'config'; cfgSub = 'assistente'; render(); window.scrollTo(0, 0); }
   else if (a === 'irCompras') { aba = 'familia'; cfgSub = 'compras'; render(); window.scrollTo(0, 0); }
   else if (a === 'cpAdd') cpAdd();
+  else if (a === 'cpPedido') { const i = document.getElementById('cp_pedido'); if (i) { i.onchange = () => { if (i.files.length) pedidoArquivos([...i.files]); i.value = ''; }; i.click(); } }
   else if (a === 'cpFoto') { const i = document.getElementById('cp_foto'); if (i) { i.onchange = () => { if (i.files[0]) cupomArquivo(i.files[0]); i.value = ''; }; i.click(); } }
   else if (a.startsWith('card')) cardAcao(a, e.target.closest('[data-act]'));
   else if (a === 'cpColar') cpColar();
