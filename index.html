@@ -1749,8 +1749,10 @@ function cardLinhas(f, p) {
     const nome = i[0].split(' (')[0], un = cardUnid(i[0]), g = cardGrupo(i[0]), gu = cardGUn(i[0]);
     if (gu > 0 && (un === 'kg' || un === 'litro' || gu === 500)) {
       const tot = q * gu, pa = tot / cardPessoas(p);
-      const extra = g === 'arroz' ? `${Math.round(p.gram.arroz)} g cozido por adulto • ` : g === 'feijao' ? `${Math.round(p.gram.feijao)} g cozido por adulto • ` : `${Math.round(pa)} g por adulto • `;
-      return `• ${nome}: ${extra}${g === 'arroz' || g === 'feijao' ? 'cru no total: ' : 'total: '}${cardGTxt(tot)}`;
+      const pct = p.gram.criancaPct / 100, cri = p.criancas > 0, porCri = v => cri ? ` • ${Math.round(v * pct)} g por criança` : '';
+      const extra = g === 'arroz' ? `${Math.round(p.gram.arroz)} g cozido por adulto${porCri(p.gram.arroz)} • ` : g === 'feijao' ? `${Math.round(p.gram.feijao)} g cozido por adulto${porCri(p.gram.feijao)} • ` : `${Math.round(pa)} g por adulto${porCri(pa)} • `;
+      const quem = ` (${p.adultos} ${p.adultos === 1 ? 'adulto' : 'adultos'}${cri ? ` + ${p.criancas} ${p.criancas === 1 ? 'criança' : 'crianças'}` : ''})`;
+      return `• ${nome}: ${extra}${g === 'arroz' || g === 'feijao' ? 'cru no total: ' : 'total: '}${cardGTxt(tot)}${quem}`;
     }
     return `• ${nome}: ${String(Math.round(q * 100) / 100).replace('.', ',')} ${un}`;
   });
