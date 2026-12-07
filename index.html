@@ -167,6 +167,9 @@ input,select{width:100%;padding:12px;border:1.5px solid var(--lin);border-radius
 .tit-row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
 .btn.txt:hover{background:#8881}
 .baixo button{padding:6px 0;font-size:11px}
+.dmt{display:inline-block;margin:2px;vertical-align:middle}.dmt.novo{animation:dmpop .45s ease}.dmt.jogavel{cursor:pointer;filter:drop-shadow(0 0 4px #16a34a)}.dmt.fraca{opacity:.45}.dmt.sel{transform:translateY(-8px)}.dmt.dica{filter:drop-shadow(0 0 7px #eab308)}
+.dmmesa{display:flex;flex-wrap:wrap;justify-content:center;gap:0;min-height:70px;padding:8px;border-radius:14px;background:#14532d;margin:6px 0}.dmmao{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:8px}
+.dmj{display:inline-block;margin:2px 6px;padding:4px 10px;border-radius:12px;background:var(--cd2,#e5e7eb);text-align:center;font-size:13px}.dmj.vez{outline:2px solid #16a34a}@keyframes dmpop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -486,7 +489,7 @@ function ouvir() {
   mapa('perfis', 'perfis', d => { const x = d.data(); return { email: d.id.toLowerCase(), nome: x.nome || '', saldoInicial: x.saldoInicial || 0, desde: x.desde || 0 }; });
   unsubs.push(onSnapshot(col('acoes'), s => { S.acoes = s.docs.map(d => { const x = d.data(); return { banco: x.banco || '', qtd: x.qtd || 0, preco: x.preco || 0, data: x.data || 0, venda: !!x.venda }; }); render(); }, () => {}));
   unsubs.push(onSnapshot(col('pendentes'), s => { S.pend = s.size; render(); }, () => {}));
-  for (const nome of ['categorias', 'pessoas', 'rendas', 'grupos', 'modelosLanc', 'previstos', 'cobrancasOk', 'compras', 'cardapio_fav', 'compras_apelidos', 'hist_precos', 'orcamentos', 'compras_ultima', 'compras_modelos', 'cardapio_pref', 'cardapio_plano']) {
+  for (const nome of ['categorias', 'pessoas', 'rendas', 'grupos', 'modelosLanc', 'previstos', 'cobrancasOk', 'compras', 'cardapio_fav', 'compras_apelidos', 'hist_precos', 'orcamentos', 'compras_ultima', 'compras_modelos', 'cardapio_pref', 'cardapio_plano', 'receitas_proprias', 'metas']) {
     unsubs.push(onSnapshot(cfgDoc(nome), s => { S.cfg[nome] = (s.data()?.itens || []).map(String); carregou.add('cfg_' + nome); render(); }, () => {}));
   }
 }
@@ -1675,7 +1678,7 @@ const gravarCompras = l => salvarLista('compras', l.map(codCompra)).catch(er => 
 const subCompra = c => cent(c.qtd * c.preco);
 const qtdTxt = q => Number.isInteger(q) ? String(q) : String(q).replace('.', ',');
 // ---------- cardápio (receitas e regras no próprio navegador, sem IA paga) ----------
-const CARD_REC = [["Arroz, feijão e frango grelhado",["frango","light"],[],[["Arroz (kg)",0.4,6.0],["Feijão (kg)",0.4,8.0],["Peito de frango (kg)",0.6,21.0],["Alface (un)",1.0,4.0],["Tomate (kg)",0.3,8.0]]],["Strogonoff de frango com arroz",["frango"],["lactose"],[["Peito de frango (kg)",0.6,21.0],["Creme de leite (un)",1.0,4.0],["Molho de tomate (sachê)",1.0,3.0],["Arroz (kg)",0.4,6.0],["Cebola (kg)",0.2,6.0]]],["Macarrão à bolonhesa",["carne","massa"],["gluten"],[["Macarrão (pacote)",1.0,5.0],["Carne moída (kg)",0.5,36.0],["Molho de tomate (sachê)",2.0,3.0],["Cebola (kg)",0.2,6.0]]],["Carne moída com batata e arroz",["carne"],[],[["Carne moída (kg)",0.5,36.0],["Batata (kg)",0.6,6.0],["Arroz (kg)",0.4,6.0],["Cebola (kg)",0.2,6.0],["Tomate (kg)",0.3,8.0]]],["Feijoada leve de linguiça",["porco"],[],[["Feijão (kg)",0.5,8.0],["Linguiça (kg)",0.4,22.0],["Arroz (kg)",0.4,6.0],["Couve (maço)",1.0,4.0],["Cebola (kg)",0.2,6.0]]],["Omelete com salada e arroz",["ovo","veg","rapido"],["ovo"],[["Ovos (dúzia)",1.0,13.0],["Arroz (kg)",0.4,6.0],["Tomate (kg)",0.3,8.0],["Alface (un)",1.0,4.0],["Cebola (kg)",0.1,6.0]]],["Frango assado com batatas",["frango"],[],[["Coxa de frango (kg)",1.0,14.0],["Batata (kg)",0.8,6.0],["Cebola (kg)",0.2,6.0],["Cenoura (kg)",0.3,5.0]]],["Sopa de legumes com macarrão",["sopa","veg"],["gluten"],[["Batata (kg)",0.4,6.0],["Cenoura (kg)",0.4,5.0],["Chuchu (kg)",0.4,5.0],["Macarrão (pacote)",0.5,5.0],["Cebola (kg)",0.2,6.0]]],["Canja de galinha",["frango","sopa"],[],[["Coxa de frango (kg)",0.8,14.0],["Arroz (kg)",0.2,6.0],["Cenoura (kg)",0.3,5.0],["Cebola (kg)",0.2,6.0]]],["Peixe assado com legumes",["peixe","light"],[],[["Filé de peixe (kg)",0.6,42.0],["Batata (kg)",0.6,6.0],["Brócolis (maço)",1.0,7.0],["Cenoura (kg)",0.3,5.0]]],["Sardinha com arroz e salada",["peixe","rapido"],[],[["Sardinha (lata)",3.0,6.0],["Arroz (kg)",0.4,6.0],["Tomate (kg)",0.3,8.0],["Alface (un)",1.0,4.0],["Cebola (kg)",0.2,6.0]]],["Atum com macarrão",["peixe","massa","rapido"],["gluten"],[["Atum (lata)",2.0,8.0],["Macarrão (pacote)",1.0,5.0],["Tomate (kg)",0.3,8.0],["Cebola (kg)",0.2,6.0]]],["Escondidinho de carne com batata",["carne"],["lactose"],[["Carne moída (kg)",0.5,36.0],["Batata (kg)",0.8,6.0],["Leite (litro)",0.2,5.5],["Mussarela (kg)",0.2,45.0]]],["Frango à parmegiana",["frango"],["gluten","ovo","lactose"],[["Peito de frango (kg)",0.6,21.0],["Ovos (dúzia)",0.5,13.0],["Farinha de trigo (kg)",0.2,5.0],["Molho de tomate (sachê)",1.0,3.0],["Mussarela (kg)",0.2,45.0],["Arroz (kg)",0.4,6.0]]],["Lasanha de presunto e queijo",["massa"],["gluten","lactose"],[["Macarrão (pacote)",1.0,5.0],["Presunto (kg)",0.3,38.0],["Mussarela (kg)",0.4,45.0],["Molho de tomate (sachê)",2.0,3.0],["Leite (litro)",0.5,5.5]]],["Arroz com lentilha e ovo",["ovo","veg"],["ovo"],[["Lentilha (pacote)",1.0,9.0],["Arroz (kg)",0.4,6.0],["Ovos (dúzia)",0.5,13.0],["Cebola (kg)",0.2,6.0]]],["Arroz, feijão e legumes refogados",["vegan","veg","light","rapido"],[],[["Arroz (kg)",0.4,6.0],["Feijão (kg)",0.4,8.0],["Abobrinha (kg)",0.4,8.0],["Cenoura (kg)",0.3,5.0],["Brócolis (maço)",1.0,7.0]]],["Grão-de-bico com batata-doce",["vegan","veg"],[],[["Grão-de-bico (pacote)",1.0,10.0],["Batata-doce (kg)",0.6,7.0],["Cebola (kg)",0.2,6.0],["Tomate (kg)",0.3,8.0]]],["Tofu mexido com arroz",["vegan","veg"],["soja"],[["Tofu (un)",1.0,11.0],["Arroz (kg)",0.4,6.0],["Tomate (kg)",0.3,8.0],["Cebola (kg)",0.2,6.0],["Pimentão (un)",1.0,4.0]]],["Macarrão ao molho com brócolis",["vegan","veg","massa","rapido"],["gluten"],[["Macarrão (pacote)",1.0,5.0],["Molho de tomate (sachê)",2.0,3.0],["Brócolis (maço)",1.0,7.0],["Alho (cabeça)",1.0,1.5]]],["Carne de panela com mandioca",["carne"],[],[["Acém em cubos (kg)",0.6,34.0],["Mandioca (kg)",0.8,6.0],["Cebola (kg)",0.2,6.0],["Cenoura (kg)",0.3,5.0]]],["Bife acebolado com arroz e feijão",["carne"],[],[["Bife (kg)",0.5,42.0],["Cebola (kg)",0.4,6.0],["Arroz (kg)",0.4,6.0],["Feijão (kg)",0.4,8.0]]],["Linguiça com farofa e vinagrete",["porco"],[],[["Linguiça (kg)",0.5,22.0],["Farinha de mandioca (pacote)",1.0,7.0],["Tomate (kg)",0.3,8.0],["Cebola (kg)",0.2,6.0],["Arroz (kg)",0.4,6.0]]],["Pernil assado com purê",["porco"],["lactose"],[["Pernil (kg)",0.8,22.0],["Batata (kg)",0.8,6.0],["Leite (litro)",0.2,5.5]]],["Camarão ao alho com arroz",["peixe"],["mar"],[["Camarão (kg)",0.4,60.0],["Arroz (kg)",0.4,6.0],["Alho (cabeça)",2.0,1.5],["Tomate (kg)",0.3,8.0]]],["Moqueca de peixe",["peixe"],[],[["Filé de peixe (kg)",0.6,42.0],["Tomate (kg)",0.4,8.0],["Pimentão (un)",1.0,4.0],["Cebola (kg)",0.3,6.0],["Arroz (kg)",0.4,6.0]]],["Hambúrguer caseiro com batata",["carne"],["gluten","ovo"],[["Carne moída (kg)",0.5,36.0],["Pão de forma (pacote)",1.0,8.0],["Batata (kg)",0.8,6.0],["Ovos (dúzia)",0.3,13.0]]],["Queijo quente com salada",["veg","rapido"],["gluten","lactose"],[["Pão de forma (pacote)",1.0,8.0],["Mussarela (kg)",0.2,45.0],["Tomate (kg)",0.3,8.0],["Alface (un)",1.0,4.0]]],["Cuscuz de fubá com ovo",["ovo","veg","rapido"],["ovo"],[["Fubá (pacote)",1.0,5.0],["Ovos (dúzia)",0.5,13.0],["Tomate (kg)",0.3,8.0]]],["Polenta com molho de carne moída",["carne"],[],[["Fubá (pacote)",1.0,5.0],["Carne moída (kg)",0.4,36.0],["Molho de tomate (sachê)",1.0,3.0],["Cebola (kg)",0.2,6.0]]],["Frango com quiabo",["frango"],[],[["Coxa de frango (kg)",1.0,14.0],["Quiabo (kg)",0.5,12.0],["Arroz (kg)",0.4,6.0],["Cebola (kg)",0.2,6.0]]],["Berinjela recheada",["veg","light"],["lactose"],[["Berinjela (kg)",0.8,9.0],["Mussarela (kg)",0.2,45.0],["Molho de tomate (sachê)",1.0,3.0],["Cebola (kg)",0.2,6.0]]],["Panqueca de carne",["carne"],["gluten","ovo","lactose"],[["Farinha de trigo (kg)",0.3,5.0],["Ovos (dúzia)",0.5,13.0],["Leite (litro)",0.5,5.5],["Carne moída (kg)",0.4,36.0],["Molho de tomate (sachê)",1.0,3.0]]],["Sopa de feijão com macarrão",["sopa","porco"],["gluten"],[["Feijão (kg)",0.3,8.0],["Macarrão (pacote)",0.3,5.0],["Batata (kg)",0.4,6.0],["Cenoura (kg)",0.3,5.0],["Linguiça (kg)",0.2,22.0]]],["Salpicão de frango",["frango","light"],[],[["Peito de frango (kg)",0.5,21.0],["Cenoura (kg)",0.3,5.0],["Milho (lata)",1.0,4.5],["Alface (un)",1.0,4.0]]],["Risoto de frango",["frango"],["lactose"],[["Arroz (kg)",0.4,6.0],["Peito de frango (kg)",0.5,21.0],["Cebola (kg)",0.2,6.0],["Creme de leite (un)",1.0,4.0]]],["Estrogonofe de carne",["carne"],["lactose"],[["Bife (kg)",0.5,42.0],["Creme de leite (un)",1.0,4.0],["Molho de tomate (sachê)",1.0,3.0],["Arroz (kg)",0.4,6.0],["Cebola (kg)",0.2,6.0]]],["Torta de legumes de liquidificador",["veg"],["gluten","ovo","lactose"],[["Farinha de trigo (kg)",0.3,5.0],["Ovos (dúzia)",0.5,13.0],["Leite (litro)",0.4,5.5],["Cenoura (kg)",0.3,5.0],["Brócolis (maço)",1.0,7.0],["Mussarela (kg)",0.2,45.0]]],["Omelete de queijo com batata",["ovo","veg"],["ovo","lactose"],[["Ovos (dúzia)",1.0,13.0],["Mussarela (kg)",0.2,45.0],["Batata (kg)",0.6,6.0]]],["Arroz de forno com frango",["frango"],["lactose"],[["Arroz (kg)",0.4,6.0],["Peito de frango (kg)",0.5,21.0],["Mussarela (kg)",0.2,45.0],["Milho (lata)",1.0,4.5],["Molho de tomate (sachê)",1.0,3.0]]],["Frango com batata-doce e brócolis",["frango","light"],[],[["Peito de frango (kg)",0.6,21.0],["Batata-doce (kg)",0.6,7.0],["Brócolis (maço)",1.0,7.0],["Arroz (kg)",0.4,6.0]]],["Carne moída com legumes e arroz",["carne","light"],[],[["Carne moída (kg)",0.5,36.0],["Cenoura (kg)",0.3,5.0],["Abobrinha (kg)",0.3,8.0],["Arroz (kg)",0.4,6.0],["Feijão (kg)",0.4,8.0]]],["Bife com purê de batata",["carne"],["lactose"],[["Bife (kg)",0.5,42.0],["Batata (kg)",0.7,6.0],["Leite (litro)",0.2,5.5],["Cebola (kg)",0.2,6.0],["Alface (un)",1.0,4.0]]],["Macarrão com frango e creme",["frango","massa"],["gluten","lactose"],[["Macarrão (pacote)",1.0,5.0],["Peito de frango (kg)",0.5,21.0],["Creme de leite (un)",1.0,4.0],["Milho (lata)",1.0,4.5]]],["Peixe frito com arroz e salada",["peixe"],["gluten"],[["Filé de peixe (kg)",0.5,42.0],["Arroz (kg)",0.4,6.0],["Tomate (kg)",0.3,8.0],["Alface (un)",1.0,4.0],["Farinha de trigo (kg)",0.1,5.0]]],["Arroz carreteiro",["carne"],[],[["Acém em cubos (kg)",0.5,34.0],["Arroz (kg)",0.5,6.0],["Cebola (kg)",0.2,6.0],["Tomate (kg)",0.3,8.0]]],["Lentilha com arroz e legumes",["vegan","veg"],[],[["Lentilha (pacote)",1.0,9.0],["Arroz (kg)",0.4,6.0],["Cenoura (kg)",0.3,5.0],["Cebola (kg)",0.2,6.0]]],["Sopa de mandioca com carne",["carne","sopa"],[],[["Acém em cubos (kg)",0.4,34.0],["Mandioca (kg)",0.6,6.0],["Cenoura (kg)",0.3,5.0],["Cebola (kg)",0.2,6.0],["Couve (maço)",1.0,4.0]]],["Frango com milho e arroz",["frango","rapido"],[],[["Peito de frango (kg)",0.5,21.0],["Milho (lata)",1.0,4.5],["Arroz (kg)",0.4,6.0],["Tomate (kg)",0.3,8.0]]],["Pizza de frigideira de queijo e presunto",["rapido"],["gluten","lactose"],[["Farinha de trigo (kg)",0.3,5.0],["Leite (litro)",0.2,5.5],["Mussarela (kg)",0.2,45.0],["Presunto (kg)",0.15,38.0],["Molho de tomate (sachê)",1.0,3.0]]],["Chuchu refogado com carne moída",["carne","light"],[],[["Carne moída (kg)",0.5,36.0],["Chuchu (kg)",0.6,5.0],["Arroz (kg)",0.4,6.0],["Feijão (kg)",0.4,8.0],["Cebola (kg)",0.2,6.0]]],["Camarão com legumes e arroz",["peixe"],["mar"],[["Camarão (kg)",0.4,60.0],["Arroz (kg)",0.4,6.0],["Abobrinha (kg)",0.3,8.0],["Cenoura (kg)",0.3,5.0],["Alho (cabeça)",1.0,1.5]]]];
+const CARD_REC_BASE = [["Arroz, feijão e frango grelhado",["frango","light"],[],[["Arroz (kg)",0.4,6.0],["Feijão (kg)",0.4,8.0],["Peito de frango (kg)",0.6,21.0],["Alface (un)",1.0,4.0],["Tomate (kg)",0.3,8.0]]],["Strogonoff de frango com arroz",["frango"],["lactose"],[["Peito de frango (kg)",0.6,21.0],["Creme de leite (un)",1.0,4.0],["Molho de tomate (sachê)",1.0,3.0],["Arroz (kg)",0.4,6.0],["Cebola (kg)",0.2,6.0]]],["Macarrão à bolonhesa",["carne","massa"],["gluten"],[["Macarrão (pacote)",1.0,5.0],["Carne moída (kg)",0.5,36.0],["Molho de tomate (sachê)",2.0,3.0],["Cebola (kg)",0.2,6.0]]],["Carne moída com batata e arroz",["carne"],[],[["Carne moída (kg)",0.5,36.0],["Batata (kg)",0.6,6.0],["Arroz (kg)",0.4,6.0],["Cebola (kg)",0.2,6.0],["Tomate (kg)",0.3,8.0]]],["Feijoada leve de linguiça",["porco"],[],[["Feijão (kg)",0.5,8.0],["Linguiça (kg)",0.4,22.0],["Arroz (kg)",0.4,6.0],["Couve (maço)",1.0,4.0],["Cebola (kg)",0.2,6.0]]],["Omelete com salada e arroz",["ovo","veg","rapido"],["ovo"],[["Ovos (dúzia)",1.0,13.0],["Arroz (kg)",0.4,6.0],["Tomate (kg)",0.3,8.0],["Alface (un)",1.0,4.0],["Cebola (kg)",0.1,6.0]]],["Frango assado com batatas",["frango"],[],[["Coxa de frango (kg)",1.0,14.0],["Batata (kg)",0.8,6.0],["Cebola (kg)",0.2,6.0],["Cenoura (kg)",0.3,5.0]]],["Sopa de legumes com macarrão",["sopa","veg"],["gluten"],[["Batata (kg)",0.4,6.0],["Cenoura (kg)",0.4,5.0],["Chuchu (kg)",0.4,5.0],["Macarrão (pacote)",0.5,5.0],["Cebola (kg)",0.2,6.0]]],["Canja de galinha",["frango","sopa"],[],[["Coxa de frango (kg)",0.8,14.0],["Arroz (kg)",0.2,6.0],["Cenoura (kg)",0.3,5.0],["Cebola (kg)",0.2,6.0]]],["Peixe assado com legumes",["peixe","light"],[],[["Filé de peixe (kg)",0.6,42.0],["Batata (kg)",0.6,6.0],["Brócolis (maço)",1.0,7.0],["Cenoura (kg)",0.3,5.0]]],["Sardinha com arroz e salada",["peixe","rapido"],[],[["Sardinha (lata)",3.0,6.0],["Arroz (kg)",0.4,6.0],["Tomate (kg)",0.3,8.0],["Alface (un)",1.0,4.0],["Cebola (kg)",0.2,6.0]]],["Atum com macarrão",["peixe","massa","rapido"],["gluten"],[["Atum (lata)",2.0,8.0],["Macarrão (pacote)",1.0,5.0],["Tomate (kg)",0.3,8.0],["Cebola (kg)",0.2,6.0]]],["Escondidinho de carne com batata",["carne"],["lactose"],[["Carne moída (kg)",0.5,36.0],["Batata (kg)",0.8,6.0],["Leite (litro)",0.2,5.5],["Mussarela (kg)",0.2,45.0]]],["Frango à parmegiana",["frango"],["gluten","ovo","lactose"],[["Peito de frango (kg)",0.6,21.0],["Ovos (dúzia)",0.5,13.0],["Farinha de trigo (kg)",0.2,5.0],["Molho de tomate (sachê)",1.0,3.0],["Mussarela (kg)",0.2,45.0],["Arroz (kg)",0.4,6.0]]],["Lasanha de presunto e queijo",["massa"],["gluten","lactose"],[["Macarrão (pacote)",1.0,5.0],["Presunto (kg)",0.3,38.0],["Mussarela (kg)",0.4,45.0],["Molho de tomate (sachê)",2.0,3.0],["Leite (litro)",0.5,5.5]]],["Arroz com lentilha e ovo",["ovo","veg"],["ovo"],[["Lentilha (pacote)",1.0,9.0],["Arroz (kg)",0.4,6.0],["Ovos (dúzia)",0.5,13.0],["Cebola (kg)",0.2,6.0]]],["Arroz, feijão e legumes refogados",["vegan","veg","light","rapido"],[],[["Arroz (kg)",0.4,6.0],["Feijão (kg)",0.4,8.0],["Abobrinha (kg)",0.4,8.0],["Cenoura (kg)",0.3,5.0],["Brócolis (maço)",1.0,7.0]]],["Grão-de-bico com batata-doce",["vegan","veg"],[],[["Grão-de-bico (pacote)",1.0,10.0],["Batata-doce (kg)",0.6,7.0],["Cebola (kg)",0.2,6.0],["Tomate (kg)",0.3,8.0]]],["Tofu mexido com arroz",["vegan","veg"],["soja"],[["Tofu (un)",1.0,11.0],["Arroz (kg)",0.4,6.0],["Tomate (kg)",0.3,8.0],["Cebola (kg)",0.2,6.0],["Pimentão (un)",1.0,4.0]]],["Macarrão ao molho com brócolis",["vegan","veg","massa","rapido"],["gluten"],[["Macarrão (pacote)",1.0,5.0],["Molho de tomate (sachê)",2.0,3.0],["Brócolis (maço)",1.0,7.0],["Alho (cabeça)",1.0,1.5]]],["Carne de panela com mandioca",["carne"],[],[["Acém em cubos (kg)",0.6,34.0],["Mandioca (kg)",0.8,6.0],["Cebola (kg)",0.2,6.0],["Cenoura (kg)",0.3,5.0]]],["Bife acebolado com arroz e feijão",["carne"],[],[["Bife (kg)",0.5,42.0],["Cebola (kg)",0.4,6.0],["Arroz (kg)",0.4,6.0],["Feijão (kg)",0.4,8.0]]],["Linguiça com farofa e vinagrete",["porco"],[],[["Linguiça (kg)",0.5,22.0],["Farinha de mandioca (pacote)",1.0,7.0],["Tomate (kg)",0.3,8.0],["Cebola (kg)",0.2,6.0],["Arroz (kg)",0.4,6.0]]],["Pernil assado com purê",["porco"],["lactose"],[["Pernil (kg)",0.8,22.0],["Batata (kg)",0.8,6.0],["Leite (litro)",0.2,5.5]]],["Camarão ao alho com arroz",["peixe"],["mar"],[["Camarão (kg)",0.4,60.0],["Arroz (kg)",0.4,6.0],["Alho (cabeça)",2.0,1.5],["Tomate (kg)",0.3,8.0]]],["Moqueca de peixe",["peixe"],[],[["Filé de peixe (kg)",0.6,42.0],["Tomate (kg)",0.4,8.0],["Pimentão (un)",1.0,4.0],["Cebola (kg)",0.3,6.0],["Arroz (kg)",0.4,6.0]]],["Hambúrguer caseiro com batata",["carne"],["gluten","ovo"],[["Carne moída (kg)",0.5,36.0],["Pão de forma (pacote)",1.0,8.0],["Batata (kg)",0.8,6.0],["Ovos (dúzia)",0.3,13.0]]],["Queijo quente com salada",["veg","rapido"],["gluten","lactose"],[["Pão de forma (pacote)",1.0,8.0],["Mussarela (kg)",0.2,45.0],["Tomate (kg)",0.3,8.0],["Alface (un)",1.0,4.0]]],["Cuscuz de fubá com ovo",["ovo","veg","rapido"],["ovo"],[["Fubá (pacote)",1.0,5.0],["Ovos (dúzia)",0.5,13.0],["Tomate (kg)",0.3,8.0]]],["Polenta com molho de carne moída",["carne"],[],[["Fubá (pacote)",1.0,5.0],["Carne moída (kg)",0.4,36.0],["Molho de tomate (sachê)",1.0,3.0],["Cebola (kg)",0.2,6.0]]],["Frango com quiabo",["frango"],[],[["Coxa de frango (kg)",1.0,14.0],["Quiabo (kg)",0.5,12.0],["Arroz (kg)",0.4,6.0],["Cebola (kg)",0.2,6.0]]],["Berinjela recheada",["veg","light"],["lactose"],[["Berinjela (kg)",0.8,9.0],["Mussarela (kg)",0.2,45.0],["Molho de tomate (sachê)",1.0,3.0],["Cebola (kg)",0.2,6.0]]],["Panqueca de carne",["carne"],["gluten","ovo","lactose"],[["Farinha de trigo (kg)",0.3,5.0],["Ovos (dúzia)",0.5,13.0],["Leite (litro)",0.5,5.5],["Carne moída (kg)",0.4,36.0],["Molho de tomate (sachê)",1.0,3.0]]],["Sopa de feijão com macarrão",["sopa","porco"],["gluten"],[["Feijão (kg)",0.3,8.0],["Macarrão (pacote)",0.3,5.0],["Batata (kg)",0.4,6.0],["Cenoura (kg)",0.3,5.0],["Linguiça (kg)",0.2,22.0]]],["Salpicão de frango",["frango","light"],[],[["Peito de frango (kg)",0.5,21.0],["Cenoura (kg)",0.3,5.0],["Milho (lata)",1.0,4.5],["Alface (un)",1.0,4.0]]],["Risoto de frango",["frango"],["lactose"],[["Arroz (kg)",0.4,6.0],["Peito de frango (kg)",0.5,21.0],["Cebola (kg)",0.2,6.0],["Creme de leite (un)",1.0,4.0]]],["Estrogonofe de carne",["carne"],["lactose"],[["Bife (kg)",0.5,42.0],["Creme de leite (un)",1.0,4.0],["Molho de tomate (sachê)",1.0,3.0],["Arroz (kg)",0.4,6.0],["Cebola (kg)",0.2,6.0]]],["Torta de legumes de liquidificador",["veg"],["gluten","ovo","lactose"],[["Farinha de trigo (kg)",0.3,5.0],["Ovos (dúzia)",0.5,13.0],["Leite (litro)",0.4,5.5],["Cenoura (kg)",0.3,5.0],["Brócolis (maço)",1.0,7.0],["Mussarela (kg)",0.2,45.0]]],["Omelete de queijo com batata",["ovo","veg"],["ovo","lactose"],[["Ovos (dúzia)",1.0,13.0],["Mussarela (kg)",0.2,45.0],["Batata (kg)",0.6,6.0]]],["Arroz de forno com frango",["frango"],["lactose"],[["Arroz (kg)",0.4,6.0],["Peito de frango (kg)",0.5,21.0],["Mussarela (kg)",0.2,45.0],["Milho (lata)",1.0,4.5],["Molho de tomate (sachê)",1.0,3.0]]],["Frango com batata-doce e brócolis",["frango","light"],[],[["Peito de frango (kg)",0.6,21.0],["Batata-doce (kg)",0.6,7.0],["Brócolis (maço)",1.0,7.0],["Arroz (kg)",0.4,6.0]]],["Carne moída com legumes e arroz",["carne","light"],[],[["Carne moída (kg)",0.5,36.0],["Cenoura (kg)",0.3,5.0],["Abobrinha (kg)",0.3,8.0],["Arroz (kg)",0.4,6.0],["Feijão (kg)",0.4,8.0]]],["Bife com purê de batata",["carne"],["lactose"],[["Bife (kg)",0.5,42.0],["Batata (kg)",0.7,6.0],["Leite (litro)",0.2,5.5],["Cebola (kg)",0.2,6.0],["Alface (un)",1.0,4.0]]],["Macarrão com frango e creme",["frango","massa"],["gluten","lactose"],[["Macarrão (pacote)",1.0,5.0],["Peito de frango (kg)",0.5,21.0],["Creme de leite (un)",1.0,4.0],["Milho (lata)",1.0,4.5]]],["Peixe frito com arroz e salada",["peixe"],["gluten"],[["Filé de peixe (kg)",0.5,42.0],["Arroz (kg)",0.4,6.0],["Tomate (kg)",0.3,8.0],["Alface (un)",1.0,4.0],["Farinha de trigo (kg)",0.1,5.0]]],["Arroz carreteiro",["carne"],[],[["Acém em cubos (kg)",0.5,34.0],["Arroz (kg)",0.5,6.0],["Cebola (kg)",0.2,6.0],["Tomate (kg)",0.3,8.0]]],["Lentilha com arroz e legumes",["vegan","veg"],[],[["Lentilha (pacote)",1.0,9.0],["Arroz (kg)",0.4,6.0],["Cenoura (kg)",0.3,5.0],["Cebola (kg)",0.2,6.0]]],["Sopa de mandioca com carne",["carne","sopa"],[],[["Acém em cubos (kg)",0.4,34.0],["Mandioca (kg)",0.6,6.0],["Cenoura (kg)",0.3,5.0],["Cebola (kg)",0.2,6.0],["Couve (maço)",1.0,4.0]]],["Frango com milho e arroz",["frango","rapido"],[],[["Peito de frango (kg)",0.5,21.0],["Milho (lata)",1.0,4.5],["Arroz (kg)",0.4,6.0],["Tomate (kg)",0.3,8.0]]],["Pizza de frigideira de queijo e presunto",["rapido"],["gluten","lactose"],[["Farinha de trigo (kg)",0.3,5.0],["Leite (litro)",0.2,5.5],["Mussarela (kg)",0.2,45.0],["Presunto (kg)",0.15,38.0],["Molho de tomate (sachê)",1.0,3.0]]],["Chuchu refogado com carne moída",["carne","light"],[],[["Carne moída (kg)",0.5,36.0],["Chuchu (kg)",0.6,5.0],["Arroz (kg)",0.4,6.0],["Feijão (kg)",0.4,8.0],["Cebola (kg)",0.2,6.0]]],["Camarão com legumes e arroz",["peixe"],["mar"],[["Camarão (kg)",0.4,60.0],["Arroz (kg)",0.4,6.0],["Abobrinha (kg)",0.3,8.0],["Cenoura (kg)",0.3,5.0],["Alho (cabeça)",1.0,1.5]]]];
 const CARD_PERIODOS = ['Semanal', 'Quinzenal', 'Mensal'], CARD_REFEICOES = ['Almoço e jantar', 'Só almoço', 'Só jantar'];
 const CARD_DIETAS = ['Come de tudo', 'Flexitariano', 'Pescetariano', 'Vegetariano', 'Vegano'];
 const CARD_PROTS = { 'Bovino': 'carne', 'Suíno': 'porco', 'Aves': 'frango', 'Peixe': 'peixe' };
@@ -1696,7 +1699,7 @@ const cardUnid = nome => (nome.match(/\(([^)]*)\)/) || [])[1] || '';
 const cardGUn = nome => { const u = cardUnid(nome); return (u === 'kg' || u === 'litro') ? 1000 : /^(Macarrão|Lentilha|Grão|Fubá|Farinha de mandioca)/.test(nome) ? 500 : 0; };
 const cardGrupo = nome => /^Arroz/.test(nome) ? 'arroz' : /^Feijão/.test(nome) ? 'feijao' : /^(Carne moída|Acém|Bife)/.test(nome) ? 'bovino' : /^(Peito de frango|Coxa)/.test(nome) ? 'ave' : /^(Linguiça|Pernil)/.test(nome) ? 'suino' : /^(Filé de peixe|Camarão)/.test(nome) ? 'peixe' : /^Macarrão/.test(nome) ? 'massa' : /^(Batata|Mandioca)/.test(nome) ? 'tuber' : null;
 const cardCru = (g, gr) => ({ arroz: gr.arroz / 3, feijao: gr.feijao / 2.2, bovino: gr.bovino, ave: gr.ave, suino: gr.suino, peixe: gr.peixe, massa: gr.massa, tuber: gr.tuber })[g];
-const CARD_PREP = {"Arroz, feijão e frango grelhado":["40 min",["Cozinhe o arroz e o feijão como de costume.","Tempere o frango com sal, alho e limão.","Grelhe em frigideira quente, 5 min de cada lado, até dourar.","Corte alface e tomate para a salada.","Sirva tudo junto."]],"Strogonoff de frango com arroz":["40 min",["Corte o frango em cubos e tempere com sal e alho.","Doure na panela com cebola.","Junte o molho de tomate e 1/2 xícara de água"," cozinhe 10 min.","Desligue o fogo e misture o creme de leite.","Sirva com o arroz."]],"Macarrão à bolonhesa":["35 min",["Refogue a cebola"," junte a carne moída e frite até secar.","Acrescente o molho de tomate e cozinhe 15 min.","Cozinhe o macarrão em água com sal, conforme a embalagem.","Escorra e cubra com o molho."]],"Carne moída com batata e arroz":["40 min",["Cozinhe o arroz.","Refogue cebola e a carne moída até soltar do fundo.","Junte a batata em cubos, tomate e 1 xícara de água.","Tampe e cozinhe 20 min até a batata amaciar."]],"Feijoada leve de linguiça":["1 h",["Cozinhe o feijão na panela de pressão (25 min).","Frite a linguiça em rodelas com cebola.","Junte ao feijão e deixe apurar 10 min.","Refogue a couve em tiras finas com alho.","Sirva com arroz."]],"Omelete com salada e arroz":["25 min",["Cozinhe o arroz.","Bata os ovos com sal e cebola picada.","Despeje em frigideira untada e cozinhe tampada em fogo baixo até firmar.","Corte tomate e alface para a salada."]],"Frango assado com batatas":["1 h 10 min",["Tempere o frango com sal, alho e limão.","Coloque em assadeira com batatas, cebola e cenoura.","Regue com um fio de óleo.","Asse a 200 °C por 50 min, virando uma vez."]],"Sopa de legumes com macarrão":["40 min",["Corte batata, cenoura e chuchu em cubos.","Refogue a cebola e junte os legumes com água.","Cozinhe 20 min até amaciar.","Junte o macarrão e cozinhe mais 8 min.","Ajuste o sal."]],"Canja de galinha":["50 min",["Cozinhe o frango em água com sal e cebola por 25 min.","Retire, desfie e volte à panela.","Junte arroz e cenoura em cubos.","Cozinhe 15 min até o arroz ficar macio."]],"Peixe assado com legumes":["45 min",["Tempere o peixe com sal, limão e alho.","Cozinhe batata, cenoura e brócolis por 5 min.","Monte tudo numa assadeira e regue com azeite.","Asse a 200 °C por 25 min."]],"Sardinha com arroz e salada":["25 min",["Cozinhe o arroz.","Abra as latas e aqueça a sardinha com cebola refogada.","Corte tomate e alface.","Sirva junto."]],"Atum com macarrão":["25 min",["Cozinhe o macarrão.","Refogue a cebola e o tomate picado.","Junte o atum escorrido e aqueça 3 min.","Misture ao macarrão."]],"Escondidinho de carne com batata":["1 h",["Cozinhe a batata e amasse com leite e sal (purê).","Refogue a carne moída com tempero.","Monte: carne no fundo, purê por cima, mussarela.","Leve ao forno a 200 °C por 15 min."]],"Frango à parmegiana":["50 min",["Corte o peito em filés e tempere.","Passe na farinha, no ovo batido e na farinha de novo.","Frite ou asse até dourar.","Cubra com molho de tomate e mussarela.","Leve ao forno 10 min para gratinar."]],"Lasanha de presunto e queijo":["1 h 10 min",["Cozinhe a massa e escorra.","Faça um molho branco: leite quente + farinha + sal.","Monte camadas: massa, molho de tomate, presunto, queijo.","Cubra com mussarela.","Asse a 200 °C por 30 min."]],"Arroz com lentilha e ovo":["45 min",["Cozinhe a lentilha por 20 min.","Refogue a cebola e junte o arroz e a lentilha com água.","Cozinhe até secar.","Frite os ovos e sirva por cima."]],"Arroz, feijão e legumes refogados":["45 min",["Cozinhe arroz e feijão.","Corte abobrinha, cenoura e brócolis.","Refogue com alho e um fio de azeite por 8 min.","Sirva junto."]],"Grão-de-bico com batata-doce":["50 min",["Deixe o grão-de-bico de molho na noite anterior e cozinhe 30 min.","Refogue a cebola e o tomate.","Junte a batata-doce em cubos e o grão-de-bico.","Cozinhe 15 min até amaciar."]],"Tofu mexido com arroz":["30 min",["Cozinhe o arroz.","Refogue cebola, pimentão e tomate.","Esfarele o tofu e junte com sal e açafrão.","Mexa por 5 min."]],"Macarrão ao molho com brócolis":["25 min",["Cozinhe o macarrão e reserve.","Cozinhe o brócolis por 3 min.","Doure o alho no azeite e junte o molho de tomate.","Misture a massa e o brócolis."]],"Carne de panela com mandioca":["1 h 20 min",["Doure o acém com cebola.","Junte água e cozinhe na pressão por 30 min.","Acrescente mandioca e cenoura.","Cozinhe mais 15 min até amaciar."]],"Bife acebolado com arroz e feijão":["35 min",["Cozinhe arroz e feijão.","Tempere os bifes com sal e alho.","Grelhe 3 min de cada lado.","Na mesma frigideira, doure a cebola em rodelas.","Cubra o bife com a cebola."]],"Linguiça com farofa e vinagrete":["35 min",["Fure e asse ou frite a linguiça até dourar.","Faça a farofa: refogue cebola, junte a farinha e mexa 3 min.","Vinagrete: tomate e cebola picados com sal e vinagre.","Sirva com o arroz."]],"Pernil assado com purê":["2 h 30 min",["Tempere o pernil com sal, alho e limão na véspera.","Asse coberto com papel-alumínio a 180 °C por 2 h.","Cozinhe a batata e amasse com leite para o purê.","Sirva fatiado com o purê."]],"Camarão ao alho com arroz":["30 min",["Cozinhe o arroz.","Doure o alho no azeite.","Junte o camarão limpo e cozinhe 4 min.","Acrescente tomate picado e sal."]],"Moqueca de peixe":["45 min",["Tempere o peixe com sal e limão.","Faça camadas de cebola, tomate e pimentão na panela.","Coloque o peixe por cima e cozinhe tampado 15 min.","Sirva com arroz."]],"Hambúrguer caseiro com batata":["45 min",["Tempere a carne moída e modele os hambúrgueres.","Corte a batata em palitos e asse a 220 °C por 30 min.","Grelhe os hambúrgueres 4 min de cada lado.","Monte no pão."]],"Queijo quente com salada":["15 min",["Monte o pão com mussarela.","Doure na frigideira ou sanduicheira dos dois lados.","Corte tomate e alface para a salada."]],"Cuscuz de fubá com ovo":["25 min",["Umedeça o fubá com água e sal.","Cozinhe no vapor por 15 min.","Frite os ovos.","Sirva com tomate."]],"Polenta com molho de carne moída":["40 min",["Cozinhe o fubá em 4 partes de água com sal, mexendo 15 min.","Refogue cebola e a carne moída.","Junte o molho de tomate e cozinhe 10 min.","Sirva sobre a polenta."]],"Frango com quiabo":["50 min",["Doure o frango temperado com cebola.","Junte água e cozinhe 20 min.","Acrescente o quiabo cortado e cozinhe mais 10 min sem mexer muito.","Sirva com arroz."]],"Berinjela recheada":["50 min",["Corte a berinjela ao meio e cozinhe 10 min.","Retire a polpa e refogue com cebola e molho de tomate.","Recheie e cubra com mussarela.","Asse a 200 °C por 15 min."]],"Panqueca de carne":["50 min",["Bata no liquidificador leite, ovos e farinha.","Frite a massa em frigideira untada, fazendo discos finos.","Refogue a carne moída com molho de tomate.","Recheie, enrole e cubra com molho."]],"Sopa de feijão com macarrão":["1 h",["Cozinhe o feijão na pressão e bata parte no liquidificador.","Refogue a linguiça com cebola.","Junte batata e cenoura em cubos e o caldo.","Cozinhe 15 min e acrescente o macarrão por 8 min."]],"Salpicão de frango":["40 min",["Cozinhe o peito de frango e desfie.","Cozinhe e rale ou pique a cenoura.","Misture com milho e alface picada.","Tempere com maionese, sal e limão.","Leve à geladeira antes de servir."]],"Risoto de frango":["45 min",["Cozinhe e desfie o frango.","Refogue a cebola e o arroz.","Vá juntando caldo quente aos poucos, mexendo.","Quando estiver macio, misture o frango e o creme de leite."]],"Estrogonofe de carne":["40 min",["Corte o bife em tiras e tempere.","Doure com cebola.","Junte molho de tomate e água"," cozinhe 10 min.","Desligue e misture o creme de leite.","Sirva com arroz."]],"Torta de legumes de liquidificador":["1 h",["Bata no liquidificador ovos, leite, farinha e sal.","Junte cenoura e brócolis cozidos e picados.","Despeje em forma untada.","Asse a 180 °C por 35 min."]],"Omelete de queijo com batata":["30 min",["Cozinhe a batata em cubos e doure na frigideira.","Bata os ovos com sal.","Despeje sobre a batata, junte a mussarela.","Tampe e cozinhe em fogo baixo até firmar."]],"Arroz de forno com frango":["55 min",["Cozinhe o arroz e o frango desfiado.","Misture com milho e molho de tomate.","Coloque em travessa e cubra com mussarela.","Asse a 200 °C por 20 min."]],"Linguiça calabresa":["15 min",["Corte em rodelas.","Frite em frigideira sem óleo até dourar."]],"Linguiça toscana":["20 min",["Fure a linguiça com um garfo.","Asse a 200 °C por 20 min ou frite em fogo médio, virando."]],"Carne moída refogada":["15 min",["Refogue alho e cebola.","Junte a carne moída e mexa até secar e dourar.","Acerte o sal."]],"Bife acebolado":["15 min",["Tempere o bife com sal e alho.","Grelhe 3 min de cada lado.","Doure cebola em rodelas e cubra o bife."]],"Sobrecoxa assada":["50 min",["Tempere com sal, alho e limão.","Asse a 200 °C por 45 min, virando na metade."]],"Filé de frango grelhado":["15 min",["Tempere o filé com sal, alho e limão.","Grelhe em frigideira quente, 5 min de cada lado."]],"Ovo frito":["5 min",["Aqueça um pouco de óleo.","Quebre o ovo e frite até a clara firmar."]],"Frango com batata-doce e brócolis":["45 min",["Tempere o frango com sal, alho e limão.","Corte a batata-doce em cubos e cozinhe 12 min.","Grelhe o frango 5 min de cada lado.","Cozinhe o brócolis por 3 min.","Sirva tudo com o arroz."]],"Carne moída com legumes e arroz":["35 min",["Cozinhe o arroz e o feijão.","Refogue a carne moída com alho.","Junte cenoura e abobrinha em cubos e 1/2 xícara de água.","Tampe e cozinhe 12 min."]],"Bife com purê de batata":["40 min",["Cozinhe a batata e amasse com leite e sal.","Tempere o bife e grelhe 3 min de cada lado.","Doure a cebola em rodelas.","Monte o prato com salada de alface."]],"Macarrão com frango e creme":["35 min",["Cozinhe o macarrão.","Corte o frango em cubos e doure com cebola.","Junte o milho e 1/2 xícara de água"," cozinhe 5 min.","Desligue e misture o creme de leite.","Junte à massa."]],"Peixe frito com arroz e salada":["35 min",["Cozinhe o arroz.","Tempere o peixe com sal e limão e passe na farinha.","Frite 3 min de cada lado até dourar.","Faça a salada de tomate e alface."]],"Arroz carreteiro":["50 min",["Doure o acém em cubos com cebola.","Junte água e cozinhe 25 min até amaciar.","Acrescente o tomate e o arroz cru.","Cozinhe até o arroz ficar macio, mexendo de vez em quando."]],"Lentilha com arroz e legumes":["40 min",["Cozinhe a lentilha por 20 min.","Refogue a cebola e a cenoura picada.","Junte a lentilha e o arroz com água.","Cozinhe até secar."]],"Sopa de mandioca com carne":["1 h",["Cozinhe o acém na pressão por 25 min.","Junte a mandioca e a cenoura em pedaços.","Cozinhe mais 15 min e amasse um pouco da mandioca para engrossar.","Finalize com a couve em tiras."]],"Frango com milho e arroz":["35 min",["Cozinhe o arroz.","Corte o frango em cubos e doure com cebola.","Junte o tomate e o milho.","Cozinhe 8 min e acerte o sal."]],"Pizza de frigideira de queijo e presunto":["30 min",["Misture farinha, leite e sal até formar uma massa mole.","Espalhe na frigideira untada e doure dos dois lados.","Cubra com molho, presunto e mussarela.","Tampe até o queijo derreter."]],"Chuchu refogado com carne moída":["35 min",["Cozinhe o arroz e o feijão.","Refogue a carne moída com cebola.","Junte o chuchu em cubos e um pouco de água.","Tampe e cozinhe 12 min."]],"Camarão com legumes e arroz":["35 min",["Cozinhe o arroz.","Doure o alho no azeite.","Junte cenoura e abobrinha em tiras e refogue 4 min.","Acrescente o camarão e cozinhe mais 4 min."]]};
+const CARD_PREP_BASE = {"Arroz, feijão e frango grelhado":["40 min",["Cozinhe o arroz e o feijão como de costume.","Tempere o frango com sal, alho e limão.","Grelhe em frigideira quente, 5 min de cada lado, até dourar.","Corte alface e tomate para a salada.","Sirva tudo junto."]],"Strogonoff de frango com arroz":["40 min",["Corte o frango em cubos e tempere com sal e alho.","Doure na panela com cebola.","Junte o molho de tomate e 1/2 xícara de água"," cozinhe 10 min.","Desligue o fogo e misture o creme de leite.","Sirva com o arroz."]],"Macarrão à bolonhesa":["35 min",["Refogue a cebola"," junte a carne moída e frite até secar.","Acrescente o molho de tomate e cozinhe 15 min.","Cozinhe o macarrão em água com sal, conforme a embalagem.","Escorra e cubra com o molho."]],"Carne moída com batata e arroz":["40 min",["Cozinhe o arroz.","Refogue cebola e a carne moída até soltar do fundo.","Junte a batata em cubos, tomate e 1 xícara de água.","Tampe e cozinhe 20 min até a batata amaciar."]],"Feijoada leve de linguiça":["1 h",["Cozinhe o feijão na panela de pressão (25 min).","Frite a linguiça em rodelas com cebola.","Junte ao feijão e deixe apurar 10 min.","Refogue a couve em tiras finas com alho.","Sirva com arroz."]],"Omelete com salada e arroz":["25 min",["Cozinhe o arroz.","Bata os ovos com sal e cebola picada.","Despeje em frigideira untada e cozinhe tampada em fogo baixo até firmar.","Corte tomate e alface para a salada."]],"Frango assado com batatas":["1 h 10 min",["Tempere o frango com sal, alho e limão.","Coloque em assadeira com batatas, cebola e cenoura.","Regue com um fio de óleo.","Asse a 200 °C por 50 min, virando uma vez."]],"Sopa de legumes com macarrão":["40 min",["Corte batata, cenoura e chuchu em cubos.","Refogue a cebola e junte os legumes com água.","Cozinhe 20 min até amaciar.","Junte o macarrão e cozinhe mais 8 min.","Ajuste o sal."]],"Canja de galinha":["50 min",["Cozinhe o frango em água com sal e cebola por 25 min.","Retire, desfie e volte à panela.","Junte arroz e cenoura em cubos.","Cozinhe 15 min até o arroz ficar macio."]],"Peixe assado com legumes":["45 min",["Tempere o peixe com sal, limão e alho.","Cozinhe batata, cenoura e brócolis por 5 min.","Monte tudo numa assadeira e regue com azeite.","Asse a 200 °C por 25 min."]],"Sardinha com arroz e salada":["25 min",["Cozinhe o arroz.","Abra as latas e aqueça a sardinha com cebola refogada.","Corte tomate e alface.","Sirva junto."]],"Atum com macarrão":["25 min",["Cozinhe o macarrão.","Refogue a cebola e o tomate picado.","Junte o atum escorrido e aqueça 3 min.","Misture ao macarrão."]],"Escondidinho de carne com batata":["1 h",["Cozinhe a batata e amasse com leite e sal (purê).","Refogue a carne moída com tempero.","Monte: carne no fundo, purê por cima, mussarela.","Leve ao forno a 200 °C por 15 min."]],"Frango à parmegiana":["50 min",["Corte o peito em filés e tempere.","Passe na farinha, no ovo batido e na farinha de novo.","Frite ou asse até dourar.","Cubra com molho de tomate e mussarela.","Leve ao forno 10 min para gratinar."]],"Lasanha de presunto e queijo":["1 h 10 min",["Cozinhe a massa e escorra.","Faça um molho branco: leite quente + farinha + sal.","Monte camadas: massa, molho de tomate, presunto, queijo.","Cubra com mussarela.","Asse a 200 °C por 30 min."]],"Arroz com lentilha e ovo":["45 min",["Cozinhe a lentilha por 20 min.","Refogue a cebola e junte o arroz e a lentilha com água.","Cozinhe até secar.","Frite os ovos e sirva por cima."]],"Arroz, feijão e legumes refogados":["45 min",["Cozinhe arroz e feijão.","Corte abobrinha, cenoura e brócolis.","Refogue com alho e um fio de azeite por 8 min.","Sirva junto."]],"Grão-de-bico com batata-doce":["50 min",["Deixe o grão-de-bico de molho na noite anterior e cozinhe 30 min.","Refogue a cebola e o tomate.","Junte a batata-doce em cubos e o grão-de-bico.","Cozinhe 15 min até amaciar."]],"Tofu mexido com arroz":["30 min",["Cozinhe o arroz.","Refogue cebola, pimentão e tomate.","Esfarele o tofu e junte com sal e açafrão.","Mexa por 5 min."]],"Macarrão ao molho com brócolis":["25 min",["Cozinhe o macarrão e reserve.","Cozinhe o brócolis por 3 min.","Doure o alho no azeite e junte o molho de tomate.","Misture a massa e o brócolis."]],"Carne de panela com mandioca":["1 h 20 min",["Doure o acém com cebola.","Junte água e cozinhe na pressão por 30 min.","Acrescente mandioca e cenoura.","Cozinhe mais 15 min até amaciar."]],"Bife acebolado com arroz e feijão":["35 min",["Cozinhe arroz e feijão.","Tempere os bifes com sal e alho.","Grelhe 3 min de cada lado.","Na mesma frigideira, doure a cebola em rodelas.","Cubra o bife com a cebola."]],"Linguiça com farofa e vinagrete":["35 min",["Fure e asse ou frite a linguiça até dourar.","Faça a farofa: refogue cebola, junte a farinha e mexa 3 min.","Vinagrete: tomate e cebola picados com sal e vinagre.","Sirva com o arroz."]],"Pernil assado com purê":["2 h 30 min",["Tempere o pernil com sal, alho e limão na véspera.","Asse coberto com papel-alumínio a 180 °C por 2 h.","Cozinhe a batata e amasse com leite para o purê.","Sirva fatiado com o purê."]],"Camarão ao alho com arroz":["30 min",["Cozinhe o arroz.","Doure o alho no azeite.","Junte o camarão limpo e cozinhe 4 min.","Acrescente tomate picado e sal."]],"Moqueca de peixe":["45 min",["Tempere o peixe com sal e limão.","Faça camadas de cebola, tomate e pimentão na panela.","Coloque o peixe por cima e cozinhe tampado 15 min.","Sirva com arroz."]],"Hambúrguer caseiro com batata":["45 min",["Tempere a carne moída e modele os hambúrgueres.","Corte a batata em palitos e asse a 220 °C por 30 min.","Grelhe os hambúrgueres 4 min de cada lado.","Monte no pão."]],"Queijo quente com salada":["15 min",["Monte o pão com mussarela.","Doure na frigideira ou sanduicheira dos dois lados.","Corte tomate e alface para a salada."]],"Cuscuz de fubá com ovo":["25 min",["Umedeça o fubá com água e sal.","Cozinhe no vapor por 15 min.","Frite os ovos.","Sirva com tomate."]],"Polenta com molho de carne moída":["40 min",["Cozinhe o fubá em 4 partes de água com sal, mexendo 15 min.","Refogue cebola e a carne moída.","Junte o molho de tomate e cozinhe 10 min.","Sirva sobre a polenta."]],"Frango com quiabo":["50 min",["Doure o frango temperado com cebola.","Junte água e cozinhe 20 min.","Acrescente o quiabo cortado e cozinhe mais 10 min sem mexer muito.","Sirva com arroz."]],"Berinjela recheada":["50 min",["Corte a berinjela ao meio e cozinhe 10 min.","Retire a polpa e refogue com cebola e molho de tomate.","Recheie e cubra com mussarela.","Asse a 200 °C por 15 min."]],"Panqueca de carne":["50 min",["Bata no liquidificador leite, ovos e farinha.","Frite a massa em frigideira untada, fazendo discos finos.","Refogue a carne moída com molho de tomate.","Recheie, enrole e cubra com molho."]],"Sopa de feijão com macarrão":["1 h",["Cozinhe o feijão na pressão e bata parte no liquidificador.","Refogue a linguiça com cebola.","Junte batata e cenoura em cubos e o caldo.","Cozinhe 15 min e acrescente o macarrão por 8 min."]],"Salpicão de frango":["40 min",["Cozinhe o peito de frango e desfie.","Cozinhe e rale ou pique a cenoura.","Misture com milho e alface picada.","Tempere com maionese, sal e limão.","Leve à geladeira antes de servir."]],"Risoto de frango":["45 min",["Cozinhe e desfie o frango.","Refogue a cebola e o arroz.","Vá juntando caldo quente aos poucos, mexendo.","Quando estiver macio, misture o frango e o creme de leite."]],"Estrogonofe de carne":["40 min",["Corte o bife em tiras e tempere.","Doure com cebola.","Junte molho de tomate e água"," cozinhe 10 min.","Desligue e misture o creme de leite.","Sirva com arroz."]],"Torta de legumes de liquidificador":["1 h",["Bata no liquidificador ovos, leite, farinha e sal.","Junte cenoura e brócolis cozidos e picados.","Despeje em forma untada.","Asse a 180 °C por 35 min."]],"Omelete de queijo com batata":["30 min",["Cozinhe a batata em cubos e doure na frigideira.","Bata os ovos com sal.","Despeje sobre a batata, junte a mussarela.","Tampe e cozinhe em fogo baixo até firmar."]],"Arroz de forno com frango":["55 min",["Cozinhe o arroz e o frango desfiado.","Misture com milho e molho de tomate.","Coloque em travessa e cubra com mussarela.","Asse a 200 °C por 20 min."]],"Linguiça calabresa":["15 min",["Corte em rodelas.","Frite em frigideira sem óleo até dourar."]],"Linguiça toscana":["20 min",["Fure a linguiça com um garfo.","Asse a 200 °C por 20 min ou frite em fogo médio, virando."]],"Carne moída refogada":["15 min",["Refogue alho e cebola.","Junte a carne moída e mexa até secar e dourar.","Acerte o sal."]],"Bife acebolado":["15 min",["Tempere o bife com sal e alho.","Grelhe 3 min de cada lado.","Doure cebola em rodelas e cubra o bife."]],"Sobrecoxa assada":["50 min",["Tempere com sal, alho e limão.","Asse a 200 °C por 45 min, virando na metade."]],"Filé de frango grelhado":["15 min",["Tempere o filé com sal, alho e limão.","Grelhe em frigideira quente, 5 min de cada lado."]],"Ovo frito":["5 min",["Aqueça um pouco de óleo.","Quebre o ovo e frite até a clara firmar."]],"Frango com batata-doce e brócolis":["45 min",["Tempere o frango com sal, alho e limão.","Corte a batata-doce em cubos e cozinhe 12 min.","Grelhe o frango 5 min de cada lado.","Cozinhe o brócolis por 3 min.","Sirva tudo com o arroz."]],"Carne moída com legumes e arroz":["35 min",["Cozinhe o arroz e o feijão.","Refogue a carne moída com alho.","Junte cenoura e abobrinha em cubos e 1/2 xícara de água.","Tampe e cozinhe 12 min."]],"Bife com purê de batata":["40 min",["Cozinhe a batata e amasse com leite e sal.","Tempere o bife e grelhe 3 min de cada lado.","Doure a cebola em rodelas.","Monte o prato com salada de alface."]],"Macarrão com frango e creme":["35 min",["Cozinhe o macarrão.","Corte o frango em cubos e doure com cebola.","Junte o milho e 1/2 xícara de água"," cozinhe 5 min.","Desligue e misture o creme de leite.","Junte à massa."]],"Peixe frito com arroz e salada":["35 min",["Cozinhe o arroz.","Tempere o peixe com sal e limão e passe na farinha.","Frite 3 min de cada lado até dourar.","Faça a salada de tomate e alface."]],"Arroz carreteiro":["50 min",["Doure o acém em cubos com cebola.","Junte água e cozinhe 25 min até amaciar.","Acrescente o tomate e o arroz cru.","Cozinhe até o arroz ficar macio, mexendo de vez em quando."]],"Lentilha com arroz e legumes":["40 min",["Cozinhe a lentilha por 20 min.","Refogue a cebola e a cenoura picada.","Junte a lentilha e o arroz com água.","Cozinhe até secar."]],"Sopa de mandioca com carne":["1 h",["Cozinhe o acém na pressão por 25 min.","Junte a mandioca e a cenoura em pedaços.","Cozinhe mais 15 min e amasse um pouco da mandioca para engrossar.","Finalize com a couve em tiras."]],"Frango com milho e arroz":["35 min",["Cozinhe o arroz.","Corte o frango em cubos e doure com cebola.","Junte o tomate e o milho.","Cozinhe 8 min e acerte o sal."]],"Pizza de frigideira de queijo e presunto":["30 min",["Misture farinha, leite e sal até formar uma massa mole.","Espalhe na frigideira untada e doure dos dois lados.","Cubra com molho, presunto e mussarela.","Tampe até o queijo derreter."]],"Chuchu refogado com carne moída":["35 min",["Cozinhe o arroz e o feijão.","Refogue a carne moída com cebola.","Junte o chuchu em cubos e um pouco de água.","Tampe e cozinhe 12 min."]],"Camarão com legumes e arroz":["35 min",["Cozinhe o arroz.","Doure o alho no azeite.","Junte cenoura e abobrinha em tiras e refogue 4 min.","Acrescente o camarão e cozinhe mais 4 min."]]};
 let cardForm = null, cardAbertos = new Set();
 function cardLerPref() {
   const l = S.cfg.cardapio_pref || [], v = k => (l.find(x => x.startsWith(k + '=')) || '').split('=').slice(1).join('=');
@@ -1762,10 +1765,30 @@ function cardCompras(pl, p) {
   pl.forEach(f => cardIngs(f, p).forEach(([i, q]) => { soma.set(i[0], (soma.get(i[0]) || 0) + q); prec[i[0]] = cardPreco(i[0]) ?? i[2]; }));
   return [...soma].map(([n, q]) => [n, (n.includes('(kg)') || n.includes('(litro)')) ? Math.max(0.1, Math.ceil(q * 10 - 0.0001) / 10) : Math.max(1, Math.ceil(q - 0.0001)), prec[n]]);
 }
+
+// ---------- Corredores do mercado ----------
+const CORR_ORDEM = ['🥬 Hortifruti', '🍞 Padaria', '🥫 Mercearia', '🥛 Laticínios e frios', '🥩 Açougue e peixaria', '❄️ Congelados', '🥤 Bebidas', '🧴 Limpeza e higiene'];
+const CORR_PAL = [
+  ['🥫 Mercearia', 'molho farinha extrato polpa arroz feijao macarrao fuba lentilha cafe acucar sal oleo azeite vinagre tempero milho ervilha atum'],
+  ['🍞 Padaria', 'pao paes bisnaga torrada bolo'], ['❄️ Congelados', 'empanado nuggets pizza lasanha congelado'],
+  ['🥛 Laticínios e frios', 'leite queijo mussarela requeijao manteiga margarina iogurte presunto ovo nata creme mortadela salsicha'],
+  ['🥩 Açougue e peixaria', 'acem carne frango peito coxa sobrecoxa file lombo pernil linguica bife patinho costela moida peixe sardinha tilapia salmao camarao bacon figado hamburguer contrafile alcatra fraldinha panceta calabresa pescada merluza'],
+  ['🥬 Hortifruti', 'cebola tomate alho batata cenoura alface repolho abobora banana laranja limao mandioca aipim chuchu pimentao couve brocolis abobrinha berinjela beterraba cheiro salsa cebolinha maca mamao vagem pepino espinafre rucula manjericao gengibre coentro melancia abacaxi uva pera'],
+  ['🥤 Bebidas', 'suco refrigerante agua cerveja vinho'], ['🧴 Limpeza e higiene', 'detergente sabao desinfetante amaciante esponja papel sabonete shampoo']];
+function corredorDe(nome) {
+  const n = normCp(nome.split(' (')[0]), toks = n.split(' ');
+  if (nome.includes('(lata)') && !n.includes('leite')) return '🥫 Mercearia';
+  for (const [c, pal] of CORR_PAL) { const ks = pal.split(' '); if (toks.some(t => ks.some(k => t === k || t === k + 's' || t === k + 'es'))) return c; }
+  return '🥫 Mercearia';
+}
+function porCorredor(l) {
+  const m = new Map(); for (const x of l) { const c = corredorDe(x[0]); if (!m.has(c)) m.set(c, []); m.get(c).push(x); }
+  return CORR_ORDEM.filter(c => m.has(c)).map(c => [c, m.get(c)]);
+}
 function cardResumo(pl, p) {
   const l = cardCompras(pl, p), kg = l.filter(x => x[0].includes('(kg)')).reduce((a, x) => a + x[1], 0), f1 = n => String(Math.round(n * 100) / 100).replace('.', ',');
   return `<div class="card"><b>🛒 O que comprar (${esc(p.periodo.toLowerCase())})</b><div class="mut">Calculado pelas porções de ${f1(cardPessoas(p))} pessoa(s) em ${cardDias(p)} dia(s).</div>
-    ${l.map(([n, q, pr]) => { const u = cardUnid(n), t = u === 'kg' ? f1(q) + ' kg' : u === 'litro' ? f1(q) + ' L' : q + ' ' + u; return `<div class="lin"><div class="t">• ${esc(n.split(' (')[0])}: ${t}</div><span>${money(cent(q * pr))}</span></div>`; }).join('')}
+    ${porCorredor(l).map(([c, itens]) => `<div style="margin-top:8px"><b>${esc(c)}</b></div>` + itens.map(([n, q, pr]) => { const u = cardUnid(n), t = u === 'kg' ? f1(q) + ' kg' : u === 'litro' ? f1(q) + ' L' : q + ' ' + u; return `<div class="lin"><div class="t">• ${esc(n.split(' (')[0])}: ${t}</div><span>${money(cent(q * pr))}</span></div>`; }).join('')).join('')}
     <b>Total em quilos: ${f1(kg)} kg</b></div>`;
 }
 function cardSortMist(r, p) {
@@ -1780,7 +1803,7 @@ function cardNota(r, p) {
   if (p.prot.length && cardProt(r) !== 'outra') s += p.prot.some(x => CARD_PROTS[x] === cardProt(r)) ? 3 : -3; return s;
 }
 function cardGerar(p) {
-  const cand = CARD_REC.filter(r => cardAceita(r, p)); if (!cand.length) return [];
+  const cand = cardRec().filter(r => cardAceita(r, p)); if (!cand.length) return [];
   const usados = {}, plano = [], n = cardTotalSlots(p), peso = 4 / (1 + Math.floor(n / (cand.length * 1.5)));
   for (let i = 0; i < n; i++) {
     const ant = plano.length ? plano[plano.length - 1].r : null, rec = plano.slice(-6).map(f => f.r[0]); let melhor = null, mn = -1e9;
@@ -1799,7 +1822,7 @@ function cardGerar(p) {
   return plano;
 }
 function cardPlano(p) {
-  const l = (S.cfg.cardapio_plano || []).map(c => { const [rn, mn] = c.split('||'), r = CARD_REC.find(x => x[0] === rn); return r ? { r, m: mn ? CARD_MIST.find(x => x[0] === mn) || null : null } : null; }).filter(Boolean);
+  const l = (S.cfg.cardapio_plano || []).map(c => { const [rn, mn] = c.split('||'), r = cardRec().find(x => x[0] === rn); return r ? { r, m: mn ? CARD_MIST.find(x => x[0] === mn) || null : null } : null; }).filter(Boolean);
   return l.length === cardTotalSlots(p) ? l : [];
 }
 const cardSalvarPlano = pl => salvarLista('cardapio_plano', pl.map(cardCodRef));
@@ -1841,7 +1864,7 @@ function telaCardapio() {
     <div class="mut">Estimativa: usa o último preço que você pagou; sem histórico, um preço médio.</div></div>
   ${cardDiasLista(p).map((d, idx) => `<div class="card"><b>${cardPerDias(p) <= 7 ? DIAS[d % 7] : `Dia ${d + 1} • ${DIAS[d % 7]}`}</b>${Array.from({ length: pd }, (_, m) => { const pos = idx * pd + m, f = plano[pos], ab = cardAbertos.has(pos), alm = pd === 2 ? m === 0 : p.refeicoes === 'Só almoço';
     return `<div class="lin" style="gap:8px"><div class="t clic-lin" data-act="cardAbre" data-pos="${pos}" style="cursor:pointer;flex:1"><small>${alm ? '☀️ Almoço' : '🌙 Jantar'}</small><b>${esc(f.r[0])}</b>${f.m ? `<small>➕ Mistura: ${esc(f.m[0])}</small>` : ''}<small>${money(cardCusto(f, p))} • toque para ver gramas e modo de preparo</small>
-      ${ab ? `<small>${cardLinhas(f, p).map(esc).join('<br>')}</small>${[f.r[0], f.m && f.m[0]].filter(n => n && CARD_PREP[n]).map(n => `<small><b>👩‍🍳 Modo de preparo: ${esc(n)} (${CARD_PREP[n][0]})</b><br>${CARD_PREP[n][1].map((t, i) => `${i + 1}. ${esc(t)}`).join('<br>')}</small>`).join('')}` : ''}</div><div style="display:flex;flex-direction:column;align-items:flex-end"><button class="btn txt" data-act="cardFav" data-pos="${pos}" style="width:auto">${cardFav().includes(f.r[0]) ? '⭐ Favorita' : '☆ Favoritar'}</button><button class="btn txt" data-act="cardTroca" data-pos="${pos}" style="width:auto">🔄 Prato</button>${f.m ? `<button class="btn txt" data-act="cardMist" data-pos="${pos}" style="width:auto">🔁 Mistura</button>` : ''}</div></div>`; }).join('')}</div>`).join('')}
+      ${ab ? `<small>${cardLinhas(f, p).map(esc).join('<br>')}</small>${[f.r[0], f.m && f.m[0]].filter(n => n && cardPrep(n)).map(n => `<small><b>👩‍🍳 Modo de preparo: ${esc(n)} (${cardPrep(n)[0]})</b><br>${cardPrep(n)[1].map((t, i) => `${i + 1}. ${esc(t)}`).join('<br>')}</small>`).join('')}` : ''}</div><div style="display:flex;flex-direction:column;align-items:flex-end"><button class="btn txt" data-act="cardFav" data-pos="${pos}" style="width:auto">${cardFav().includes(f.r[0]) ? '⭐ Favorita' : '☆ Favoritar'}</button><button class="btn txt" data-act="cardTroca" data-pos="${pos}" style="width:auto">🔄 Prato</button>${f.m ? `<button class="btn txt" data-act="cardMist" data-pos="${pos}" style="width:auto">🔁 Mistura</button>` : ''}</div></div>`; }).join('')}</div>`).join('')}
   ${cardResumo(plano, p)}
   <button class="btn" data-act="cardLista">🛒 Enviar ingredientes para a Lista de compras</button>
   <div style="display:flex;gap:8px;margin-top:8px"><button class="btn sec" data-act="cardMudar">⚙️ Respostas e gramagem</button><button class="btn sec" data-act="cardOutro">🎲 Gerar de novo</button></div><div style="height:30px"></div>`;
@@ -1863,7 +1886,7 @@ async function cardAcao(a, el) {
     if (a === 'cardFav') { const n = cardPlano(cardLerPref())[+el.dataset.pos].r[0], l = cardFav(); await salvarLista('cardapio_fav', l.includes(n) ? l.filter(x => x !== n) : [...l, n]); render(); return; }
     if (a === 'cardTroca') {
       const pos = +el.dataset.pos, p = cardLerPref(), pl = cardPlano(p), nomes = pl.map(f => f.r[0]);
-      const cand = CARD_REC.filter(r => cardAceita(r, p) && r[0] !== pl[pos].r[0]); if (!cand.length) return;
+      const cand = cardRec().filter(r => cardAceita(r, p) && r[0] !== pl[pos].r[0]); if (!cand.length) return;
       const fora = cand.filter(r => !nomes.includes(r[0])), lista = fora.length ? fora : cand, nova = lista[Math.floor(Math.random() * lista.length)];
       pl[pos] = { r: nova, m: cardSortMist(nova, p) }; await cardSalvarPlano(pl); render(); return;
     }
@@ -2243,6 +2266,8 @@ function telaConfig() {
   if (cfgSub === 'cardapio') return telaCardapio();
   if (cfgSub === 'assistente') return telaAssistente();
   if (cfgSub === 'orcamento') return telaOrcamento();
+  if (cfgSub === 'metas') return telaMetas();
+  if (cfgSub === 'gastos') return telaGastosPessoa();
   if (cfgSub === 'conquistas') return telaConquistas();
   if (cfgSub === 'layout') return `${voltarCfg()}<div class="titulo" style="margin-top:0">🎨 Layout</div><div class="mut">Vale só neste navegador.</div><div class="card"><b>Cor de destaque</b><div class="acentos">${ACENTOS.map(c => `<button data-act="acento" data-c="${c}" class="${lsGet('acento', '') === c ? 'on' : ''}" style="background:${c || 'var(--sv)'}">${c ? '' : 'A'}</button>`).join('')}</div></div><div class="card">${TEMAS.map(([k, n]) => `<div class="lin clic-lin" data-act="tema" data-t="${k}"><div class="t"><b>${n}</b></div><span>${document.documentElement.dataset.tema === k ? '✅' : ''}</span></div>`).join('')}</div>
     <div class="titulo">🐾 Mascote</div><div class="card">${MASCOTES.map(([k, n]) => `<div class="lin clic-lin" data-act="mascote" data-t="${k}"><div class="t"><b>${n}</b></div><span>${tipoMascote() === k ? '✅' : ''}</span></div>`).join('')}</div>`;
@@ -2277,6 +2302,8 @@ function telaConfig() {
     ${it('➕', 'Lançamentos (modelos)', 'Opções do botão Lançar em Contas', 'csub', 'data-s="modelosLanc"')}
     ${it('💵', 'Tipos de renda', '', 'csub', 'data-s="rendas"')}
     ${it('🎨', 'Layout', 'Moderno, clássico, roxo, escuro ou suave', 'csub', 'data-s="layout"')}
+    ${it('👥', 'Gastos do mês', 'Quanto cada pessoa e cada categoria gastou', 'csub', 'data-s="gastos"')}
+    ${it('🏁', 'Metas de economia', 'Junte para IPVA, viagem... com barra de progresso', 'csub', 'data-s="metas"')}
     ${it('🎯', 'Meta de sobra do mês', 'Vale só neste navegador', 'meta')}
   </div>
   <div class="card" style="padding:4px 14px">
@@ -2312,11 +2339,11 @@ const RANK_JOGOS = [
   ['paciencia', '♠️', 'Paciência', 1, 0, ' pts'], ['spider', '🕷️', 'Spider', 1, 0, ' pts'], ['tetris', '🧱', 'Tetris', 1, 0, ' pts'],
   ['cobrinha', '🐍', 'Cobrinha', 1, 0, ' pts'], ['2048', '🔳', '2048', 1, 0, ' pts'], ['sudoku_f', '🔢', 'Sudoku fácil', 0, 1, ''],
   ['sudoku_m', '🔢', 'Sudoku médio', 0, 1, ''], ['sudoku_d', '🔢', 'Sudoku difícil', 0, 1, ''], ['memoria', '🃏', 'Memória', 0, 0, ' jogadas'],
-  ['forca', '🔠', 'Forca', 1, 0, ' seguidas'], ['termo', '🟩', 'Termo', 1, 0, ' seguidas'], ['poker', '♥️', 'Poker', 1, 0, ' fichas'], ['cruzadas', '🔤', 'Cruzadas', 1, 0, ' resolvidas']];
+  ['forca', '🔠', 'Forca', 1, 0, ' seguidas'], ['termo', '🟩', 'Termo', 1, 0, ' seguidas'], ['poker', '♥️', 'Poker', 1, 0, ' fichas'], ['domino', '🁣', 'Dominó', 1, 0, ' vitórias seguidas'], ['cruzadas', '🔤', 'Cruzadas', 1, 0, ' resolvidas']];
 const fmtRank = (j, v) => j[4] ? `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}` : v + j[5];
 const recLocal = k => +lsGet('rk_' + k, 0) || 0;
 async function registrar(chave, valor) {
-  valor = Math.round(valor); if (!(valor > 0) || !user) return;
+  valor = Math.round(valor); if (valor > 0) { try { medalhaAvalia(chave, valor); } catch (e) {} } if (!(valor > 0) || !user) return;
   const j = RANK_JOGOS.find(x => x[0] === chave); if (!j) return;
   const ant = recLocal(chave);
   let melhor = !ant ? valor : j[3] ? Math.max(ant, valor) : Math.min(ant, valor);
@@ -2954,10 +2981,351 @@ function jogoRanking(el, info) {
   carrega(); return () => { tk++; };
 }
 
-const JOGOS_SITE = { ranking: ['🏆 Ranking da família', jogoRanking], '2048': ['🔳 2048', jogo2048], memoria: ['🃏 Jogo da memória', jogoMemoria], forca: ['🔠 Forca', jogoForca], termo: ['🟩 Termo', jogoTermo], poker: ['♥️ Poker', jogoPoker], sudoku: ['🔢 Sudoku', jogoSudoku], cruzadas: ['🔤 Palavras cruzadas', jogoCruzadas], paciencia: ['♠️ Paciência', jogoPaciencia], spider: ['🕷️ Paciência Spider', jogoSpider], cobrinha: ['🐍 Cobrinha', jogoCobrinha], tetris: ['🧱 Tetris', jogoTetris] };
+
+// ---------- Livro de receitas (base + receitas da família em config/receitas_proprias) ----------
+const limRec = t => String(t).replace(/\|/g, '-').replace(/;/g, ',').replace(/:/g, '-').replace(/\n/g, ' ').trim();
+let _recCache = null, _recSrc = null;
+function recProprias() {
+  const src = S.cfg.receitas_proprias || [];
+  if (_recSrc === src && _recCache) return _recCache;
+  const rec = [], prep = {}, base = new Set(CARD_REC_BASE.map(r => r[0]));
+  for (const linha of src) {
+    const p = linha.split('|'); if (p.length < 4 || !p[0].trim() || base.has(p[0].trim())) continue;
+    const ings = p[3].split(';').map(x => { const q = x.split(':'); return [q[0].trim(), parseFloat(q[1]) || 1, 5.0]; }).filter(i => i[0]);
+    if (!ings.length) continue;
+    const nome = p[0].trim();
+    rec.push([nome, p[1].split(',').map(x => x.trim()).filter(Boolean), p[2].split(',').map(x => x.trim()).filter(x => x && x !== '-'), ings]);
+    const passos = (p[5] || '').split(';').map(x => x.trim()).filter(Boolean);
+    if (passos.length) prep[nome] = [(p[4] || '').trim() || '—', passos];
+  }
+  _recSrc = src; _recCache = { rec, prep }; return _recCache;
+}
+const cardRec = () => CARD_REC_BASE.concat(recProprias().rec);
+const cardPrep = n => recProprias().prep[n] || CARD_PREP_BASE[n];
+const REC_TIPOS = [['Carne', 'carne'], ['Frango', 'frango'], ['Porco', 'porco'], ['Peixe', 'peixe'], ['Vegetariana', 'veg'], ['Vegana', 'vegan,veg']];
+const REC_EXTRAS = [['Rápido', 'rapido'], ['Sopa', 'sopa'], ['Massa', 'massa'], ['Light', 'light']];
+const REC_ALERG = [['Glúten', 'gluten'], ['Lactose', 'lactose'], ['Ovo', 'ovo'], ['Frutos do mar', 'mar'], ['Soja', 'soja'], ['Amendoim', 'amendoim']];
+const REC_UNID = ['kg', 'un', 'litro', 'pacote', 'lata', 'dúzia', 'maço', 'cabeça', 'sachê'];
+const REC_FILTROS = ['Todas', 'Minhas', '⭐ Favoritas', 'Carne', 'Frango', 'Porco', 'Peixe', 'Vegetariana', 'Rápido', 'Sopa', 'Massa'];
+let livroBusca = '', livroFiltro = 'Todas', livroAberta = null;
+const livroQtd = q => String(Math.round(q * 100) / 100).replace('.', ',');
+function livroListaHtml() {
+  const nBusca = normCp(livroBusca), proprias = new Set(recProprias().rec.map(r => r[0])), favs = cardFav();
+  const tem = (r, t) => r[1].includes(t);
+  const lista = cardRec().filter(r => {
+    const okB = !nBusca || normCp(r[0]).includes(nBusca) || r[3].some(i => normCp(i[0]).includes(nBusca));
+    const f = livroFiltro;
+    const okF = f === 'Todas' ? true : f === 'Minhas' ? proprias.has(r[0]) : f === '⭐ Favoritas' ? favs.includes(r[0]) : f === 'Carne' ? tem(r, 'carne') : f === 'Frango' ? tem(r, 'frango') : f === 'Porco' ? tem(r, 'porco') : f === 'Peixe' ? tem(r, 'peixe') : f === 'Vegetariana' ? (tem(r, 'veg') || tem(r, 'vegan')) : f === 'Rápido' ? tem(r, 'rapido') : f === 'Sopa' ? tem(r, 'sopa') : f === 'Massa' ? tem(r, 'massa') : true;
+    return okB && okF;
+  }).sort((a, b) => a[0].localeCompare(b[0], 'pt'));
+  if (!lista.length) return '<p class="mut">Nenhuma receita encontrada.</p>';
+  return lista.map(r => {
+    const abre = livroAberta === r[0], pr = cardPrep(r[0]), prot = ['frango', 'carne', 'porco', 'peixe'].find(t => tem(r, t));
+    const sub = [proprias.has(r[0]) ? '👩‍🍳 sua' : '', prot || '', pr && pr[0] !== '—' ? pr[0] : '', r[3].length + ' ingredientes'].filter(Boolean).join(' • ');
+    return `<div class="card" style="padding:10px 14px"><div class="clic-lin" data-act="livroAbre" data-n="${esc(r[0])}" style="display:flex;align-items:center;gap:8px;cursor:pointer"><div style="flex:1"><b>${favs.includes(r[0]) ? '⭐ ' : ''}${esc(r[0])}</b><br><small class="mut">${esc(sub)}</small></div><span>${abre ? '▲' : '▼'}</span></div>
+    ${abre ? `<div style="margin-top:8px"><small><b>Ingredientes (para 4 pessoas):</b><br>${r[3].map(i => `• ${esc(i[0].split(' (')[0])}: ${livroQtd(i[1])} ${esc(cardUnid(i[0]))}`).join('<br>')}</small>
+      ${pr ? `<br><small><b>👩‍🍳 Modo de preparo${pr[0] !== '—' ? ' (' + esc(pr[0]) + ')' : ''}</b><br>${pr[1].map((t, i) => `${i + 1}. ${esc(t)}`).join('<br>')}</small>` : '<br><small class="mut">Sem modo de preparo cadastrado.</small>'}
+      <div class="btns" style="margin-top:6px"><button class="btn txt" data-act="livroFav" data-n="${esc(r[0])}" style="width:auto">${favs.includes(r[0]) ? '⭐ Favorita' : '☆ Favoritar'}</button>${proprias.has(r[0]) ? `<button class="btn txt" data-act="livroEdita" data-n="${esc(r[0])}" style="width:auto">✏️ Editar</button><button class="btn txt" data-act="livroApaga" data-n="${esc(r[0])}" style="width:auto">🗑️</button>` : ''}</div></div>` : ''}</div>`;
+  }).join('');
+}
+function telaLivro() {
+  return `${voltarCfg()}<div class="titulo">📖 Livro de receitas</div><p class="mut">${cardRec().length} receitas (${recProprias().rec.length} suas). As suas entram no sorteio do cardápio.</p>
+  <button class="btn" data-act="livroNova" style="margin-bottom:8px">➕ Nova receita</button>
+  <input id="livro_busca" placeholder="Buscar por nome ou ingrediente" value="${esc(livroBusca)}" autocomplete="off" style="width:100%;margin-bottom:8px">
+  <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px">${REC_FILTROS.map(f => `<button class="btn ${f === livroFiltro ? '' : 'sec'}" data-act="livroFiltro" data-f="${esc(f)}" style="width:auto;white-space:nowrap;padding:6px 12px">${esc(f)}</button>`).join('')}</div>
+  <div id="livro_lista">${livroListaHtml()}</div>`;
+}
+function livroForm(nomeEd) {
+  const ed = nomeEd ? cardRec().find(r => r[0] === nomeEd) : null, pr0 = ed ? cardPrep(ed[0]) : null;
+  const tipoIni = ed ? (REC_TIPOS.find(([, t]) => t.split(',').every(x => ed[1].includes(x)))?.[0] || 'Carne') : 'Carne';
+  let ings = ed ? ed[3].map(i => ({ n: i[0].split(' (')[0], q: livroQtd(i[1]), u: cardUnid(i[0]) || 'kg' })) : [{ n: '', q: '', u: 'kg' }];
+  const chk = (lista, ativos, cls) => lista.map(([n, t]) => `<label style="display:inline-flex;gap:4px;align-items:center;margin:2px 10px 2px 0"><input type="checkbox" class="${cls}" value="${t}" ${ativos.includes(t) ? 'checked' : ''}> ${n}</label>`).join('');
+  const d = janela('', true), box = d.querySelector('.box');
+  const ingsHtml = () => ings.map((g, k) => `<div style="display:flex;gap:4px;margin-top:4px"><input data-in="${k}" placeholder="Ingrediente" value="${esc(g.n)}" style="flex:2;min-width:0"><input data-iq="${k}" placeholder="Qtd" inputmode="decimal" value="${esc(g.q)}" style="flex:1;min-width:0"><select data-iu="${k}" style="flex:1;min-width:0">${REC_UNID.map(u => `<option ${u === g.u ? 'selected' : ''}>${u}</option>`).join('')}</select><button class="btn txt" data-ix="${k}" style="width:auto">🗑️</button></div>`).join('');
+  const lerIngs = () => { ings = [...box.querySelectorAll('[data-in]')].map(e => ({ n: e.value, q: box.querySelector(`[data-iq="${e.dataset.in}"]`).value, u: box.querySelector(`[data-iu="${e.dataset.in}"]`).value })); };
+  const pinta = () => { box.querySelector('#rf_ings').innerHTML = ingsHtml(); box.querySelectorAll('[data-ix]').forEach(b => b.onclick = () => { lerIngs(); if (ings.length > 1) ings.splice(+b.dataset.ix, 1); pinta(); }); };
+  box.innerHTML = `<h2>${ed ? '✏️ Editar receita' : '➕ Nova receita'}</h2>
+    <label>Nome da receita</label><input id="rf_nome" value="${esc(ed ? ed[0] : '')}">
+    <label>Tipo</label><select id="rf_tipo">${REC_TIPOS.map(([n]) => `<option ${n === tipoIni ? 'selected' : ''}>${n}</option>`).join('')}</select>
+    <label>Também é…</label><div>${chk(REC_EXTRAS, ed ? ed[1] : [], 'rf_ex')}</div>
+    <label>Contém (alergias)</label><div>${chk(REC_ALERG, ed ? ed[2] : [], 'rf_al')}</div>
+    <label>Ingredientes (quantidade para 4 pessoas)</label><div id="rf_ings"></div><button class="btn txt" id="rf_mais" style="width:auto">➕ Mais um ingrediente</button>
+    <label>Tempo de preparo (ex.: 40 min)</label><input id="rf_tempo" value="${esc(pr0 && pr0[0] !== '—' ? pr0[0] : '')}">
+    <label>Modo de preparo (um passo por linha)</label><textarea id="rf_passos" rows="5" style="width:100%">${esc(pr0 ? pr0[1].join('\n') : '')}</textarea>
+    <div id="rf_erro" style="color:#dc2626;margin-top:4px"></div>
+    <div class="btns"><button class="btn" id="rf_ok">Salvar</button><button class="btn txt" id="rf_x">Cancelar</button></div>`;
+  pinta();
+  box.querySelector('#rf_mais').onclick = () => { lerIngs(); ings.push({ n: '', q: '', u: 'kg' }); pinta(); };
+  box.querySelector('#rf_x').onclick = () => { d.remove(); render(); };
+  box.querySelector('#rf_ok').onclick = async () => {
+    const erro = m => { box.querySelector('#rf_erro').textContent = m; };
+    const nome = box.querySelector('#rf_nome').value.trim(); lerIngs();
+    if (!nome) return erro('Escreva o nome da receita.');
+    if (cardRec().some(r => r[0] === nome && r[0] !== nomeEd)) return erro('Já existe uma receita com esse nome.');
+    const validos = ings.filter(g => g.n.trim()); if (!validos.length) return erro('Coloque pelo menos 1 ingrediente.');
+    const tipoT = REC_TIPOS.find(([n]) => n === box.querySelector('#rf_tipo').value)[1];
+    const tags = [...tipoT.split(','), ...[...box.querySelectorAll('.rf_ex:checked')].map(e => e.value)].join(',');
+    const al = [...box.querySelectorAll('.rf_al:checked')].map(e => e.value).join(',') || '-';
+    const ingTxt = validos.map(g => limRec(g.n) + ' (' + g.u + '):' + (pnum(g.q) || 1)).join(';');
+    const passos = box.querySelector('#rf_passos').value.split('\n').map(x => limRec(x)).filter(Boolean).join(';');
+    const cod = [limRec(nome), tags, al, ingTxt, limRec(box.querySelector('#rf_tempo').value), passos].join('|');
+    const fav = cardFav();
+    const lista = (S.cfg.receitas_proprias || []).filter(x => { const n = x.split('|')[0]; return n !== nomeEd && n !== nome; }).concat(cod);
+    await salvarLista('receitas_proprias', lista);
+    if (nomeEd && nomeEd !== nome && fav.includes(nomeEd)) await salvarLista('cardapio_fav', fav.filter(x => x !== nomeEd).concat(nome));
+    livroAberta = nome; d.remove(); toast('Receita guardada ✅'); render();
+  };
+}
+
+
+// ---------- Medalhas dos jogos (guardadas neste navegador) ----------
+const MEDALHAS = [
+  ['primeira', '🎮', 'Primeira partida', 'Terminar qualquer jogo'], ['variado', '🎲', 'Jogador da casa', 'Jogar 5 jogos diferentes'],
+  ['2048', '🔳', 'Mestre do 2048', 'Fazer 5000 pontos no 2048'], ['tetris', '🧱', 'Pedreiro', 'Fazer 1000 pontos no Tetris'],
+  ['cobrinha', '🐍', 'Cobra criada', 'Fazer 50 pontos na Cobrinha'], ['sudoku', '🔢', 'Sudoku resolvido', 'Resolver um Sudoku'],
+  ['sudoku_d', '🧠', 'Mente brilhante', 'Resolver um Sudoku difícil'], ['memoria', '🐘', 'Memória de elefante', 'Terminar a memória em 12 jogadas ou menos'],
+  ['forca', '🔠', 'Sem forca', 'Acertar 3 palavras seguidas na Forca'], ['termo', '🟩', 'Termo na veia', 'Acertar o Termo'],
+  ['termo3', '🔥', 'Sequência de fogo', 'Acertar 3 Termos seguidos'], ['poker', '♥️', 'Rei do Poker', 'Chegar a 2000 fichas no Poker'],
+  ['cruzadas', '🔤', 'Cruzadinha raiz', 'Resolver 5 palavras cruzadas'], ['paciencia', '♠️', 'Paciente', 'Ganhar a Paciência'],
+  ['spider', '🕷️', 'Aranha domada', 'Ganhar a Spider'], ['domino', '🁣', 'Dominó na mesa', 'Ganhar uma partida de Dominó'],
+  ['domino3', '👑', 'Mestre do dominó', 'Ganhar 3 partidas seguidas de Dominó'], ['domino_carroca', '🛒', 'Batida de carroça', 'Ganhar uma rodada batendo com uma carroça (peça dupla)'],
+  ['domino_tranca', '🔒', 'Trancou o jogo', 'Ganhar uma rodada trancada'], ['domino_zero', '💥', 'Sem piedade', 'Ganhar uma partida de Dominó por 3 a 0']];
+const medalhasTem = () => { try { return JSON.parse(lsGet('medalhas', '{}')) || {}; } catch (e) { return {}; } };
+function medalha(id) {
+  const t = medalhasTem(); if (t[id]) return; const m = MEDALHAS.find(x => x[0] === id); if (!m) return;
+  t[id] = Date.now(); lsSet('medalhas', JSON.stringify(t)); festa(`🏅 Medalha: ${m[2]}!`, true);
+}
+function medalhaAvalia(chave, v) {
+  medalha('primeira'); const j = new Set(JSON.parse(lsGet('jogou', '[]') || '[]')); const base = chave.startsWith('sudoku') ? 'sudoku' : chave; j.add(base); lsSet('jogou', JSON.stringify([...j])); if (j.size >= 5) medalha('variado');
+  if (chave === '2048' && v >= 5000) medalha('2048'); if (chave === 'tetris' && v >= 1000) medalha('tetris'); if (chave === 'cobrinha' && v >= 50) medalha('cobrinha');
+  if (chave.startsWith('sudoku')) medalha('sudoku'); if (chave === 'sudoku_d') medalha('sudoku_d');
+  if (chave === 'memoria' && v <= 12) medalha('memoria'); if (chave === 'forca' && v >= 3) medalha('forca');
+  if (chave === 'termo') { medalha('termo'); if (v >= 3) medalha('termo3'); }
+  if (chave === 'poker' && v >= 2000) medalha('poker'); if (chave === 'cruzadas' && v >= 5) medalha('cruzadas');
+  if (chave === 'paciencia') medalha('paciencia'); if (chave === 'spider') medalha('spider');
+  if (chave === 'domino') { medalha('domino'); if (v >= 3) medalha('domino3'); }
+}
+function jogoMedalhas(el, info) {
+  const t = medalhasTem(), n = MEDALHAS.filter(m => t[m[0]]).length; info(`${n}/${MEDALHAS.length}`);
+  el.innerHTML = `<div style="padding:10px;max-width:520px;margin:auto"><h2 style="margin:6px 0">🏅 Medalhas</h2><p class="mut">Você tem ${n} de ${MEDALHAS.length}. Jogue para ganhar mais!</p>
+    ${MEDALHAS.map(m => `<div class="lin" style="opacity:${t[m[0]] ? 1 : .45}"><span class="em">${t[m[0]] ? m[1] : '🔒'}</span><div class="t"><b>${esc(m[2])}</b><small>${esc(m[3])}${t[m[0]] ? ' • ' + new Date(t[m[0]]).toLocaleDateString('pt-BR') : ''}</small></div></div>`).join('')}</div>`;
+}
+
+// ---------- Dominó (você contra 1 ou 3 computadores; até 3 vitórias) ----------
+function dmCria(n, duplas, dif) {
+  const M = {
+    n, duplas: !!duplas && n === 4, dif, alvo: 3,
+    nomes: n === 2 ? ['Você', 'Bia'] : duplas ? ['Você', 'Léo', 'Bia (parceira)', 'Rafa'] : ['Você', 'Léo', 'Bia', 'Rafa'],
+    maos: [], monte: [], cadeia: [], vez: 0, passes: 0, faltam: [], fim: null, partida: null, forcada: null, ult: null, rodada: 0,
+    eq(i) { return this.duplas ? i % 2 : i; },
+    nEq() { return this.duplas ? 2 : this.n; },
+    ends() { return this.cadeia.length ? [this.cadeia[0][0], this.cadeia[this.cadeia.length - 1][1]] : null; },
+    soma(i) { return this.maos[i].reduce((s, p) => s + p[0] + p[1], 0); },
+    novaPartida() { this.vit = Array(this.nEq()).fill(0); this.pts = Array(this.nEq()).fill(0); this.partida = null; this.rodada = 0; this.novaRodada(null); },
+    novaRodada(inicia) {
+      const t = []; for (let a = 0; a <= 6; a++) for (let b = a; b <= 6; b++) t.push([a, b]);
+      for (let i = t.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [t[i], t[j]] = [t[j], t[i]]; }
+      this.maos = []; for (let i = 0; i < this.n; i++) this.maos.push(t.splice(0, 7));
+      this.monte = t; this.cadeia = []; this.passes = 0; this.faltam = Array.from({ length: this.n }, () => new Set()); this.fim = null; this.ult = null; this.rodada++;
+      if (inicia === null || inicia === undefined) {
+        let melhor = null, dono = 0;
+        this.maos.forEach((m, i) => m.forEach(p => { const k = (p[0] === p[1] ? 100 : 0) + p[0] + p[1] + (p[0] === p[1] ? p[0] : 0); if (!melhor || k > melhor.k) { melhor = { k, p }; dono = i; } }));
+        this.vez = dono; this.forcada = melhor.p;
+      } else { this.vez = inicia; this.forcada = null; }
+    },
+    legais(i) {
+      const m = this.maos[i], r = [];
+      if (!this.cadeia.length) { m.forEach((p, k) => { if (!this.forcada || (p[0] === this.forcada[0] && p[1] === this.forcada[1])) r.push([k, 'C']); }); return r; }
+      const [L, R] = this.ends();
+      m.forEach((p, k) => { if (p[0] === L || p[1] === L) r.push([k, 'E']); if (p[0] === R || p[1] === R) r.push([k, 'D']); });
+      return r;
+    },
+    fins(p, lado) {
+      if (!this.cadeia.length) return [p[0], p[1]];
+      const [L, R] = this.ends();
+      if (lado === 'E') return [p[1] === L ? p[0] : p[1], R];
+      return [L, p[0] === R ? p[1] : p[0]];
+    },
+    joga(i, k, lado) {
+      const p = this.maos[i].splice(k, 1)[0]; let o;
+      if (!this.cadeia.length) { o = [p[0], p[1]]; this.cadeia.push(o); }
+      else if (lado === 'E') { const L = this.cadeia[0][0]; o = p[1] === L ? [p[0], p[1]] : [p[1], p[0]]; this.cadeia.unshift(o); }
+      else { const R = this.cadeia[this.cadeia.length - 1][1]; o = p[0] === R ? [p[0], p[1]] : [p[1], p[0]]; this.cadeia.push(o); }
+      this.forcada = null; this.passes = 0; this.ult = { i, p: o, lado, passou: false, comprou: false };
+      if (!this.maos[i].length) { this.encerra(i, false, p[0] === p[1]); return; }
+      this.vez = (this.vez + 1) % this.n;
+    },
+    compra(i) { if (!this.monte.length) return null; const p = this.monte.pop(); this.maos[i].push(p); this.ult = { i, comprou: true }; return p; },
+    passa(i) {
+      const e = this.ends(); if (e) { this.faltam[i].add(e[0]); this.faltam[i].add(e[1]); }
+      this.passes++; this.ult = { i, passou: true };
+      if ((this.n === 2 && !this.monte.length && this.passes >= 2) || (this.n === 4 && this.passes >= 4)) { this.encerra(i, true, false); return; }
+      this.vez = (this.vez + 1) % this.n;
+    },
+    encerra(i, tranca, carroca) {
+      const ne = this.nEq(), se = Array(ne).fill(0); for (let j = 0; j < this.n; j++) se[this.eq(j)] += this.soma(j);
+      let venc = this.eq(i);
+      if (tranca) { const mn = Math.min(...se), qs = se.map((v, e) => v === mn ? e : -1).filter(e => e >= 0); venc = qs.length === 1 ? qs[0] : -1; }
+      let pts = 0; if (venc >= 0) { pts = se.reduce((s, v, e) => e === venc ? s : s + v, 0); this.pts[venc] += pts; this.vit[venc]++; if (this.vit[venc] >= this.alvo) this.partida = venc; }
+      this.fim = { venc, quem: i, tranca, pts, carroca: carroca && !tranca, se };
+    },
+    pontua(i, k, lado) {
+      const p = this.maos[i][k], [nl, nr] = this.fins(p, lado); let s = p[0] + p[1] + (p[0] === p[1] ? 2 : 0) + (nl !== nr ? 1 : 0);
+      this.maos[i].forEach((q, j) => { if (j !== k && (q[0] === nl || q[1] === nl || q[0] === nr || q[1] === nr)) s += 1.5; });
+      for (let j = 0; j < this.n; j++) { if (j === i) continue; const adv = this.eq(j) !== this.eq(i), f = this.faltam[j]; [nl, nr].forEach(v => { if (f.has(v)) s += adv ? 3 : -3; }); }
+      return s;
+    },
+    melhor(i) { const l = this.legais(i); if (!l.length) return null; let b = null, bs = -1e9; for (const [k, lado] of l) { const s = this.pontua(i, k, lado) + Math.random() * 0.3; if (s > bs) { bs = s; b = [k, lado]; } } return b; },
+    escolhe(i) {
+      const l = this.legais(i);
+      if (!l.length) return this.n === 2 && this.monte.length ? { t: 'compra' } : { t: 'passa' };
+      const [k, lado] = this.dif === 0 ? l[Math.floor(Math.random() * l.length)] : this.melhor(i);
+      return { t: 'joga', k, lado };
+    }
+  };
+  M.novaPartida();
+  return M;
+}
+
+const DM_PIPS = { 0: [], 1: [[.5, .5]], 2: [[.27, .27], [.73, .73]], 3: [[.27, .27], [.5, .5], [.73, .73]], 4: [[.27, .27], [.73, .27], [.27, .73], [.73, .73]], 5: [[.27, .27], [.73, .27], [.5, .5], [.27, .73], [.73, .73]], 6: [[.27, .2], [.73, .2], [.27, .5], [.73, .5], [.27, .8], [.73, .8]] };
+function dmTile(p, o = {}) {
+  const s = o.s || 30, w = s * 2, pip = (n, ox) => DM_PIPS[n].map(([x, y]) => `<circle cx="${ox + x * s}" cy="${y * s}" r="${s * 0.075 + 1.3}" fill="#222"/>`).join('');
+  return `<svg class="dmt ${o.cls || ''}" ${o.k !== undefined ? `data-act="dmPeca" data-k="${o.k}"` : ''} width="${w}" height="${s}" viewBox="0 0 ${w} ${s}"><rect x="1" y="1" width="${w - 2}" height="${s - 2}" rx="6" fill="#fdfdf5" stroke="#3b3b3b" stroke-width="2"/><line x1="${s}" y1="5" x2="${s}" y2="${s - 5}" stroke="#aaa" stroke-width="2"/>${pip(p[0], 0)}${pip(p[1], s)}</svg>`;
+}
+function jogoDomino(el, info) {
+  let M = null, cfg = { n: 4, duplas: false, dif: 1 }, timer = null, escolhida = null, dica = null, msg = '', vivo = true, som = lsGet('dm_som', '1') !== '0', seq = +lsGet('dom_seq', 0) || 0, contado = false;
+  const beep = f => { if (!som) return; try { const a = beep.ctx || (beep.ctx = new (window.AudioContext || window.webkitAudioContext)()), o = a.createOscillator(), g = a.createGain(); o.frequency.value = f; g.gain.value = 0.06; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + 0.07); } catch (e) {} };
+  const agenda = (ms, fn) => { clearTimeout(timer); timer = setTimeout(() => { if (vivo) fn(); }, ms); };
+  const menu = () => {
+    el.innerHTML = `<div style="padding:12px;max-width:520px;margin:auto"><h2 style="margin:4px 0">🁣 Dominó</h2><p class="mut">28 peças, 7 para cada um. Quem bater primeiro leva a rodada. Ganha quem fizer 3 rodadas.</p>
+      <div class="card"><b>Jogadores</b><div class="btns"><button class="btn ${cfg.n === 2 ? '' : 'sec'}" data-dm="n2">Você + 1</button><button class="btn ${cfg.n === 4 ? '' : 'sec'}" data-dm="n4">Você + 3</button></div>
+      ${cfg.n === 4 ? `<label style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" id="dm_duplas" ${cfg.duplas ? 'checked' : ''} style="width:22px;height:22px"> Jogar em duplas (você e o parceiro da frente)</label>` : ''}
+      <b style="display:block;margin-top:10px">Computador</b><div class="btns"><button class="btn ${cfg.dif === 0 ? '' : 'sec'}" data-dm="d0">Fácil</button><button class="btn ${cfg.dif === 1 ? '' : 'sec'}" data-dm="d1">Esperto</button></div></div>
+      <button class="btn" data-dm="ini" style="margin-top:10px">▶ Começar</button><p class="mut" style="margin-top:10px">Sequência de vitórias: ${seq}</p></div>`;
+    info('');
+  };
+  const equipeTxt = e => M.duplas ? (e === 0 ? 'Vocês' : 'Eles') : (e === 0 ? 'Você' : M.nomes[e]);
+  const desenha = () => {
+    if (!M) return menu();
+    const e0 = M.eq(0), ne = M.nEq(), tiles = M.cadeia.map((p, i) => dmTile(p, { s: 26, cls: i === (M.ult && M.ult.lado === 'E' ? 0 : M.ult && M.ult.lado === 'D' ? M.cadeia.length - 1 : M.cadeia.length === 1 ? 0 : -1) ? 'novo' : '' })).join('');
+    const placar = Array.from({ length: ne }, (_, e) => `<span style="display:inline-block;margin:0 8px"><b>${esc(equipeTxt(e))}</b> ${'●'.repeat(M.vit[e])}${'○'.repeat(Math.max(0, M.alvo - M.vit[e]))} <small class="mut">${M.pts[e]} pts</small></span>`).join('');
+    const outros = M.nomes.map((nm, i) => i === 0 ? '' : `<span class="dmj ${M.vez === i && !M.fim ? 'vez' : ''}">${esc(nm)}<br>🁢 ${M.maos[i].length}</span>`).join('');
+    const l = M.fim || M.partida !== null ? [] : M.legais(0), minha = M.vez === 0 && !M.fim && M.partida === null;
+    const ok = new Set(l.map(x => x[0]));
+    const mao = M.maos[0].map((p, k) => dmTile(p, { s: 34, k, cls: (minha && ok.has(k) ? 'jogavel ' : minha ? 'fraca ' : '') + (escolhida === k ? 'sel ' : '') + (dica && dica[0] === k ? 'dica' : '') })).join('');
+    let acao = '';
+    if (M.fim) {
+      const f = M.fim, ganhei = f.venc === e0;
+      acao = `<div class="card" style="text-align:center"><b>${f.venc < 0 ? '🤝 Rodada empatada (trancou)' : (ganhei ? '🎉 ' : '😅 ') + (M.duplas ? (ganhei ? 'Sua dupla ganhou a rodada' : 'A outra dupla ganhou a rodada') : esc(M.nomes[f.quem]) + ' ganhou a rodada') + (f.tranca ? ' (jogo trancado)' : '') + (f.carroca ? ' com uma carroça!' : '')}</b>${f.venc >= 0 ? `<br><small>+${f.pts} pontos</small>` : ''}
+        ${M.maos.map((m, i) => i === 0 || !m.length ? '' : `<div style="margin-top:6px"><small>${esc(M.nomes[i])}:</small><br>${m.map(p => dmTile(p, { s: 18 })).join(' ')}</div>`).join('')}
+        ${M.partida !== null ? `<div style="margin:10px 0"><b>${M.partida === e0 ? '🏆 Você venceu a partida!' : '😢 Você perdeu a partida'}</b></div><button class="btn" data-dm="novo">🔄 Jogar de novo</button> <button class="btn sec" data-dm="menu">Mudar opções</button>` : `<button class="btn" data-dm="prox" style="margin-top:10px">▶ Próxima rodada</button>`}</div>`;
+    } else if (minha) {
+      if (escolhida !== null) {
+        const lados = l.filter(x => x[0] === escolhida).map(x => x[1]);
+        acao = `<div class="btns"><button class="btn" data-dm="lado" data-l="E">◀ Esquerda</button><button class="btn" data-dm="lado" data-l="D">Direita ▶</button><button class="btn txt" data-dm="cancela">Cancelar</button></div>`.replace(/<button class="btn" data-dm="lado" data-l="(.)">[^<]*<\/button>/g, (m, c) => lados.includes(c) ? m : '');
+      } else acao = `<div class="btns"><button class="btn sec" data-dm="dica">💡 Dica</button></div>`;
+    }
+    info(`Vitórias ${M.vit[e0]}/${M.alvo}`);
+    el.innerHTML = `<div style="padding:8px;max-width:620px;margin:auto"><div style="text-align:center">${placar}<button class="btn txt" data-dm="som" style="width:auto;padding:2px 8px">${som ? '🔊' : '🔈'}</button></div>
+      <div style="text-align:center;margin:6px 0">${outros}${M.n === 2 ? `<span class="dmj">Monte<br>📦 ${M.monte.length}</span>` : ''}</div>
+      <div class="dmmesa">${tiles || '<span class="mut">Mesa vazia</span>'}</div>
+      <div style="text-align:center;min-height:22px;font-weight:700">${esc(M.fim ? '' : msg || (minha ? (M.forcada ? 'Você começa: jogue a maior carroça' : 'Sua vez!') : 'Vez de ' + M.nomes[M.vez] + '…'))}</div>
+      ${acao}<div class="dmmao">${mao}</div></div>`;
+    if (!M.fim) passo();
+  };
+  const fimTrata = () => {
+    if (contado || !M.fim) return; const f = M.fim, eu = M.eq(0), ganhei = f.venc === eu;
+    if (ganhei && f.carroca) medalha('domino_carroca'); if (ganhei && f.tranca) medalha('domino_tranca');
+    if (M.partida !== null) { contado = true; if (M.partida === eu) { seq++; lsSet('dom_seq', String(seq)); registrar('domino', seq); if (M.vit[1 - eu] === 0 || M.vit.filter((v, e) => e !== eu).every(v => v === 0)) medalha('domino_zero'); } else { seq = 0; lsSet('dom_seq', '0'); } }
+    beep(ganhei ? 660 : 220);
+  };
+  function passo() {
+    if (!M || M.fim || M.partida !== null) return;
+    const i = M.vez, l = M.legais(i);
+    if (i === 0) {
+      if (M.forcada && l.length === 1) { agenda(900, () => joga(0, l[0][0], 'C')); return; }
+      if (!l.length) { msg = M.n === 2 && M.monte.length ? 'Sem peça: comprando…' : 'Sem peça: você passa'; agenda(900, () => { if (M.n === 2 && M.monte.length) { M.compra(0); beep(300); } else { M.passa(0); beep(180); msg = ''; } desenha(); }); }
+      return;
+    }
+    agenda(850, () => {
+      const a = M.escolhe(i);
+      if (a.t === 'joga') { joga(i, a.k, a.lado); return; }
+      if (a.t === 'compra') { M.compra(i); msg = M.nomes[i] + ' comprou uma peça'; beep(300); } else { M.passa(i); msg = M.nomes[i] + ' passou'; beep(180); }
+      desenha();
+    });
+  }
+  function joga(i, k, lado) { M.joga(i, k, lado); escolhida = null; dica = null; msg = i === 0 ? '' : M.nomes[i] + ' jogou'; beep(i === 0 ? 520 : 420); fimTrata(); desenha(); }
+  el.addEventListener('change', e => { if (e.target.id === 'dm_duplas') cfg.duplas = e.target.checked; });
+  el.addEventListener('click', e => {
+    const peca = e.target.closest('[data-act=dmPeca]'), b = e.target.closest('[data-dm]');
+    if (peca && M && !M.fim && M.vez === 0) {
+      const k = +peca.dataset.k, l = M.legais(0).filter(x => x[0] === k); if (!l.length) { toast('Essa peça não encaixa'); return; }
+      if (l.length === 1) { joga(0, k, l[0][1]); return; }
+      escolhida = k; dica = null; desenha(); return;
+    }
+    if (!b) return; const a = b.dataset.dm;
+    if (a === 'n2') { cfg.n = 2; cfg.duplas = false; menu(); } else if (a === 'n4') { cfg.n = 4; menu(); }
+    else if (a === 'd0') { cfg.dif = 0; menu(); } else if (a === 'd1') { cfg.dif = 1; menu(); }
+    else if (a === 'ini' || a === 'novo') { const c = el.querySelector('#dm_duplas'); if (c) cfg.duplas = c.checked; M = dmCria(cfg.n, cfg.duplas, cfg.dif); contado = false; seq = +lsGet('dom_seq', 0) || 0; msg = ''; escolhida = null; dica = null; desenha(); }
+    else if (a === 'menu') { M = null; menu(); }
+    else if (a === 'prox') { M.novaRodada(M.fim.venc >= 0 ? M.fim.quem : null); msg = ''; escolhida = null; dica = null; desenha(); }
+    else if (a === 'lado') { joga(0, escolhida, b.dataset.l); }
+    else if (a === 'cancela') { escolhida = null; desenha(); }
+    else if (a === 'dica') { const m = M.melhor(0); if (!m) { msg = 'Você não tem peça que encaixe'; } else { dica = m; msg = `💡 Jogue a peça ${M.maos[0][m[0]][0]}|${M.maos[0][m[0]][1]}${m[1] === 'E' ? ' na esquerda' : m[1] === 'D' ? ' na direita' : ''}`; } desenha(); }
+    else if (a === 'som') { som = !som; lsSet('dm_som', som ? '1' : '0'); desenha(); }
+  });
+  menu();
+  return () => { vivo = false; clearTimeout(timer); };
+}
+
+
+// ---------- Metas de economia (config/metas: "id|nome|alvo|guardado|aaaa-mm") ----------
+const metasLer = () => (S.cfg.metas || []).map(l => { const p = l.split('|'); return p.length >= 4 ? { id: p[0], nome: p[1], alvo: parseFloat(p[2]) || 0, guardado: parseFloat(p[3]) || 0, prazo: p[4] || '' } : null; }).filter(Boolean);
+const metasGravar = l => salvarLista('metas', l.map(m => [m.id, String(m.nome).replace(/\|/g, '-'), m.alvo, m.guardado, m.prazo].join('|')));
+function telaMetas() {
+  const l = metasLer(), hoje = new Date();
+  return `${voltarCfg()}<div class="titulo" style="margin-top:0">🎯 Metas de economia</div><div class="mut">Junte dinheiro para um objetivo (IPVA, viagem...). A barra mostra quanto já foi.</div>
+  <button class="btn" data-act="metaNova" style="margin:8px 0">+ Nova meta</button>${l.length ? '' : '<p class="mut">Nenhuma meta ainda.</p>'}
+  ${l.map(m => { const p = m.alvo ? m.guardado / m.alvo : 0, feita = m.alvo > 0 && m.guardado >= m.alvo, falta = Math.max(0, cent(m.alvo - m.guardado)); let extra = '';
+    if (!feita && m.prazo) { const [a, mm] = m.prazo.split('-').map(Number), meses = (a - hoje.getFullYear()) * 12 + (mm - 1 - hoje.getMonth()); extra = meses >= 1 ? ` • juntando ${money(falta / meses)} por mês até ${mm}/${a}` : ` • prazo: ${mm}/${a}`; }
+    return `<div class="card"><div class="lin" style="border:0;padding:0"><div class="t"><b>${esc(m.nome || 'Meta')}</b></div><b>${feita ? '✅ Concluída' : Math.round(p * 100) + '%'}</b></div>
+    <div style="height:12px;border-radius:6px;background:var(--sv);margin:8px 0"><div style="height:12px;border-radius:6px;width:${Math.max(2, Math.min(100, p * 100))}%;background:${feita ? '#16A34A' : '#2563EB'};transition:width .6s"></div></div>
+    <small>Guardado ${money(m.guardado)} de ${money(m.alvo)}${feita ? '' : ' • faltam ' + money(falta) + extra}</small>
+    <div class="btns" style="margin-top:6px"><button class="btn sec" data-act="metaGuarda" data-id="${esc(m.id)}" style="width:auto">+ Guardar um valor</button><button class="btn txt" data-act="metaEdita" data-id="${esc(m.id)}" style="width:auto">✏️ Editar</button><button class="btn txt" data-act="metaApaga" data-id="${esc(m.id)}" style="width:auto">🗑️</button></div></div>`; }).join('')}`;
+}
+function metaForm(m) {
+  const novo = !m;
+  form({ titulo: novo ? 'Nova meta' : 'Editar meta', campos: () => [{ id: 'nome', l: 'Nome (ex.: IPVA, Viagem)', t: 't', val: m ? m.nome : '' }, { id: 'alvo', l: 'Quanto quer juntar (R$)', t: 'n', val: m ? nstr(m.alvo) : '' },
+      { id: 'guardado', l: 'Já guardado (R$)', t: 'n', val: m && m.guardado ? nstr(m.guardado) : '' }, { id: 'prazo', l: 'Prazo mm/aaaa (vazio = sem prazo)', t: 't', val: m && m.prazo ? m.prazo.split('-').reverse().join('/') : '' }],
+    salvar: async v => {
+      if (!String(v.nome || '').trim() || !(v.alvo > 0)) aviso('Confira o nome e o valor da meta.');
+      const pr = String(v.prazo || '').trim(); if (pr && !/^(0?[1-9]|1[0-2])\/\d{4}$/.test(pr)) aviso('O prazo deve ser mm/aaaa (ex.: 03/2027).');
+      const ym = pr ? pr.split('/')[1] + '-' + String(pr.split('/')[0]).padStart(2, '0') : '', nova = { id: m ? m.id : novoId(), nome: String(v.nome).trim(), alvo: cent(v.alvo), guardado: cent(v.guardado || 0), prazo: ym };
+      const l = metasLer(); await metasGravar(m ? l.map(x => x.id === m.id ? nova : x) : l.concat(nova));
+      if (nova.guardado >= nova.alvo) festa('Meta concluída! 🎯', true);
+    } });
+}
+
+// ---------- Gastos do mês por pessoa e por categoria ----------
+let gpM = null;
+const gpMes = () => gpM ?? (gpM = ymOf(new Date()));
+function telaGastosPessoa() {
+  const n = gpMes(), gs = asGastosDe(n), tot = asSoma(gs);
+  const agr = f => { const m = {}; for (const l of gs) { const k = f(l); m[k] = (m[k] || 0) + l.valor; } return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const cores = ['#2563EB', '#16A34A', '#D97706', '#DB2777', '#7C3AED', '#0891B2', '#DC2626', '#65A30D', '#6B7280'];
+  const barras = lista => lista.length ? lista.map(([k, v], i) => { const p = tot ? v / tot : 0; return `<div style="margin:8px 0"><div class="lin" style="border:0;padding:0"><div class="t"><b>${esc(k)}</b></div><span>${money(v)} <small class="mut">(${Math.round(p * 100)}%)</small></span></div><div style="height:12px;border-radius:6px;background:var(--sv);margin-top:4px"><div style="height:12px;border-radius:6px;width:${Math.max(2, p * 100)}%;background:${cores[i % cores.length]};transition:width .6s"></div></div></div>`; }).join('') : '<p class="mut">Sem gastos neste mês.</p>';
+  return `${voltarCfg()}<div class="titulo" style="margin-top:0">👥 Gastos do mês</div>
+  <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0"><button class="btn sec" style="width:auto" data-act="gpMes" data-d="-1">◀</button><b>${esc(cap(ymNome(n)))}</b><button class="btn sec" style="width:auto" data-act="gpMes" data-d="1">▶</button></div>
+  <div class="card"><div class="mut">Total gasto</div><div style="font-size:26px;font-weight:800">${money(tot)}</div></div>
+  <div class="card"><b>Por pessoa (para quem foi a compra)</b>${barras(agr(l => l.paraQuem || 'Sem definir'))}</div>
+  <div class="card"><b>Por categoria</b>${barras(agr(asCat))}</div>`;
+}
+
+const JOGOS_SITE = { ranking: ['🏆 Ranking da família', jogoRanking], '2048': ['🔳 2048', jogo2048], memoria: ['🃏 Jogo da memória', jogoMemoria], forca: ['🔠 Forca', jogoForca], termo: ['🟩 Termo', jogoTermo], poker: ['♥️ Poker', jogoPoker], domino: ['🁣 Dominó', jogoDomino], medalhas: ['🏅 Medalhas', jogoMedalhas], sudoku: ['🔢 Sudoku', jogoSudoku], cruzadas: ['🔤 Palavras cruzadas', jogoCruzadas], paciencia: ['♠️ Paciência', jogoPaciencia], spider: ['🕷️ Paciência Spider', jogoSpider], cobrinha: ['🐍 Cobrinha', jogoCobrinha], tetris: ['🧱 Tetris', jogoTetris] };
 function telaFamiliaAba() {
   if (cfgSub === 'compras') return telaCompras();
   if (cfgSub === 'cardapio') return telaCardapio();
+  if (cfgSub === 'livro') return telaLivro();
   if (cfgSub === 'jogos') return `${voltarCfg()}${telaJogos()}`;
   if (cfgSub === 'familia') return telaConfig();
   const it = (em, t, s, sub) => `<div class="lin clic-lin menu-it" data-act="csub" data-s="${sub}"><span class="em">${em}</span><div class="t"><b>${t}</b><small>${s}</small></div><span class="mut">›</span></div>`;
@@ -2965,6 +3333,7 @@ function telaFamiliaAba() {
   <div class="card" style="padding:4px 14px">
     ${it('🛒', 'Lista de compras', 'Lista da família com quantidade, preço e total', 'compras')}
     ${it('🍽️', 'Cardápio', 'Monta as refeições do período no orçamento e já faz a lista de compras', 'cardapio')}
+    ${it('📖', 'Livro de receitas', 'Veja todas as receitas, busque e cadastre as suas', 'livro')}
     ${it('🎮', 'Jogos', '2048, memória, forca, cobrinha, tetris e ranking da família', 'jogos')}
     ${it('👪', 'Convidar para a família', 'Código para outra pessoa entrar e ver os mesmos dados', 'familia')}
   </div>`;
@@ -2981,6 +3350,8 @@ function telaJogos() {
     ${it('🕷️', 'Paciência Spider', '1, 2 ou 4 naipes • vitórias: ' + (lsGet('sp_vit', 0) || 0), 'spider')}
     ${it('🔤', 'Palavras cruzadas', 'Um desafio novo toda vez • resolvidas: ' + recLocal('cruzadas'), 'cruzadas')}
     ${it('🔢', 'Sudoku', '3 níveis, notas e dica • melhor: ' + ['sudoku_f', 'sudoku_m', 'sudoku_d'].map((k, i) => recLocal(k) ? 'FMD'[i] + ' ' + fmtRank(RANK_JOGOS.find(x => x[0] === k), recLocal(k)) : '').filter(Boolean).join('  ') , 'sudoku')}
+    ${it('🁣', 'Dominó', '2 ou 4 jogadores, duplas, dica e placar • seguidas: ' + (lsGet('dom_seq', 0) || 0), 'domino')}
+    ${it('🏅', 'Medalhas', MEDALHAS.filter(m => medalhasTem()[m[0]]).length + ' de ' + MEDALHAS.length + ' conquistadas', 'medalhas')}
     ${it('♥️', 'Poker', 'Texas Hold\'em contra 3 • pico: ' + rec('poker'), 'poker')}
     ${it('🟩', 'Termo', 'Palavra de 5 letras • seguidas: ' + rec('termo'), 'termo')}
     ${it('🔠', 'Forca', 'Maior sequência: ' + rec('forca'), 'forca')}
@@ -3031,7 +3402,7 @@ function render() {
   setTimeout(conqNovas, 400);
 }
 $app.addEventListener('focusout', e => { if (['cp_novo', 'as_q'].includes(e.target.id)) setTimeout(render, 150); });
-$app.addEventListener('input', e => { if (e.target.id === 'cp_novo') cpSugestoes(); });
+$app.addEventListener('input', e => { if (e.target.id === 'cp_novo') cpSugestoes(); if (e.target.id === 'livro_busca') { livroBusca = e.target.value; const l = document.getElementById('livro_lista'); if (l) l.innerHTML = livroListaHtml(); } });
 $app.addEventListener('keydown', e => { if (e.target.id === 'cp_novo' && e.key === 'Enter') cpAdd(); if (e.target.id === 'as_q' && e.key === 'Enter') asPerguntar(e.target.value); });
 function selToggle(k) { selYm = ym; if (selC.has(k)) selC.delete(k); else selC.add(k); lpTime = Date.now(); render(); }
 let lpT = null, lpXY = null;
@@ -3043,13 +3414,13 @@ $app.addEventListener('pointerdown', e => {
 $app.addEventListener('pointermove', e => { if (lpXY && Math.hypot(e.clientX - lpXY[0], e.clientY - lpXY[1]) > 10) { clearTimeout(lpT); lpXY = null; } });
 ['pointerup', 'pointercancel'].forEach(ev => $app.addEventListener(ev, () => { clearTimeout(lpT); lpXY = null; setTimeout(() => { lpFlag = false; }, 120); }));
 $app.addEventListener('contextmenu', e => { const el = aba === 'contas' && e.target.closest('[data-selk]'); if (!el) return; e.preventDefault(); if (Date.now() - lpTime > 900) selToggle(el.dataset.selk); });
-$app.addEventListener('click', e => {
+$app.addEventListener('click', async e => {
   if (lpFlag) { lpFlag = false; if (e.target.closest('[data-selk]')) { e.preventDefault(); e.stopPropagation(); return; } }
   const el = aba === 'contas' && selC.size && e.target.closest('[data-selk]');
   if (el) { e.preventDefault(); e.stopPropagation(); selToggle(el.dataset.selk); return; }
   const sa = e.target.closest('[data-act^=sel]'); if (sa && /^sel(Limpar|Editar|Alterar|Excluir|Baixa|Desfaz)$/.test(sa.dataset.act)) { e.stopPropagation(); selAcao(sa.dataset.act); return; }
 }, true);
-$app.addEventListener('click', e => {
+$app.addEventListener('click', async e => {
   const b = e.target.closest('[data-recebi]'); if (b) { receberFixa(b.dataset.recebi); return; }
   const ck = e.target.closest('input[data-act=cpTog]'); if (ck) { const c0 = lerCompras().find(c => c.id === ck.dataset.id); gravarCompras(lerCompras().map(c => c.id === ck.dataset.id ? { ...c, ok: ck.checked } : c)); if (c0 && ck.checked) gravarHist(regHist(lerHist(), c0.nome, c0.preco)); return; }
   const t = e.target.closest('[data-act]'); if (!t || e.target.closest('input')) return;
@@ -3077,6 +3448,17 @@ $app.addEventListener('click', e => {
   else if (a === 'pagParte') dlgPagarFatura(cartao(), fatYm, true);
   else if (a === 'estorno') dlgEstorno(cartao(), fatYm);
   else if (a === 'desPag') { const pg = pagamento(cartao(), fatYm); if (pg && confirm('Desfazer o pagamento desta fatura?')) apagarLanc(pg, 'Pagamento desfeito'); }
+  else if (a === 'gpMes') { gpM = gpMes() + (+D.d); render(); }
+  else if (a === 'metaNova') metaForm(null);
+  else if (a === 'metaEdita') metaForm(metasLer().find(x => x.id === D.id));
+  else if (a === 'metaApaga') { if (confirm('Apagar esta meta?')) { await metasGravar(metasLer().filter(x => x.id !== D.id)); render(); } }
+  else if (a === 'metaGuarda') { const r = prompt('Quanto guardou agora (R$)?'); const x = pnum(r || ''); if (x > 0) { const l = metasLer(), m = l.find(y => y.id === D.id); await metasGravar(l.map(y => y.id === D.id ? { ...y, guardado: cent(y.guardado + x) } : y)); if (m && m.guardado + x >= m.alvo) festa('Meta concluída! 🎯', true); render(); } }
+  else if (a === 'livroAbre') { livroAberta = livroAberta === D.n ? null : D.n; render(); }
+  else if (a === 'livroFiltro') { livroFiltro = D.f; render(); }
+  else if (a === 'livroFav') { const l = cardFav(); await salvarLista('cardapio_fav', l.includes(D.n) ? l.filter(x => x !== D.n) : [...l, D.n]); render(); }
+  else if (a === 'livroNova') livroForm(null);
+  else if (a === 'livroEdita') livroForm(D.n);
+  else if (a === 'livroApaga') { if (confirm('Apagar a receita "' + D.n + '"?')) { await salvarLista('receitas_proprias', (S.cfg.receitas_proprias || []).filter(x => x.split('|')[0] !== D.n)); toast('Receita apagada'); render(); } }
   else if (a === 'csub') { cfgSub = D.s; if (cfgSub === 'familia') carregarFam(); render(); window.scrollTo(0, 0); }
   else if (a === 'tema') { aplicarTema(D.t); render(); }
   else if (a === 'lua') alternarEscuro();
