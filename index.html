@@ -1070,10 +1070,11 @@ function lanDe(tipo, v, base = {}, o = {}) {
   for (const k of ['categoria', 'paraQuem', 'banco', 'dono', 'grupo']) if (v[k] !== undefined) l[k] = v[k];
   if (tipo === 'compra') {
     const c = S.cartoes.find(x => x.nome === v.cartao); if (!c) aviso('Escolha o cartão.');
-    l.cartao = c.nome; l.parcelas = Math.max(v.parcelas, 1); l.dono = base.dono || c.dono || meuNome();
+    l.banco = ''; l.cartao = c.nome; l.parcelas = Math.max(v.parcelas, 1); l.dono = base.dono || c.dono || meuNome();
     if (o.fatura) { const k = Math.max(v.atual || 1, 1); if (k > l.parcelas) aviso('A parcela atual não pode passar do total.'); l.data = dataParaFatura(c, o.fatura - (k - 1)); }
     else { if (!v.data) aviso('Escolha a data.'); l.data = v.data; }
   } else {
+    if (tipo === 'saida' && base.tipo === 'compra') { l.cartao = ''; l.parcelas = 1; }
     if (!v.data) aviso('Escolha a data.');
     l.data = v.data; if (tipo === 'conta') { l.venc = v.data; l.pago = !!v.pago; }
   }
@@ -1098,7 +1099,8 @@ function editarLanc(id) {
   ext.push(apagar(ehFixo(l) && tipo === 'entrada' ? '↩ Desfazer recebimento' : tipo === 'fatura' ? '↩ Desfazer pagamento' : '🗑 Apagar'));
   const nomes = { conta: '🧾 Editar conta', entrada: '💰 Editar entrada', saida: '💸 Editar saída', compra: '💳 Editar compra', fatura: '🏦 Pagamento de fatura' };
   form({
-    titulo: nomes[tipo] || 'Editar lançamento', abaIni: tipo, campos: () => lanCampos(tipo, l), extras: ext,
+    titulo: nomes[tipo] || 'Editar lançamento', abaIni: tipo, campos: t => lanCampos(t, l), extras: ext,
+    abas: (tipo === 'saida' || (tipo === 'compra' && !(l.parcelas > 1))) ? [['saida', '🏦 Em conta'], ['compra', '💳 No cartão']] : undefined,
     salvar: async (v, t) => { await gravarLanc(lanDe(t, v, l)); toast('Salvo ✅'); }
   });
 }
@@ -1331,7 +1333,7 @@ function abrirLancar() {
   }
   if (aba === 'bancos') {
     const b = S.bancos.find(x => x.id === bancoSel);
-    return dlgLanc('entrada', { titulo: b ? `Lançar em ${b.nome}` : 'Lançar em Bancos', banco: b ? b.id : '', abas: [['entrada', '💰 Entrada'], ['saida', '💸 Saída']] });
+    return dlgLanc('entrada', { titulo: b ? `Lançar em ${b.nome}` : 'Lançar em Bancos', banco: b ? b.id : '', abas: [['entrada', '💰 Entrada'], ['saida', '💸 Saída'], ['compra', '💳 Cartão']] });
   }
   dlgLanc('compra', { titulo: 'Novo lançamento', abas: [['compra', '💳 Cartão'], ['saida', '💸 Saída'], ['entrada', '💰 Entrada'], ['conta', '🧾 Boleto']] });
 }
