@@ -168,7 +168,8 @@ input,select{width:100%;padding:12px;border:1.5px solid var(--lin);border-radius
 .btn.txt:hover{background:#8881}
 .baixo button{padding:6px 0;font-size:11px}
 .dmt{display:inline-block;margin:2px;vertical-align:middle}.dmt.novo{animation:dmpop .45s ease}.dmt.jogavel{cursor:pointer;filter:drop-shadow(0 0 4px #16a34a)}.dmt.fraca{opacity:.45}.dmt.sel{transform:translateY(-8px)}.dmt.dica{filter:drop-shadow(0 0 7px #eab308)}
-.dmmesa{display:flex;flex-wrap:wrap;justify-content:center;gap:0;min-height:70px;padding:8px;border-radius:14px;background:#14532d;margin:6px 0}.dmmao{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:8px}
+.dmmesa{display:flex;flex-wrap:wrap;justify-content:center;gap:0;min-height:70px;padding:8px;border-radius:14px;background:#14532d;margin:6px 0}.cnc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:62px;border-radius:7px;background:#fff;border:2px solid #333;margin:2px;font-size:18px;line-height:1;cursor:pointer;color:#111;user-select:none}.cnc.rd{color:#c81e1e}.cnc b{font-size:20px}.cnc.sel{transform:translateY(-12px);border-color:#16a34a;box-shadow:0 0 0 3px #16a34a66}.cnc.mini{width:28px;height:40px;font-size:12px;margin:1px;cursor:default;border-width:1px}.cnc.mini b{font-size:13px}.cnjogo{display:flex;flex-wrap:wrap;align-items:center;margin:4px 0;padding:3px;border-radius:8px}.cnjogo.alvo{background:#facc1555;outline:2px dashed #facc15;cursor:pointer}.cnbad{font-size:11px;font-weight:700;color:#fde68a;margin-left:4px}
+.dmlin{display:flex;justify-content:center;margin:1px 0}.dmt.ponta{filter:drop-shadow(0 0 3px #facc15)}.dmpontas{display:flex;justify-content:space-between;gap:8px;margin:6px 0}.dmend{flex:1;text-align:center;padding:8px;border-radius:12px;background:#fde68a;color:#422006;font-size:15px}.dmend b{font-size:24px}.dmmesa{flex-direction:column;flex-wrap:nowrap!important;align-items:center;padding:12px 6px!important;min-height:150px}.dmmao{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:8px}
 .dmj{display:inline-block;margin:2px 6px;padding:4px 10px;border-radius:12px;background:var(--cd2,#e5e7eb);text-align:center;font-size:13px}.dmj.vez{outline:2px solid #16a34a}@keyframes dmpop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
 </style>
 </head>
@@ -2123,7 +2124,7 @@ function telaCompras() {
   <div class="card" style="position:sticky;top:${(document.querySelector('.topo') || {}).offsetHeight || 56}px;z-index:5"><div class="lin"><div class="t"><b>Total da lista</b></div><b style="font-size:20px">${money(tot)}</b></div>
     <div class="lin"><div class="t">No carrinho (marcados)</div><span>${money(car)}</span></div>
     <div class="mut">${l.length} itens • ${mar} marcados • faltam ${money(tot - car)}</div></div>
-  <div class="card"><div style="display:flex;gap:8px"><input id="cp_novo" placeholder="Adicionar item (ex.: Arroz)" autocomplete="off" style="flex:1"><button class="btn" data-act="cpAdd" style="width:auto">+ Adicionar</button></div><div id="cp_sug"></div><button class="btn sec" data-act="cpColar" style="margin-top:8px">📋 Colar lista</button><button class="btn sec" data-act="cpFoto" style="margin-top:8px">📸 Foto do comprovante</button><button class="btn sec" data-act="cpPedido" style="margin-top:8px">🧾 Print de pedido (iFood, Carrefour…)</button><input type="file" id="cp_pedido" accept="image/*" multiple style="display:none"><input type="file" id="cp_foto" accept="image/*" capture="environment" style="display:none"><button class="btn sec" data-act="cpRepetir" style="margin-top:8px" ${lerUlt().length ? '' : 'disabled'}>🔁 Repetir a última compra${lerUlt().length ? ` (${lerUlt().length} itens)` : ''}</button><button class="btn sec" data-act="cpModelos" style="margin-top:8px">📋 Listas prontas (${lerModelos().length})</button></div>
+  <div class="card"><div style="display:flex;gap:8px"><input id="cp_novo" placeholder="Adicionar item (ex.: Arroz)" autocomplete="off" style="flex:1"><button class="btn" data-act="cpAdd" style="width:auto">+ Adicionar</button></div><div id="cp_sug"></div><button class="btn sec" data-act="cpColar" style="margin-top:8px">📋 Colar lista</button><button class="btn sec" data-act="cpFoto" style="margin-top:8px">📸 Foto do comprovante</button><button class="btn sec" data-act="cpNota" style="margin-top:8px">🧾 Nota fiscal (1 ou mais fotos)</button><input type="file" id="cp_nota" accept="image/*" multiple style="display:none"><button class="btn sec" data-act="cpPedido" style="margin-top:8px">🧾 Print de pedido (iFood, Carrefour…)</button><input type="file" id="cp_pedido" accept="image/*" multiple style="display:none"><input type="file" id="cp_foto" accept="image/*" capture="environment" style="display:none"><button class="btn sec" data-act="cpRepetir" style="margin-top:8px" ${lerUlt().length ? '' : 'disabled'}>🔁 Repetir a última compra${lerUlt().length ? ` (${lerUlt().length} itens)` : ''}</button><button class="btn sec" data-act="cpModelos" style="margin-top:8px">📋 Listas prontas (${lerModelos().length})</button></div>
   <div class="card" style="padding:4px 14px">${linhas || '<p class="mut">A lista está vazia.</p>'}</div>
   ${l.length ? `<div class="btns"><button class="btn sec" data-act="cpLimpar" ${mar ? '' : 'disabled'}>Tirar os marcados da lista</button><button class="btn sec" data-act="cpDesm" ${mar ? '' : 'disabled'}>Desmarcar tudo</button></div>` : ''}`;
 }
@@ -2205,6 +2206,48 @@ function cupomMostrar(ls) {
     });
     await gravarCompras(atual); gravarHist(h2); await salvarLista('compras_apelidos', ap2); d.remove(); toast(`${n} produtos com preço guardados`); render();
   };
+}
+// ---- Nota fiscal de consumidor (NFC-e): texto impresso (OCR) em várias fotos ----
+function nfceTexto(texto) {
+  const num = x => parseFloat(String(x).trim().replace(/\./g, '').replace(',', '.')) || 0;
+  const CAB = /^\s*(\d{3})\s+(?:[A-Za-z]{0,3}\d{4,}\s+)?(\S.*)$/, DET = /(\d+(?:[.,]\d+)?)\s*(?:UND|UN|KG|PC|CX|LT)\w*.*?[Xx]\s*(\d+[.,]\d{2})/;
+  const DIN = /(?<![A-Za-z\d])-?\d{1,4}[.,]\d{2}(?![\d%])/g, SO = /^\s*-?\d{1,4}[.,]\d{2}\s*$/, DESC = /desconto\s+item\s+(\d{3})/i;
+  const itens = [], por = {}; let atual = null, descDe = null;
+  for (const raw of texto.split('\n')) {
+    const t = raw.trim(); if (!t) continue;
+    const d = t.match(DESC);
+    if (d) { descDe = d[1]; const v = t.match(DIN); if (v) { if (por[descDe]) por[descDe].desc = Math.abs(num(v[v.length - 1])); descDe = null; } continue; }
+    if (descDe && SO.test(t)) { if (por[descDe]) por[descDe].desc = Math.abs(num(t)); descDe = null; continue; }
+    const det = t.match(DET);
+    if (det && atual && !atual.tem) {
+      atual.qtd = parseFloat(det[1].replace(',', '.')) || 1; if (atual.qtd <= 0) atual.qtd = 1;
+      atual.unit = num(det[2]); atual.total = atual.qtd * atual.unit;
+      const resto = t.slice(t.indexOf(det[0]) + det[0].length), ms = resto.match(DIN);
+      if (ms) atual.total = Math.abs(num(ms[ms.length - 1]));
+      atual.tem = true; continue;
+    }
+    if (SO.test(t) && atual && atual.tem && Math.abs(atual.total - atual.qtd * atual.unit) < 0.001) { const v = Math.abs(num(t)); if (v >= atual.unit - 0.005) atual.total = v; continue; }
+    const c = t.match(CAB);
+    if (c && (t.match(/[A-Za-zÀ-ú]/g) || []).length >= 4) {
+      if (por[c[1]]) { atual = por[c[1]]; continue; }
+      const it = { n: c[1], nome: c[2].trim(), qtd: 1, unit: 0, total: 0, desc: 0, tem: false }; itens.push(it); por[c[1]] = it; atual = it;
+    }
+  }
+  const linhas = itens.filter(i => i.tem && i.unit > 0).map(i => { const liq = i.total - i.desc; return { bruto: cupomBonito(i.nome), preco: Math.round((liq > 0 ? liq / i.qtd : i.unit) * 100) / 100, qtd: i.qtd }; });
+  if (!linhas.length) return null;
+  const mt = texto.match(/VALOR\s+A\s+PAGAR\D{0,12}(\d{1,5}[.,]\d{2})/i), up = texto.toUpperCase();
+  const pag = /CREDITO|CRÉDITO|MASTERCARD|VISA/.test(up) ? 'Cartão de crédito' : /DEBITO|DÉBITO/.test(up) ? 'Cartão de débito' : /PIX/.test(up) ? 'Pix' : '';
+  return { linhas, total: mt ? num(mt[1]) : 0, pag };
+}
+async function cupomNota(arqs) {
+  toast('Lendo a nota… pode demorar um pouco na primeira vez.');
+  try {
+    const ts = []; for (const a of arqs) ts.push(await cupomOcr(a));
+    const n = nfceTexto(ts.join('\n'));
+    if (!n) { toast('Não consegui ler os produtos da nota. Fotografe as linhas dos itens com mais luz e o papel esticado.'); return; }
+    toast(`Nota lida: ${n.linhas.length} itens` + (n.total ? ` • total ${money(n.total)}` : '') + (n.pag ? ` • ${n.pag}` : ''));
+    cupomMostrar(n.linhas);
+  } catch (e) { toast('Não consegui ler (precisa de internet na primeira vez).'); }
 }
 async function cupomArquivo(arq) {
   toast('Lendo o comprovante… pode demorar um pouco na primeira vez.');
@@ -2341,7 +2384,7 @@ const RANK_JOGOS = [
   ['paciencia', '♠️', 'Paciência', 1, 0, ' pts'], ['spider', '🕷️', 'Spider', 1, 0, ' pts'], ['tetris', '🧱', 'Tetris', 1, 0, ' pts'],
   ['cobrinha', '🐍', 'Cobrinha', 1, 0, ' pts'], ['2048', '🔳', '2048', 1, 0, ' pts'], ['sudoku_f', '🔢', 'Sudoku fácil', 0, 1, ''],
   ['sudoku_m', '🔢', 'Sudoku médio', 0, 1, ''], ['sudoku_d', '🔢', 'Sudoku difícil', 0, 1, ''], ['memoria', '🃏', 'Memória', 0, 0, ' jogadas'],
-  ['forca', '🔠', 'Forca', 1, 0, ' seguidas'], ['termo', '🟩', 'Termo', 1, 0, ' seguidas'], ['poker', '♥️', 'Poker', 1, 0, ' fichas'], ['domino', '🁣', 'Dominó', 1, 0, ' vitórias seguidas'], ['cruzadas', '🔤', 'Cruzadas', 1, 0, ' resolvidas']];
+  ['forca', '🔠', 'Forca', 1, 0, ' seguidas'], ['termo', '🟩', 'Termo', 1, 0, ' seguidas'], ['poker', '♥️', 'Poker', 1, 0, ' fichas'], ['domino', '🁣', 'Dominó', 1, 0, ' vitórias seguidas'], ['canastra', '🂡', 'Canastra', 1, 0, ' vitórias seguidas'], ['cruzadas', '🔤', 'Cruzadas', 1, 0, ' resolvidas']];
 const fmtRank = (j, v) => j[4] ? `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}` : v + j[5];
 const recLocal = k => +lsGet('rk_' + k, 0) || 0;
 async function registrar(chave, valor) {
@@ -3091,7 +3134,8 @@ const MEDALHAS = [
   ['cruzadas', '🔤', 'Cruzadinha raiz', 'Resolver 5 palavras cruzadas'], ['paciencia', '♠️', 'Paciente', 'Ganhar a Paciência'],
   ['spider', '🕷️', 'Aranha domada', 'Ganhar a Spider'], ['domino', '🁣', 'Dominó na mesa', 'Ganhar uma partida de Dominó'],
   ['domino3', '👑', 'Mestre do dominó', 'Ganhar 3 partidas seguidas de Dominó'], ['domino_carroca', '🛒', 'Batida de carroça', 'Ganhar uma rodada batendo com uma carroça (peça dupla)'],
-  ['domino_tranca', '🔒', 'Trancou o jogo', 'Ganhar uma rodada trancada'], ['domino_zero', '💥', 'Sem piedade', 'Ganhar uma partida de Dominó por 3 a 0']];
+  ['domino_tranca', '🔒', 'Trancou o jogo', 'Ganhar uma rodada trancada'], ['domino_zero', '💥', 'Sem piedade', 'Ganhar uma partida de Dominó por 3 a 0'],
+  ['canastra', '🂡', 'Rainha da canastra', 'Ganhar uma partida de Canastra'], ['canastra_limpa', '✨', 'Canastra limpa', 'Fazer uma canastra limpa (7 cartas sem curinga)']];
 const medalhasTem = () => { try { return JSON.parse(lsGet('medalhas', '{}')) || {}; } catch (e) { return {}; } };
 function medalha(id) {
   const t = medalhasTem(); if (t[id]) return; const m = MEDALHAS.find(x => x[0] === id); if (!m) return;
@@ -3106,6 +3150,7 @@ function medalhaAvalia(chave, v) {
   if (chave === 'poker' && v >= 2000) medalha('poker'); if (chave === 'cruzadas' && v >= 5) medalha('cruzadas');
   if (chave === 'paciencia') medalha('paciencia'); if (chave === 'spider') medalha('spider');
   if (chave === 'domino') { medalha('domino'); if (v >= 3) medalha('domino3'); }
+  if (chave === 'canastra') medalha('canastra');
 }
 function jogoMedalhas(el, info) {
   const t = medalhasTem(), n = MEDALHAS.filter(m => t[m[0]]).length; info(`${n}/${MEDALHAS.length}`);
@@ -3191,6 +3236,7 @@ function dmCria(n, duplas, dif) {
 
 const DM_PIPS = { 0: [], 1: [[.5, .5]], 2: [[.27, .27], [.73, .73]], 3: [[.27, .27], [.5, .5], [.73, .73]], 4: [[.27, .27], [.73, .27], [.27, .73], [.73, .73]], 5: [[.27, .27], [.73, .27], [.5, .5], [.27, .73], [.73, .73]], 6: [[.27, .2], [.73, .2], [.27, .5], [.73, .5], [.27, .8], [.73, .8]] };
 function dmTile(p, o = {}) {
+  if (o.flip) p = [p[1], p[0]];
   const s = o.s || 30, w = s * 2, pip = (n, ox) => DM_PIPS[n].map(([x, y]) => `<circle cx="${ox + x * s}" cy="${y * s}" r="${s * 0.075 + 1.3}" fill="#222"/>`).join('');
   return `<svg class="dmt ${o.cls || ''}" ${o.k !== undefined ? `data-act="dmPeca" data-k="${o.k}"` : ''} width="${w}" height="${s}" viewBox="0 0 ${w} ${s}"><rect x="1" y="1" width="${w - 2}" height="${s - 2}" rx="6" fill="#fdfdf5" stroke="#3b3b3b" stroke-width="2"/><line x1="${s}" y1="5" x2="${s}" y2="${s - 5}" stroke="#aaa" stroke-width="2"/>${pip(p[0], 0)}${pip(p[1], s)}</svg>`;
 }
@@ -3203,18 +3249,27 @@ function jogoDomino(el, info) {
       <div class="card"><b>Jogadores</b><div class="btns"><button class="btn ${cfg.n === 2 ? '' : 'sec'}" data-dm="n2">Você + 1</button><button class="btn ${cfg.n === 4 ? '' : 'sec'}" data-dm="n4">Você + 3</button></div>
       ${cfg.n === 4 ? `<label style="display:flex;gap:10px;align-items:center;margin-top:8px"><input type="checkbox" id="dm_duplas" ${cfg.duplas ? 'checked' : ''} style="width:22px;height:22px"> Jogar em duplas (você e o parceiro da frente)</label>` : ''}
       <b style="display:block;margin-top:10px">Computador</b><div class="btns"><button class="btn ${cfg.dif === 0 ? '' : 'sec'}" data-dm="d0">Fácil</button><button class="btn ${cfg.dif === 1 ? '' : 'sec'}" data-dm="d1">Esperto</button></div></div>
-      <button class="btn" data-dm="ini" style="margin-top:10px">▶ Começar</button><p class="mut" style="margin-top:10px">Sequência de vitórias: ${seq}</p></div>`;
+      ${temSalvo() ? '<button class="btn" data-dm="cont" style="margin-top:10px">▶️ Continuar jogo anterior</button>' : ''}<button class="btn ${temSalvo() ? 'sec' : ''}" data-dm="ini" style="margin-top:10px">▶ Começar ${temSalvo() ? 'novo' : ''}</button><p class="mut" style="margin-top:10px">Sequência de vitórias: ${seq}</p></div>`;
     info('');
   };
+  const SALVO = 'jogo_salvo_domino';
+  const salva = () => { try { if (!M || M.partida !== null) { localStorage.removeItem(SALVO); return; } const d = {}; for (const k of ['n', 'duplas', 'dif', 'alvo', 'nomes', 'maos', 'monte', 'cadeia', 'vez', 'passes', 'fim', 'partida', 'forcada', 'ult', 'rodada', 'vit', 'pts']) d[k] = M[k]; d.faltam = M.faltam.map(x => [...x]); localStorage.setItem(SALVO, JSON.stringify({ cfg, d, contado })); } catch (e) {} };
+  const restaura = () => { try { const j = JSON.parse(localStorage.getItem(SALVO) || 'null'); if (!j) return false; cfg = j.cfg; M = dmCria(j.d.n, j.d.duplas, j.d.dif); Object.assign(M, j.d); M.faltam = j.d.faltam.map(x => new Set(x)); contado = !!j.contado; msg = 'Partida retomada'; return true; } catch (e) { return false; } };
+  const temSalvo = () => { try { return !!localStorage.getItem(SALVO); } catch (e) { return false; } };
   const equipeTxt = e => M.duplas ? (e === 0 ? 'Vocês' : 'Eles') : (e === 0 ? 'Você' : M.nomes[e]);
   const desenha = () => {
     if (!M) return menu();
-    const e0 = M.eq(0), ne = M.nEq(), tiles = M.cadeia.map((p, i) => dmTile(p, { s: 26, cls: i === (M.ult && M.ult.lado === 'E' ? 0 : M.ult && M.ult.lado === 'D' ? M.cadeia.length - 1 : M.cadeia.length === 1 ? 0 : -1) ? 'novo' : '' })).join('');
+    const e0 = M.eq(0), ne = M.nEq(), nC = M.cadeia.length, novoI = M.ult && M.ult.lado === 'E' ? 0 : M.ult && M.ult.lado === 'D' ? nC - 1 : nC === 1 ? 0 : -1;
+    const larg = Math.min(window.innerWidth, 620) - 40, tam = 30, porLinha = Math.max(3, Math.floor(larg / (tam * 2 + 6)));
+    const linhasM = []; for (let i = 0; i < nC; i += porLinha) linhasM.push(M.cadeia.slice(i, i + porLinha).map((p, j) => ({ p, i: i + j })));
+    const tiles = linhasM.map((ln, r) => { const volta = r % 2 === 1, arr = volta ? [...ln].reverse() : ln;
+      return `<div class="dmlin">${arr.map(({ p, i }) => dmTile(p, { s: tam, flip: volta, cls: (i === novoI ? 'novo ' : '') + (i === 0 || i === nC - 1 ? 'ponta' : '') })).join('')}</div>`; }).join('');
+    const E = M.ends(), pontas = E ? `<div class="dmpontas"><span class="dmend">◀ Esquerda <b>${E[0]}</b></span><span class="dmend"><b>${E[1]}</b> Direita ▶</span></div>` : '';
     const placar = Array.from({ length: ne }, (_, e) => `<span style="display:inline-block;margin:0 8px"><b>${esc(equipeTxt(e))}</b> ${'●'.repeat(M.vit[e])}${'○'.repeat(Math.max(0, M.alvo - M.vit[e]))} <small class="mut">${M.pts[e]} pts</small></span>`).join('');
     const outros = M.nomes.map((nm, i) => i === 0 ? '' : `<span class="dmj ${M.vez === i && !M.fim ? 'vez' : ''}">${esc(nm)}<br>🁢 ${M.maos[i].length}</span>`).join('');
     const l = M.fim || M.partida !== null ? [] : M.legais(0), minha = M.vez === 0 && !M.fim && M.partida === null;
     const ok = new Set(l.map(x => x[0]));
-    const mao = M.maos[0].map((p, k) => dmTile(p, { s: 34, k, cls: (minha && ok.has(k) ? 'jogavel ' : minha ? 'fraca ' : '') + (escolhida === k ? 'sel ' : '') + (dica && dica[0] === k ? 'dica' : '') })).join('');
+    const mao = M.maos[0].map((p, k) => dmTile(p, { s: 40, k, cls: (minha && ok.has(k) ? 'jogavel ' : minha ? 'fraca ' : '') + (escolhida === k ? 'sel ' : '') + (dica && dica[0] === k ? 'dica' : '') })).join('');
     let acao = '';
     if (M.fim) {
       const f = M.fim, ganhei = f.venc === e0;
@@ -3230,9 +3285,10 @@ function jogoDomino(el, info) {
     info(`Vitórias ${M.vit[e0]}/${M.alvo}`);
     el.innerHTML = `<div style="padding:8px;max-width:620px;margin:auto"><div style="text-align:center">${placar}<button class="btn txt" data-dm="som" style="width:auto;padding:2px 8px">${som ? '🔊' : '🔈'}</button></div>
       <div style="text-align:center;margin:6px 0">${outros}${M.n === 2 ? `<span class="dmj">Monte<br>📦 ${M.monte.length}</span>` : ''}</div>
-      <div class="dmmesa">${tiles || '<span class="mut">Mesa vazia</span>'}</div>
+      ${pontas}<div class="dmmesa">${tiles || '<span class="mut">Mesa vazia</span>'}</div>
       <div style="text-align:center;min-height:22px;font-weight:700">${esc(M.fim ? '' : msg || (minha ? (M.forcada ? 'Você começa: jogue a maior carroça' : 'Sua vez!') : 'Vez de ' + M.nomes[M.vez] + '…'))}</div>
       ${acao}<div class="dmmao">${mao}</div></div>`;
+    salva();
     if (!M.fim) passo();
   };
   const fimTrata = () => {
@@ -3269,6 +3325,7 @@ function jogoDomino(el, info) {
     if (a === 'n2') { cfg.n = 2; cfg.duplas = false; menu(); } else if (a === 'n4') { cfg.n = 4; menu(); }
     else if (a === 'd0') { cfg.dif = 0; menu(); } else if (a === 'd1') { cfg.dif = 1; menu(); }
     else if (a === 'ini' || a === 'novo') { const c = el.querySelector('#dm_duplas'); if (c) cfg.duplas = c.checked; M = dmCria(cfg.n, cfg.duplas, cfg.dif); contado = false; seq = +lsGet('dom_seq', 0) || 0; msg = ''; escolhida = null; dica = null; desenha(); }
+    else if (a === 'cont') { if (restaura()) desenha(); else { toast('Não achei o jogo salvo'); menu(); } }
     else if (a === 'menu') { M = null; menu(); }
     else if (a === 'prox') { M.novaRodada(M.fim.venc >= 0 ? M.fim.quem : null); msg = ''; escolhida = null; dica = null; desenha(); }
     else if (a === 'lado') { joga(0, escolhida, b.dataset.l); }
@@ -3280,6 +3337,277 @@ function jogoDomino(el, info) {
   return () => { vivo = false; clearTimeout(timer); };
 }
 
+
+// ---------- Canastra (engine) ----------
+const CN_VAL = c => c.j ? 20 : c.r === 1 ? 15 : c.r === 2 ? 10 : c.r <= 7 ? 5 : 10;
+const cnCur = c => c.j || c.r === 2;
+function cnArruma(cards) {
+  if (cards.length < 3) return null;
+  const jok = cards.filter(c => c.j), resto = cards.filter(c => !c.j), nao2 = resto.filter(c => c.r !== 2);
+  if (!nao2.length) return null;
+  const suit = nao2[0].s; if (nao2.some(c => c.s !== suit)) return null;
+  const doisS = resto.filter(c => c.r === 2 && c.s === suit), doisO = resto.filter(c => c.r === 2 && c.s !== suit);
+  for (let nat2 = Math.min(1, doisS.length); nat2 >= 0; nat2--) {
+    const wilds = [...jok, ...doisO, ...doisS.slice(nat2)];
+    if (wilds.length > 1) continue;
+    const nat = [...nao2, ...doisS.slice(0, nat2)];
+    for (const alto of [false, true]) {
+      const rk = c => c.r === 1 && alto ? 14 : c.r, ranks = nat.map(rk);
+      if (new Set(ranks).size !== ranks.length) continue;
+      const mn = Math.min(...ranks), mx = Math.max(...ranks), lac = (mx - mn + 1) - ranks.length;
+      if (lac > wilds.length) continue;
+      const slots = nat.map(c => ({ c, rank: rk(c) }));
+      if (wilds.length) {
+        let r;
+        if (lac === 1) { r = mn; const set = new Set(ranks); while (set.has(r)) r++; }
+        else if (mx < 14) r = mx + 1; else if (mn > 1) r = mn - 1; else continue;
+        slots.push({ c: wilds[0], rank: r });
+      }
+      slots.sort((a, b) => a.rank - b.rank);
+      return { slots, cards: slots.map(s => s.c), sujo: wilds.length > 0 };
+    }
+  }
+  return null;
+}
+const cnCanastra = m => m.length >= 7;
+function cnBaralho() {
+  const d = []; let id = 0;
+  for (let k = 0; k < 2; k++) for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) d.push({ id: id++, r, s, j: false });
+  for (let k = 0; k < 4; k++) d.push({ id: id++, r: 0, s: -1, j: true });
+  for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
+  return d;
+}
+function cnCria(modo, alvo = 1500) { // modo: 'solo2' | 'solo3' | 'duplas'
+  const n = modo === 'solo2' ? 2 : modo === 'solo3' ? 3 : 4, duplas = modo === 'duplas';
+  const G = {
+    modo, n, duplas, alvo,
+    nomes: n === 2 ? ['Você', 'Bia'] : n === 3 ? ['Você', 'Léo', 'Bia'] : duplas ? ['Você', 'Léo', 'Bia (parceira)', 'Rafa'] : ['Você', 'Léo', 'Bia', 'Rafa'],
+    eq(i) { return this.duplas ? i % 2 : i; }, nEq() { return this.duplas ? 2 : this.n; },
+    pts: [], partida: null, rodada: 0, msg: '',
+    novaRodada(inicia) {
+      const d = cnBaralho(), ne = this.nEq();
+      this.maos = []; for (let i = 0; i < this.n; i++) this.maos.push(d.splice(0, 11));
+      this.mortos = []; for (let e = 0; e < ne; e++) this.mortos.push(d.splice(0, 11));
+      this.pegou = Array(ne).fill(false); this.melds = Array.from({ length: ne }, () => []);
+      this.monte = d; this.lixo = [this.monte.pop()]; this.vez = inicia || 0; this.fase = 0; this.semMonte = 0; this.pegas = 0; this.fim = null; this.rodada++; this.msg = '';
+      this.maos.forEach(m => cnOrdena(m));
+    },
+    temCan(e) { return this.melds[e].some(cnCanastra); },
+    podeBaixar(i, usadas, resultaEmCan) { // não deixa esvaziar a mão sem poder bater
+      const e = this.eq(i);
+      if (this.maos[i].length - usadas <= 1 && this.pegou[e] && !resultaEmCan) return false; return true;
+    },
+    podePegar(i) {
+      if (!this.lixo.length) return false;
+      const t = this.lixo[this.lixo.length - 1], e = this.eq(i), m = this.maos[i];
+      for (const ml of this.melds[e]) if (cnArruma([...ml, t])) return true;
+      for (let a = 0; a < m.length; a++) for (let b = a + 1; b < m.length; b++) if (cnArruma([t, m[a], m[b]])) return true;
+      return false;
+    },
+    compra(i) {
+      if (!this.monte.length) { this.encerra(i, false); return false; }
+      this.maos[i].push(this.monte.pop()); cnOrdena(this.maos[i]); this.fase = 1; this.pegas = 0; return true;
+    },
+    pegaLixo(i) {
+      if (!this.podePegar(i)) return false;
+      if (!this.monte.length) { this.semMonte = (this.semMonte || 0) + 1; if (this.semMonte > this.n * 2) return false; }
+      this.maos[i].push(...this.lixo); this.lixo = []; cnOrdena(this.maos[i]); this.fase = 1; this.pegas = (this.pegas || 0) + 1; return true;
+    },
+    tomaMorto(i) {
+      const e = this.eq(i); if (this.pegou[e]) return false;
+      this.pegou[e] = true; this.maos[i].push(...this.mortos[e]); this.mortos[e] = []; cnOrdena(this.maos[i]); return true;
+    },
+    depoisDeBaixar(i) {
+      if (!this.maos[i].length) {
+        if (this.tomaMorto(i)) { this.msg = this.nomes[i] + ' pegou o morto'; return; }
+        if (this.temCan(this.eq(i))) this.encerra(i, true);
+      }
+    },
+    baixa(i, idx) { // novo jogo com as cartas da mão (índices)
+      const cs = idx.map(k => this.maos[i][k]), r = cnArruma(cs); if (!r) return 'Isso não forma uma sequência (3+ cartas, mesmo naipe, em ordem, no máximo 1 curinga).';
+      const e = this.eq(i);
+      if (!this.podeBaixar(i, idx.length, cnCanastra(r.cards) || this.temCan(e))) return 'Sem canastra você precisa guardar pelo menos 2 cartas. (Canastra = 7 cartas seguidas.)';
+      this.pegas = 0; this.maos[i] = this.maos[i].filter((_, k) => !idx.includes(k)); this.melds[e].push(r.cards); this.depoisDeBaixar(i); return '';
+    },
+    junta(i, idx, mi) {
+      const e = this.eq(i), cs = idx.map(k => this.maos[i][k]), r = cnArruma([...this.melds[e][mi], ...cs]); if (!r) return 'Essas cartas não encaixam nesse jogo.';
+      if (!this.podeBaixar(i, idx.length, cnCanastra(r.cards) || this.temCan(e))) return 'Sem canastra você precisa guardar pelo menos 2 cartas. (Canastra = 7 cartas seguidas.)';
+      this.pegas = 0; this.maos[i] = this.maos[i].filter((_, k) => !idx.includes(k)); this.melds[e][mi] = r.cards; this.depoisDeBaixar(i); return '';
+    },
+    descarta(i, k) {
+      const e = this.eq(i);
+      if (this.maos[i].length === 1 && this.pegou[e] && !this.temCan(e)) return 'Para bater você precisa de uma canastra. Baixe mais jogos primeiro.';
+      const c = this.maos[i].splice(k, 1)[0]; this.lixo.push(c);
+      if (!this.maos[i].length) { if (this.tomaMorto(i)) { this.msg = this.nomes[i] + ' pegou o morto'; } else { this.encerra(i, true); return ''; } }
+      this.vez = (this.vez + 1) % this.n; this.fase = 0; return '';
+    },
+    encerra(i, bateu) {
+      const ne = this.nEq(), r = [];
+      for (let e = 0; e < ne; e++) {
+        let jogos = 0, can = 0, mao = 0;
+        this.melds[e].forEach(m => { jogos += m.reduce((s, c) => s + CN_VAL(c), 0); if (cnCanastra(m)) can += m.some(cnCur) && !cnLimpa(m) ? 100 : 200; });
+        for (let p = 0; p < this.n; p++) if (this.eq(p) === e) mao += this.maos[p].reduce((s, c) => s + CN_VAL(c), 0);
+        const bate = bateu && this.eq(i) === e ? 100 : 0, morto = this.pegou[e] ? 0 : -100;
+        const tot = jogos + can + bate - mao + morto; r.push({ jogos, can, bate, mao, morto, tot }); this.pts[e] = (this.pts[e] || 0) + tot;
+      }
+      let venc = null; if (this.pts.some(p => p >= this.alvo)) { let b = -1e9; this.pts.forEach((p, e) => { if (p > b) { b = p; venc = e; } }); this.partida = venc; }
+      this.fim = { quem: i, bateu, r };
+    }
+  };
+  for (let e = 0; e < G.nEq(); e++) G.pts.push(0);
+  G.novaRodada(0); return G;
+}
+function cnOrdena(m) { m.sort((a, b) => (a.j ? 99 : a.s) - (b.j ? 99 : b.s) || a.r - b.r); }
+// limpa = sem curinga atuando (dois natural no lugar do 2 vale como limpa)
+function cnLimpa(m) { const r = cnArruma(m); return !!r && !r.sujo; }
+// ---- computador ----
+function cnIa(G, i) {
+  const e = G.eq(i); let acoes = 0;
+  if (G.fase === 0) {
+    const t = G.lixo[G.lixo.length - 1];
+    const quer = t && (G.pegas || 0) < 2 && G.maos[i].length + G.lixo.length >= 4 && G.podePegar(i) && (G.lixo.length <= 7 || G.melds[e].some(ml => cnArruma([...ml, t])));
+    if (!(quer && G.pegaLixo(i))) { if (!G.compra(i)) return; }
+  }
+  const mao = () => G.maos[i];
+  const tenta = (idx, mi) => { const antes = mao().length; const msg = mi === undefined ? G.baixa(i, idx) : G.junta(i, idx, mi); return msg === ''; };
+  let mudou = true;
+  while (mudou && !G.fim && acoes++ < 40) {
+    mudou = false;
+    // 1) juntar aos jogos da equipe
+    for (let k = 0; k < mao().length && !mudou; k++) {
+      const c = mao()[k];
+      for (let mi = 0; mi < G.melds[e].length && !mudou; mi++) {
+        const ml = G.melds[e][mi]; if (cnCur(c) && !(ml.length === 6 && !ml.some(cnCur))) continue;
+        if (mao().length === 1 && G.pegou[e] === false) { /* ok, pega morto */ }
+        if (cnArruma([...ml, c]) && (mao().length > 1 || G.temCan(e) || cnCanastra([...ml, c]) || !G.pegou[e])) { if (tenta([k], mi)) mudou = true; }
+      }
+    }
+    if (mudou || G.fim) continue;
+    // 2) novos jogos com cartas naturais
+    for (let s = 0; s < 4 && !mudou; s++) {
+      const ns = mao().map((c, k) => ({ c, k })).filter(x => !cnCur(x.c) && x.c.s === s).sort((a, b) => a.c.r - b.c.r);
+      for (const alto of [false, true]) {
+        if (mudou) break;
+        const rk = x => x.c.r === 1 && alto ? 14 : x.c.r; const arr = ns.map(x => ({ ...x, v: rk(x) })).sort((a, b) => a.v - b.v);
+        const uniq = []; arr.forEach(x => { if (!uniq.length || uniq[uniq.length - 1].v !== x.v) uniq.push(x); });
+        let ini = 0;
+        while (ini < uniq.length && !mudou) {
+          let fim = ini; while (fim + 1 < uniq.length && uniq[fim + 1].v === uniq[fim].v + 1) fim++;
+          if (fim - ini >= 2) {
+            let idx = uniq.slice(ini, fim + 1).map(x => x.k);
+            while (idx.length >= 3 && !mudou) { if (tenta(idx)) mudou = true; else idx = idx.slice(0, idx.length - 1); }
+          }
+          ini = fim + 1;
+        }
+      }
+    }
+    if (mudou || G.fim) continue;
+    // 3) com um curinga (só se a mão está grande)
+    if (mao().length >= 9) {
+      const ws = mao().map((c, k) => ({ c, k })).filter(x => cnCur(x.c));
+      outer: for (const w of ws) for (let a = 0; a < mao().length; a++) for (let b = a + 1; b < mao().length; b++) {
+        if (a === w.k || b === w.k || cnCur(mao()[a]) || cnCur(mao()[b])) continue;
+        if (cnArruma([mao()[a], mao()[b], w.c]) && tenta([a, b, w.k])) { mudou = true; break outer; }
+      }
+    }
+  }
+  if (G.fim || !mao().length) return;
+  // descarte
+  const adv = []; for (let q = 0; q < G.nEq(); q++) if (q !== e) adv.push(...G.melds[q]);
+  let melhor = 0, bs = 1e9;
+  mao().forEach((c, k) => {
+    let sc = 0;
+    if (cnCur(c)) sc += 100;
+    mao().forEach((o, j) => { if (j === k || o.j) return; if (o.s === c.s && !cnCur(c)) { const d = Math.abs(o.r - c.r); if (d === 0) sc += 1.5; else if (d === 1) sc += 3; else if (d === 2) sc += 1.5; } });
+    if (!cnCur(c) && adv.some(ml => cnArruma([...ml, c]))) sc += 6;
+    sc += Math.random() * 0.5; if (sc < bs) { bs = sc; melhor = k; }
+  });
+  G.descarta(i, melhor);
+}
+
+// ---- tela da Canastra ----
+const CN_NAIPE = ['♠', '♥', '♦', '♣'], CN_RANK = r => ({ 1: 'A', 11: 'J', 12: 'Q', 13: 'K' })[r] || String(r);
+const cnCarta = (c, o = {}) => `<div class="cnc ${c.j ? 'jk' : (c.s === 1 || c.s === 2) ? 'rd' : ''} ${o.cls || ''}" ${o.k !== undefined ? `data-ck="${o.k}"` : ''}>${c.j ? '🃏' : `<b>${CN_RANK(c.r)}</b><span>${CN_NAIPE[c.s]}</span>`}</div>`;
+function jogoCanastra(el, info) {
+  let G = null, cfg = { modo: 'solo2' }, sel = new Set(), timer = null, vivo = true, contado = false, seq = +lsGet('can_seq', 0) || 0;
+  const SALVO = 'jogo_salvo_canastra';
+  const salva = () => { try { if (!G || G.partida !== null) { localStorage.removeItem(SALVO); return; } const d = {}; for (const k of ['modo', 'n', 'duplas', 'alvo', 'nomes', 'pts', 'partida', 'rodada', 'msg', 'maos', 'mortos', 'pegou', 'melds', 'monte', 'lixo', 'vez', 'fase', 'fim', 'semMonte', 'pegas']) d[k] = G[k]; localStorage.setItem(SALVO, JSON.stringify({ cfg, d, contado })); } catch (e) {} };
+  const restaura = () => { try { const j = JSON.parse(localStorage.getItem(SALVO) || 'null'); if (!j) return false; cfg = j.cfg; G = cnCria(j.d.modo, j.d.alvo); Object.assign(G, j.d); contado = !!j.contado; sel = new Set(); G.msg = 'Partida retomada'; return true; } catch (e) { return false; } };
+  const temSalvo = () => { try { return !!localStorage.getItem(SALVO); } catch (e) { return false; } };
+  const agenda = (ms, fn) => { clearTimeout(timer); timer = setTimeout(() => { if (vivo) fn(); }, ms); };
+  const menu = () => {
+    const op = (m, t) => `<button class="btn ${cfg.modo === m ? '' : 'sec'}" data-cn="m_${m}">${t}</button>`;
+    el.innerHTML = `<div style="padding:12px;max-width:520px;margin:auto"><h2 style="margin:4px 0">🂡 Canastra</h2>
+      <p class="mut">2 baralhos + 4 curingas. Faça jogos de 3+ cartas do mesmo naipe em sequência (o 2 e o 🃏 são curingas, no máximo 1 por jogo). 7 cartas seguidas = canastra: limpa (sem curinga) vale 200, suja 100. Bater: +100. Quem chegar a 1500 pontos ganha.</p>
+      <div class="card"><b>Como jogar</b><div class="btns" style="flex-wrap:wrap">${op('solo2', 'Você x 1')}${op('solo3', 'Cada um por si (3)')}${op('duplas', 'Duplas 2x2')}</div></div>
+      ${temSalvo() ? '<button class="btn" data-cn="cont" style="margin-top:10px">▶️ Continuar jogo anterior</button>' : ''}<button class="btn ${temSalvo() ? 'sec' : ''}" data-cn="ini" style="margin-top:10px">▶ Começar ${temSalvo() ? 'novo' : ''}</button><p class="mut" style="margin-top:10px">Vitórias seguidas: ${seq}</p></div>`;
+    info('');
+  };
+  const nomeEq = e => G.duplas ? (e === 0 ? 'Vocês' : 'Eles') : G.nomes[e];
+  const desenha = () => {
+    if (!G) return menu();
+    const e0 = G.eq(0), minha = G.vez === 0 && !G.fim && G.partida === null, topo = G.lixo[G.lixo.length - 1];
+    const placar = G.pts.map((p, e) => `<span style="margin:0 8px"><b>${esc(nomeEq(e))}</b> ${p} pts</span>`).join('');
+    const outros = G.nomes.map((nm, i) => i === 0 ? '' : `<span class="dmj ${G.vez === i && !G.fim ? 'vez' : ''}">${esc(nm)}<br>🂠 ${G.maos[i].length}</span>`).join('');
+    const jogosHtml = (e, meus) => G.melds[e].map((m, mi) => `<div class="cnjogo ${meus && minha && G.fase === 1 && sel.size ? 'alvo' : ''}" ${meus ? `data-cj="${mi}"` : ''}>${m.map(c => cnCarta(c, { cls: 'mini' })).join('')}${cnCanastra(m) ? `<span class="cnbad">${cnLimpa(m) ? '✨ limpa' : 'suja'}</span>` : ''}</div>`).join('') || '<small class="mut">nenhum jogo ainda</small>';
+    const outrosJogos = Array.from({ length: G.nEq() }, (_, e) => e).filter(e => e !== e0).map(e => `<div style="margin-top:6px"><small><b>Jogos de ${esc(nomeEq(e))}</b></small>${jogosHtml(e, false)}</div>`).join('');
+    const mao = G.maos[0].map((c, k) => cnCarta(c, { k, cls: sel.has(k) ? 'sel' : '' })).join('');
+    let acao = '';
+    if (G.fim) {
+      const f = G.fim;
+      acao = `<div class="card"><b>${f.bateu ? '🎉 ' + esc(G.nomes[f.quem]) + ' bateu!' : '📭 O monte acabou'}</b><table style="width:100%;font-size:13px;margin-top:6px"><tr><th></th><th>Jogos</th><th>Canastras</th><th>Bater</th><th>Mão</th><th>Morto</th><th>Total</th></tr>
+        ${f.r.map((x, e) => `<tr><td><b>${esc(nomeEq(e))}</b></td><td>${x.jogos}</td><td>${x.can}</td><td>${x.bate}</td><td>-${x.mao}</td><td>${x.morto}</td><td><b>${x.tot}</b></td></tr>`).join('')}</table>
+        ${G.partida !== null ? `<div style="margin:10px 0"><b>${G.partida === e0 ? '🏆 Você venceu a partida!' : '😢 Você perdeu a partida'}</b></div><button class="btn" data-cn="novo">🔄 Jogar de novo</button> <button class="btn sec" data-cn="menu">Mudar opções</button>` : '<button class="btn" data-cn="prox" style="margin-top:8px">▶ Próxima rodada</button>'}</div>`;
+    } else if (minha) {
+      if (G.fase === 0) acao = `<div class="btns"><button class="btn" data-cn="compra">📦 Comprar do monte (${G.monte.length})</button>${topo ? `<button class="btn sec" data-cn="lixo" ${G.podePegar(0) ? '' : 'disabled style="opacity:.45"'}>🗑 Pegar o lixo (${G.lixo.length})</button>` : ''}</div>`;
+      else acao = `<div class="btns" style="flex-wrap:wrap"><button class="btn" data-cn="baixa" ${sel.size >= 3 ? '' : 'disabled style="opacity:.45"'}>⬇ Baixar jogo (${sel.size})</button><button class="btn sec" data-cn="desc" ${sel.size === 1 ? '' : 'disabled style="opacity:.45"'}>🗑 Descartar</button><button class="btn txt" data-cn="limpa">Limpar</button></div><small class="mut">Toque nas cartas para escolher. Para juntar a um jogo seu, escolha as cartas e toque no jogo.</small>`;
+    }
+    info(`${G.pts.map((p, e) => nomeEq(e) + ' ' + p).join(' • ')}`);
+    el.innerHTML = `<div style="padding:8px;max-width:620px;margin:auto"><div style="text-align:center">${placar}</div>
+      <div style="text-align:center;margin:6px 0">${outros}<span class="dmj">📦 Monte<br>${G.monte.length}</span><span class="dmj">🗑 Lixo<br>${topo ? cnCarta(topo, { cls: 'mini' }) : '—'}</span></div>
+      <div class="dmmesa" style="min-height:70px;align-items:stretch"><small style="color:#fff"><b>Seus jogos${G.duplas ? ' (da dupla)' : ''}</b></small>${jogosHtml(e0, true)}</div>${outrosJogos}
+      <div style="text-align:center;min-height:22px;font-weight:700;margin-top:6px">${esc(G.fim ? '' : G.msg || (minha ? (G.fase === 0 ? 'Sua vez: compre uma carta ou pegue o lixo' : 'Baixe jogos e descarte uma carta') : 'Vez de ' + G.nomes[G.vez] + '…'))}</div>
+      ${acao}<div class="dmmao">${mao}</div></div>`;
+    salva(); if (!G.fim) passo();
+  };
+  const fimTrata = () => {
+    if (contado || !G.fim) return;
+    if (G.melds[G.eq(0)].some(m => cnCanastra(m) && cnLimpa(m))) medalha('canastra_limpa');
+    if (G.partida !== null) { contado = true; if (G.partida === G.eq(0)) { seq++; lsSet('can_seq', String(seq)); registrar('canastra', seq); } else { seq = 0; lsSet('can_seq', '0'); } }
+  };
+  function passo() {
+    if (!G || G.fim || G.partida !== null || G.vez === 0) return;
+    const i = G.vez; agenda(900, () => {
+      const ant = G.melds.map(m => m.length).reduce((a, b) => a + b, 0), ml = G.lixo.length; cnIa(G, i);
+      const novos = G.melds.map(m => m.length).reduce((a, b) => a + b, 0) - ant, t = G.lixo[G.lixo.length - 1];
+      G.msg = G.fim ? '' : `${G.nomes[i]} ${novos > 0 ? 'baixou jogo e ' : ''}descartou ${t ? CN_RANK(t.r) + (t.j ? '' : CN_NAIPE[t.s]) : ''}` ; if (t && t.j) G.msg = G.nomes[i] + ' descartou um curinga';
+      sel = new Set(); fimTrata(); desenha();
+    });
+  }
+  const erro = m => { if (m) { G.msg = '⚠️ ' + m; } };
+  el.addEventListener('click', e => {
+    if (!G && !e.target.closest('[data-cn]')) return;
+    const cj = e.target.closest('[data-cj]'), ck = e.target.closest('[data-ck]'), b = e.target.closest('[data-cn]');
+    if (G && !G.fim && G.vez === 0 && G.fase === 1) {
+      if (ck) { const k = +ck.dataset.ck; sel.has(k) ? sel.delete(k) : sel.add(k); G.msg = ''; desenha(); return; }
+      if (cj && sel.size) { const m = G.junta(0, [...sel], +cj.dataset.cj); G.msg = ''; erro(m); if (!m) sel = new Set(); fimTrata(); desenha(); return; }
+    }
+    if (!b) return; const a = b.dataset.cn;
+    if (a.startsWith('m_')) { cfg.modo = a.slice(2); menu(); }
+    else if (a === 'ini' || a === 'novo') { G = cnCria(cfg.modo, 1500); contado = false; seq = +lsGet('can_seq', 0) || 0; sel = new Set(); desenha(); }
+    else if (a === 'cont') { if (restaura()) desenha(); else { toast('Não achei o jogo salvo'); menu(); } }
+    else if (a === 'menu') { G = null; menu(); }
+    else if (a === 'prox') { G.novaRodada(0); sel = new Set(); desenha(); }
+    else if (!G || G.fim || G.vez !== 0) return;
+    else if (a === 'compra') { G.msg = ''; if (!G.compra(0)) fimTrata(); desenha(); }
+    else if (a === 'lixo') { G.msg = ''; if (!G.pegaLixo(0)) G.msg = '⚠️ Para pegar o lixo, a carta de cima precisa servir num jogo seu ou formar um jogo com 2 cartas da sua mão.'; desenha(); }
+    else if (a === 'baixa') { const m = G.baixa(0, [...sel]); G.msg = ''; erro(m); if (!m) sel = new Set(); fimTrata(); desenha(); }
+    else if (a === 'desc') { const m = G.descarta(0, [...sel][0]); G.msg = ''; erro(m); if (!m) sel = new Set(); fimTrata(); desenha(); }
+    else if (a === 'limpa') { sel = new Set(); G.msg = ''; desenha(); }
+  });
+  menu();
+  return () => { vivo = false; clearTimeout(timer); };
+}
 
 // ---------- Metas de economia (config/metas: "id|nome|alvo|guardado|aaaa-mm") ----------
 const metasLer = () => (S.cfg.metas || []).map(l => { const p = l.split('|'); return p.length >= 4 ? { id: p[0], nome: p[1], alvo: parseFloat(p[2]) || 0, guardado: parseFloat(p[3]) || 0, prazo: p[4] || '' } : null; }).filter(Boolean);
@@ -3323,7 +3651,7 @@ function telaGastosPessoa() {
   <div class="card"><b>Por categoria</b>${barras(agr(asCat))}</div>`;
 }
 
-const JOGOS_SITE = { ranking: ['🏆 Ranking da família', jogoRanking], '2048': ['🔳 2048', jogo2048], memoria: ['🃏 Jogo da memória', jogoMemoria], forca: ['🔠 Forca', jogoForca], termo: ['🟩 Termo', jogoTermo], poker: ['♥️ Poker', jogoPoker], domino: ['🁣 Dominó', jogoDomino], medalhas: ['🏅 Medalhas', jogoMedalhas], sudoku: ['🔢 Sudoku', jogoSudoku], cruzadas: ['🔤 Palavras cruzadas', jogoCruzadas], paciencia: ['♠️ Paciência', jogoPaciencia], spider: ['🕷️ Paciência Spider', jogoSpider], cobrinha: ['🐍 Cobrinha', jogoCobrinha], tetris: ['🧱 Tetris', jogoTetris] };
+const JOGOS_SITE = { ranking: ['🏆 Ranking da família', jogoRanking], '2048': ['🔳 2048', jogo2048], memoria: ['🃏 Jogo da memória', jogoMemoria], forca: ['🔠 Forca', jogoForca], termo: ['🟩 Termo', jogoTermo], poker: ['♥️ Poker', jogoPoker], domino: ['🁣 Dominó', jogoDomino], canastra: ['🂡 Canastra', jogoCanastra], medalhas: ['🏅 Medalhas', jogoMedalhas], sudoku: ['🔢 Sudoku', jogoSudoku], cruzadas: ['🔤 Palavras cruzadas', jogoCruzadas], paciencia: ['♠️ Paciência', jogoPaciencia], spider: ['🕷️ Paciência Spider', jogoSpider], cobrinha: ['🐍 Cobrinha', jogoCobrinha], tetris: ['🧱 Tetris', jogoTetris] };
 function telaFamiliaAba() {
   if (cfgSub === 'compras') return telaCompras();
   if (cfgSub === 'cardapio') return telaCardapio();
@@ -3353,6 +3681,7 @@ function telaJogos() {
     ${it('🔤', 'Palavras cruzadas', 'Um desafio novo toda vez • resolvidas: ' + recLocal('cruzadas'), 'cruzadas')}
     ${it('🔢', 'Sudoku', '3 níveis, notas e dica • melhor: ' + ['sudoku_f', 'sudoku_m', 'sudoku_d'].map((k, i) => recLocal(k) ? 'FMD'[i] + ' ' + fmtRank(RANK_JOGOS.find(x => x[0] === k), recLocal(k)) : '').filter(Boolean).join('  ') , 'sudoku')}
     ${it('🁣', 'Dominó', '2 ou 4 jogadores, duplas, dica e placar • seguidas: ' + (lsGet('dom_seq', 0) || 0), 'domino')}
+    ${it('🂡', 'Canastra', 'Duplas 2x2 ou cada um por si • seguidas: ' + (lsGet('can_seq', 0) || 0), 'canastra')}
     ${it('🏅', 'Medalhas', MEDALHAS.filter(m => medalhasTem()[m[0]]).length + ' de ' + MEDALHAS.length + ' conquistadas', 'medalhas')}
     ${it('♥️', 'Poker', 'Texas Hold\'em contra 3 • pico: ' + rec('poker'), 'poker')}
     ${it('🟩', 'Termo', 'Palavra de 5 letras • seguidas: ' + rec('termo'), 'termo')}
@@ -3482,6 +3811,7 @@ $app.addEventListener('click', async e => {
   else if (a === 'irCompras') { aba = 'familia'; cfgSub = 'compras'; render(); window.scrollTo(0, 0); }
   else if (a === 'cpAdd') cpAdd();
   else if (a === 'cpPedido') { const i = document.getElementById('cp_pedido'); if (i) { i.onchange = () => { if (i.files.length) pedidoArquivos([...i.files]); i.value = ''; }; i.click(); } }
+  else if (a === 'cpNota') { const i = document.getElementById('cp_nota'); if (i) { i.onchange = () => { if (i.files.length) cupomNota([...i.files]); i.value = ''; }; i.click(); } }
   else if (a === 'cpFoto') { const i = document.getElementById('cp_foto'); if (i) { i.onchange = () => { if (i.files[0]) cupomArquivo(i.files[0]); i.value = ''; }; i.click(); } }
   else if (a.startsWith('card')) cardAcao(a, e.target.closest('[data-act]'));
   else if (a === 'cpColar') cpColar();
