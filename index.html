@@ -169,7 +169,7 @@ input,select{width:100%;padding:12px;border:1.5px solid var(--lin);border-radius
 .baixo button{padding:6px 0;font-size:11px}
 .dmt{display:inline-block;margin:2px;vertical-align:middle}.dmt.novo{animation:dmpop .45s ease}.dmt.jogavel{cursor:pointer;filter:drop-shadow(0 0 4px #16a34a)}.dmt.fraca{opacity:.45}.dmt.sel{transform:translateY(-8px)}.dmt.dica{filter:drop-shadow(0 0 7px #eab308)}
 .dmmesa{display:flex;flex-wrap:wrap;justify-content:center;gap:0;min-height:70px;padding:8px;border-radius:14px;background:#14532d;margin:6px 0}.cnc{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;width:44px;height:62px;border-radius:7px;background:#fff;border:2px solid #333;margin:2px;font-size:18px;line-height:1;cursor:pointer;color:#111;user-select:none}.cnc.rd{color:#c81e1e}.cnc b{font-size:20px}.cnc.sel{transform:translateY(-12px);border-color:#16a34a;box-shadow:0 0 0 3px #16a34a66}.cnc.mini{width:28px;height:40px;font-size:12px;margin:1px;cursor:default;border-width:1px}.cnc.mini b{font-size:13px}.cnjogo{display:flex;flex-wrap:wrap;align-items:center;margin:4px 0;padding:3px;border-radius:8px}.cnjogo.alvo{background:#facc1555;outline:2px dashed #facc15;cursor:pointer}.cnbad{font-size:11px;font-weight:700;color:#fde68a;margin-left:4px}
-.dmlin{display:flex;justify-content:center;margin:1px 0}.dmt.ponta{filter:drop-shadow(0 0 3px #facc15)}.dmpontas{display:flex;justify-content:space-between;gap:8px;margin:6px 0}.dmend{flex:1;text-align:center;padding:8px;border-radius:12px;background:#fde68a;color:#422006;font-size:15px}.dmend b{font-size:24px}.dmmesa{flex-direction:column;flex-wrap:nowrap!important;align-items:center;padding:12px 6px!important;min-height:150px}.dmmao{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:8px}
+.dmlin{display:flex;justify-content:center;align-items:center;margin:1px 0}.dmt.ponta{filter:drop-shadow(0 0 3px #facc15)}.dmpontas{display:flex;justify-content:space-between;gap:8px;margin:6px 0}.dmend{flex:1;text-align:center;padding:8px;border-radius:12px;background:#fde68a;color:#422006;font-size:15px}.dmend b{font-size:24px}.dmmesa{flex-direction:column;flex-wrap:nowrap!important;align-items:center;padding:12px 6px!important;min-height:150px}.dmmao{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;margin-top:8px}
 .dmj{display:inline-block;margin:2px 6px;padding:4px 10px;border-radius:12px;background:var(--cd2,#e5e7eb);text-align:center;font-size:13px}.dmj.vez{outline:2px solid #16a34a}@keyframes dmpop{0%{transform:scale(.3) rotate(-12deg);opacity:0}100%{transform:none;opacity:1}}
 </style>
 </head>
@@ -2117,14 +2117,14 @@ function cpModelos() {
 function telaCompras() {
   const l = lerCompras(), tot = cent(l.reduce((a, c) => a + subCompra(c), 0)), car = cent(l.filter(c => c.ok).reduce((a, c) => a + subCompra(c), 0)), mar = l.filter(c => c.ok).length;
   const linhas = [...l].sort((a, b) => a.ok - b.ok).map(c => `<div class="lin" style="gap:10px;align-items:center"><input type="checkbox" ${c.ok ? 'checked' : ''} data-act="cpTog" data-id="${esc(c.id)}" style="width:22px;height:22px">
-    <div class="t clic-lin" data-act="cpEd" data-id="${esc(c.id)}" style="flex:1;${c.ok ? 'text-decoration:line-through;opacity:.6' : ''}"><b>${esc(c.nome)}</b><small>${c.preco > 0 ? `${qtdTxt(c.qtd)} × ${money(c.preco)}` : `${qtdTxt(c.qtd)} • toque para pôr o preço`}</small></div>
+    <div class="t clic-lin" data-act="cpEd" data-id="${esc(c.id)}" style="flex:1;${c.ok ? 'text-decoration:line-through;opacity:.6' : ''}"><b>${esc(c.nome)}</b><small>${c.preco > 0 ? `${qtdTxt(c.qtd)} × ${money(c.preco)}${(() => { const u = (lerHist().find(x => x.chave === normCp(c.nome)) || {}).ultimo; return u ? (c.ok ? (c.preco > u + 0.004 ? `  ↑ era ${money(u)}` : c.preco < u - 0.004 ? `  ↓ era ${money(u)}` : '') : `  • último ${money(u)}`) : ''; })()}` : `${qtdTxt(c.qtd)} • toque para pôr o preço${(() => { const u = (lerHist().find(x => x.chave === normCp(c.nome)) || {}).ultimo; return u ? ` (último ${money(u)})` : ''; })()}`}</small></div>
     ${c.preco > 0 ? `<b>${money(subCompra(c))}</b>` : ''}<button class="mini" data-act="cpDel" data-id="${esc(c.id)}" title="Tirar da lista">🗑</button></div>`).join('');
   return `${voltarCfg()}<div class="titulo" style="margin-top:0">🛒 Lista de compras</div>
   <div class="mut">Lista da família: todos veem e editam. Toque num item para pôr quantidade e preço.</div>
   <div class="card" style="position:sticky;top:${(document.querySelector('.topo') || {}).offsetHeight || 56}px;z-index:5"><div class="lin"><div class="t"><b>Total da lista</b></div><b style="font-size:20px">${money(tot)}</b></div>
     <div class="lin"><div class="t">No carrinho (marcados)</div><span>${money(car)}</span></div>
     <div class="mut">${l.length} itens • ${mar} marcados • faltam ${money(tot - car)}</div></div>
-  <div class="card"><div style="display:flex;gap:8px"><input id="cp_novo" placeholder="Adicionar item (ex.: Arroz)" autocomplete="off" style="flex:1"><button class="btn" data-act="cpAdd" style="width:auto">+ Adicionar</button></div><div id="cp_sug"></div><button class="btn sec" data-act="cpColar" style="margin-top:8px">📋 Colar lista</button><button class="btn sec" data-act="cpFoto" style="margin-top:8px">📸 Foto do comprovante</button><button class="btn sec" data-act="cpNota" style="margin-top:8px">🧾 Nota fiscal (1 ou mais fotos)</button><input type="file" id="cp_nota" accept="image/*" multiple style="display:none"><button class="btn sec" data-act="cpPedido" style="margin-top:8px">🧾 Print de pedido (iFood, Carrefour…)</button><input type="file" id="cp_pedido" accept="image/*" multiple style="display:none"><input type="file" id="cp_foto" accept="image/*" capture="environment" style="display:none"><button class="btn sec" data-act="cpRepetir" style="margin-top:8px" ${lerUlt().length ? '' : 'disabled'}>🔁 Repetir a última compra${lerUlt().length ? ` (${lerUlt().length} itens)` : ''}</button><button class="btn sec" data-act="cpModelos" style="margin-top:8px">📋 Listas prontas (${lerModelos().length})</button></div>
+  <div class="card"><div style="display:flex;gap:8px"><input id="cp_novo" placeholder="Adicionar item (ex.: Arroz)" autocomplete="off" style="flex:1"><button class="btn" data-act="cpAdd" style="width:auto">+ Adicionar</button></div><div id="cp_sug"></div><button class="btn sec" data-act="cpImportar" style="margin-top:8px">📷 Importar do print</button><div class="mut" style="margin:4px 0 0">Serve para lista, print de pedido (iFood, Carrefour…) e foto da nota fiscal.</div><input type="file" id="cp_imp" accept="image/*" multiple style="display:none"><button class="btn sec" data-act="cpRepetir" style="margin-top:8px" ${lerUlt().length ? '' : 'disabled'}>🔁 Repetir a última compra${lerUlt().length ? ` (${lerUlt().length} itens)` : ''}</button><button class="btn sec" data-act="cpModelos" style="margin-top:8px">📋 Listas prontas (${lerModelos().length})</button></div>
   <div class="card" style="padding:4px 14px">${linhas || '<p class="mut">A lista está vazia.</p>'}</div>
   ${l.length ? `<div class="btns"><button class="btn sec" data-act="cpLimpar" ${mar ? '' : 'disabled'}>Tirar os marcados da lista</button><button class="btn sec" data-act="cpDesm" ${mar ? '' : 'disabled'}>Desmarcar tudo</button></div>` : ''}`;
 }
@@ -2190,7 +2190,7 @@ function cupomMostrar(ls) {
   const ap = cupomApelidos();
   const d = janela(`<h2>🧾 Itens lidos</h2><div class="mut">Confira o nome de cada produto. O app aprende e, nas próximas vezes, já preenche sozinho.</div>
     ${ls.map((l, i) => { const sabe = ap[normCp(l.bruto)]; return `<div class="card" style="padding:8px"><label><input type="checkbox" data-c="${i}" checked> <small>${sabe ? '✅ já conheço' : '❓ no papel: ' + esc(l.bruto)}</small></label>
-      <input data-n="${i}" value="${esc(sabe || cupomBonito(l.bruto))}" placeholder="Produto" style="width:100%;margin-top:4px"><input data-p="${i}" inputmode="decimal" value="${String(l.preco).replace('.', ',')}" placeholder="Preço" style="width:100%;margin-top:4px"></div>`; }).join('')}
+      <input data-n="${i}" value="${esc(sabe || cupomBonito(l.bruto))}" placeholder="Produto" style="width:100%;margin-top:4px"><input data-p="${i}" inputmode="decimal" value="${String(l.preco).replace('.', ',')}" placeholder="Preço" style="width:100%;margin-top:4px">${(() => { const hh = lerHist().find(x => x.chave === normCp(sabe || cupomBonito(l.bruto))); return hh && hh.ultimo ? `<small class="mut">último preço: ${money(hh.ultimo)}${l.preco > hh.ultimo + 0.004 ? ' • ↑ subiu' : l.preco < hh.ultimo - 0.004 ? ' • ↓ baixou' : ' • = igual'}</small>` : ''; })()}</div>`; }).join('')}
     <div class="btns"><button class="btn" id="cp_ok">Guardar</button><button class="btn txt" id="cp_x">Cancelar</button></div>`);
   d.querySelector('#cp_x').onclick = () => d.remove();
   d.querySelector('#cp_ok').onclick = async () => {
@@ -2266,8 +2266,23 @@ function cpAdd() {
   gravarHist(regHist(lerHist(), n, 0));
 }
 const normCp = s => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/\s+/g, ' ').trim();
-function cpColar() {
-  const d = janela(`<h2>📋 Colar lista</h2><div class="mut" style="margin:-6px 0 8px">Um item por linha. Itens que já estão na lista não entram de novo.</div><textarea id="cp_txt" rows="8" style="width:100%" placeholder="Arroz&#10;Feijão&#10;Leite"></textarea><div class="btns"><button class="btn" id="cp_ok">Adicionar</button><button class="btn txt" id="cp_x">Cancelar</button></div>`);
+async function cpImportar(arqs) {
+  toast('Lendo o print… pode demorar um pouco na primeira vez.');
+  try {
+    const ts = []; for (const a of arqs) ts.push(await cupomOcr(a));
+    const t = ts.join('\n');
+    const ehNota = /NFC-?e|DANFE|CNPJ|Chave de acesso|Consumidor|Vl\.? ?Unit/i.test(t), ehPed = /ifood|carrefour|pedido|sacola|entrega|subtotal|rappi/i.test(t);
+    const nota = () => { const n = nfceTexto(t); if (n && n.linhas.length) { toast(`🧾 Nota lida: ${n.linhas.length} itens` + (n.total ? ` • total ${money(n.total)}` : '')); return n.linhas; } return []; };
+    const ped = () => { const vistos = new Set(), r = []; for (const l of pedidoParse(t)) { const k = normCp(l.bruto); if (!vistos.has(k)) { vistos.add(k); r.push(l); } } if (r.length) toast(`🛵 Pedido lido: ${r.length} itens`); return r; };
+    let ls = ehNota ? (nota().length ? nota() : (ehPed ? ped() : [])) : (ehPed ? (ped().length ? ped() : nota()) : []);
+    if (ls.length) { cupomMostrar(ls); return; }
+    const linhas = t.split('\n').map(x => x.trim()).filter(x => (x.match(/\p{L}/gu) || []).length >= 3 && !/\d{1,3}(?:\.\d{3})*,\d{2}/.test(x));
+    if (!linhas.length) { toast('Não achei itens no print. Tente um print mais nítido.'); return; }
+    cpColar(linhas.join('\n'));
+  } catch (e) { toast('Não consegui ler (precisa de internet na primeira vez).'); }
+}
+function cpColar(ini) {
+  const d = janela(`<h2>📋 Colar lista</h2><div class="mut" style="margin:-6px 0 8px">Um item por linha. Itens que já estão na lista não entram de novo.</div><textarea id="cp_txt" rows="8" style="width:100%" placeholder="Arroz&#10;Feijão&#10;Leite">${esc(ini || '')}</textarea><div class="btns"><button class="btn" id="cp_ok">Adicionar</button><button class="btn txt" id="cp_x">Cancelar</button></div>`);
   d.querySelector('#cp_x').onclick = () => { d.remove(); render(); };
   d.querySelector('#cp_ok').onclick = async () => {
     const atual = lerCompras(), vistos = new Set(atual.map(c => normCp(c.nome))), novos = []; let ja = 0;
@@ -2286,7 +2301,7 @@ function cpEditar(id) {
   const hh = lerHist().find(x => x.chave === normCp(c.nome));
   form({ titulo: 'Editar item', sub: 'Valor do item = quantidade × preço' + (hh && hh.ultimo ? ` • 💰 último pago ${money(hh.ultimo)} • 📊 média ${money(hh.media)}` : ''),
     campos: () => [{ id: 'nome', l: 'Nome', t: 't', val: c.nome }, { id: 'qtd', l: 'Quantidade', t: 'n', val: qtdTxt(c.qtd) }, { id: 'preco', l: 'Preço de cada um (R$)', t: 'n', val: c.preco ? nstr(c.preco) : '' }],
-    salvar: async v => { if (!v.nome) return 'Digite o nome.'; const q = v.qtd > 0 ? v.qtd : 1, pr = v.preco > 0 ? v.preco : 0; await gravarCompras(lerCompras().map(x => x.id === id ? { ...x, nome: v.nome, qtd: q, preco: pr } : x)); gravarHist(regHist(lerHist(), v.nome, c.ok ? pr : 0)); } });
+    salvar: async v => { if (!v.nome) return 'Digite o nome.'; const q = v.qtd > 0 ? v.qtd : 1, pr = v.preco > 0 ? v.preco : 0; await gravarCompras(lerCompras().map(x => x.id === id ? { ...x, nome: v.nome, qtd: q, preco: pr } : x)); let h3 = lerHist(); const ka = normCp(c.nome), kn = normCp(v.nome); if (ka !== kn && h3.some(h => h.chave === ka) && !h3.some(h => h.chave === kn)) h3 = h3.map(h => h.chave === ka ? { ...h, chave: kn, nome: v.nome.trim() } : h); gravarHist(regHist(h3, v.nome, c.ok ? pr : 0)); } });
 }
 // Ajuda "?" de cada tela: passos do capítulo + vídeos.
 function abrirAjuda() {
@@ -2404,6 +2419,19 @@ function fecharJogo() {
   if (limparJogo) { try { limparJogo(); } catch (e) {} limparJogo = null; }
   document.querySelectorAll('.tela-jogo').forEach(x => x.remove()); document.body.style.overflow = ''; render();
 }
+let JG_RETOMAR = false;
+const jgGet = k => { try { return JSON.parse(localStorage.getItem('jg_' + k)); } catch (e) { return null; } };
+const jgSet = (k, v) => { try { localStorage.setItem('jg_' + k, JSON.stringify(v)); } catch (e) {} };
+const jgDel = k => { try { localStorage.removeItem('jg_' + k); } catch (e) {} };
+const jgRetomar = k => { const r = JG_RETOMAR; JG_RETOMAR = false; return r ? jgGet(k) : null; };
+function jgPerguntar(k, abrir) {
+  const d = document.createElement('div'); d.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:99999;display:flex;align-items:center;justify-content:center;padding:20px';
+  d.innerHTML = '<div class="card" style="max-width:340px;width:100%;padding:18px;text-align:center"><h3 style="margin:0 0 8px">Jogo em andamento</h3><p class="mut">Você tem um jogo salvo. Quer continuar de onde parou?</p><button class="btn" id="jgk_c">▶️ Continuar jogo anterior</button><button class="btn sec" id="jgk_n" style="margin-top:8px">Começar novo</button><button class="btn sec" id="jgk_x" style="margin-top:8px">Cancelar</button></div>';
+  document.body.appendChild(d);
+  d.querySelector('#jgk_c').onclick = () => { d.remove(); JG_RETOMAR = true; abrir(); };
+  d.querySelector('#jgk_n').onclick = () => { d.remove(); jgDel(k); JG_RETOMAR = false; abrir(); };
+  d.querySelector('#jgk_x').onclick = () => d.remove();
+}
 function abrirJogo(titulo, montar) {
   document.querySelectorAll('.tela-jogo').forEach(x => x.remove());
   if (limparJogo) { try { limparJogo(); } catch (e) {} limparJogo = null; }
@@ -2429,7 +2457,7 @@ function jogo2048(el, info) {
   let g, pts, fim, ganhou;
   const COR = { 0: ['#CDC1B4', '#776E65'], 2: ['#EEE4DA', '#776E65'], 4: ['#EDE0C8', '#776E65'], 8: ['#F2B179', '#fff'], 16: ['#F59563', '#fff'], 32: ['#F67C5F', '#fff'], 64: ['#F65E3B', '#fff'], 128: ['#EDCF72', '#fff'], 256: ['#EDCC61', '#fff'], 512: ['#EDC850', '#fff'], 1024: ['#EDC53F', '#fff'], 2048: ['#EDC22E', '#fff'] };
   const add = () => { const v = g.map((x, i) => x ? -1 : i).filter(i => i >= 0); if (v.length) g[v[Math.floor(Math.random() * v.length)]] = Math.random() < 0.9 ? 2 : 4; };
-  const novo = () => { g = Array(16).fill(0); pts = 0; fim = false; ganhou = false; add(); add(); desenha(); };
+  const novo = () => { jgDel('2048'); g = Array(16).fill(0); pts = 0; fim = false; ganhou = false; add(); add(); desenha(); };
   const linha = l => { const a = l.filter(x => x); let ganho = 0; for (let i = 0; i < a.length - 1; i++) if (a[i] === a[i + 1]) { a[i] *= 2; ganho += a[i]; a.splice(i + 1, 1); } while (a.length < 4) a.push(0); return [a, ganho]; };
   const pode = () => g.includes(0) || g.some((v, i) => (i % 4 < 3 && v === g[i + 1]) || (i < 12 && v === g[i + 4]));
   const mover = (dx, dy) => {
@@ -2443,15 +2471,21 @@ function jogo2048(el, info) {
     desenha();
   };
   const desenha = () => {
-    info(`Pontos ${pts} • Recorde ${Math.max(recLocal('2048'), pts)}`);
-    el.innerHTML = `<div id="b2048" style="width:min(92vw,380px);aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px;background:#BBADA0;border-radius:14px;touch-action:none;position:relative">${g.map(v => { const [bg, fg] = COR[v] || ['#3C3A32', '#fff']; return `<div style="background:${bg};color:${fg};border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:${v >= 1024 ? 22 : v >= 128 ? 26 : 32}px">${v || ''}</div>`; }).join('')}${fim ? '<div style="position:absolute;inset:0;background:#fffb;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#333">Fim de jogo!</div>' : ''}</div>
-      ${ganhou && !fim ? '<div>🎉 Você chegou no 2048! Pode continuar.</div>' : ''}
-      <button class="btn" id="n2048" style="max-width:380px">Novo jogo</button><p class="mut">Use as setas do teclado ou deslize o dedo.</p>`;
+    if (fim) jgDel('2048'); else if (pts > 0) jgSet('2048', { g, pts, ganhou });
+    info('');
+    const cx = 'background:#BBADA0;border-radius:6px;padding:4px 14px;text-align:center;color:#fff;font-weight:800;font-size:20px;line-height:1.1';
+    el.innerHTML = `<div style="background:#FAF8EF;border-radius:14px;padding:12px;width:min(94vw,404px)">
+      <div style="display:flex;align-items:center;gap:8px"><div style="flex:1;font-size:44px;font-weight:800;color:#776E65">2048</div>
+        <div style="${cx}"><div style="font-size:11px;color:#EEE4DA">SCORE</div>${pts}</div><div style="${cx}"><div style="font-size:11px;color:#EEE4DA">BEST</div>${Math.max(recLocal('2048'), pts)}</div></div>
+      <div style="display:flex;align-items:center;gap:8px;margin:8px 0"><div style="flex:1;color:#776E65;font-size:14px">Junte os números e chegue ao <b>2048</b>!</div><button id="n2048" style="background:#8F7A66;color:#fff;border:0;border-radius:6px;padding:10px 14px;font-weight:800;cursor:pointer">New Game</button></div>
+      <div id="b2048" style="width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:8px;box-sizing:border-box;background:#BBADA0;border-radius:8px;touch-action:none;position:relative">${g.map(v => { const [bg, fg] = COR[v] || ['#3C3A32', '#fff']; return `<div style="background:${bg};color:${fg};border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:${v >= 1024 ? 22 : v >= 128 ? 26 : 32}px">${v || ''}</div>`; }).join('')}${fim ? '<div style="position:absolute;inset:0;background:#fffb;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:#333">Fim de jogo!</div>' : ''}</div>
+      ${ganhou && !fim ? '<div style="color:#776E65;margin-top:8px">🎉 Você chegou no 2048! Pode continuar.</div>' : ''}
+      <p style="color:#776E65;font-size:13px;margin:12px 0 0"><b>Como jogar:</b> use as setas do teclado ou deslize o dedo para mover os blocos. Quando dois blocos com o mesmo número se encostam, eles viram um só!</p></div>`;
     el.querySelector('#n2048').onclick = () => { if (!fim && pts > 0) registrar('2048', pts); novo(); };
     deslizar(el.querySelector('#b2048'), mover);
   };
   const off = teclas(e => { const m = SETAS[e.key]; if (!m) return false; mover(m[0], m[1]); return true; });
-  novo();
+  const sv48 = jgRetomar('2048'); if (sv48 && sv48.g && sv48.g.length === 16) { g = sv48.g; pts = sv48.pts; ganhou = !!sv48.ganhou; fim = false; desenha(); } else novo();
   return () => { off(); if (!fim && pts > 0) registrar('2048', pts); };
 }
 
@@ -2459,7 +2493,7 @@ function jogo2048(el, info) {
 function jogoMemoria(el, info) {
   const E = ['🐶', '🐱', '🦊', '🐼', '🐸', '🦁', '🐵', '🐰'];
   let cartas, aberta, trava, jog, achados, tm;
-  const novo = () => { clearTimeout(tm); cartas = [...E, ...E].map(e => ({ e, ok: false, v: false })).sort(() => Math.random() - 0.5); aberta = null; trava = false; jog = 0; achados = 0; desenha(); };
+  const novo = () => { clearTimeout(tm); cartas = [...E, ...E].map(e => ({ e, ok: false, v: false })).sort(() => Math.random() - 0.5); aberta = null; trava = false; jog = 0; achados = 0; jgDel('memoria'); desenha(); };
   const virar = i => {
     const c = cartas[i]; if (trava || c.ok || c.v) return; c.v = true;
     if (aberta === null) { aberta = i; desenha(); return; }
@@ -2468,25 +2502,28 @@ function jogoMemoria(el, info) {
     else { trava = true; desenha(); const a = aberta; aberta = null; tm = setTimeout(() => { c.v = false; cartas[a].v = false; trava = false; desenha(); }, 800); }
   };
   const desenha = () => {
+    if (achados === 8) jgDel('memoria'); else if (jog > 0) jgSet('memoria', { cartas: cartas.map(c => ({ e: c.e, ok: c.ok })), jog, achados });
     const rec = recLocal('memoria'); info(`Jogadas ${jog}${rec ? ' • Melhor ' + rec : ''}`);
     el.innerHTML = `<div style="width:min(92vw,380px);display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${cartas.map((c, i) => `<button data-i="${i}" style="aspect-ratio:1;border-radius:12px;font-size:34px;background:${c.ok ? '#BBF7D0' : c.v ? 'var(--card)' : 'var(--pri)'};color:var(--onpri);border:var(--borda);box-shadow:var(--sombra)">${c.v || c.ok ? c.e : '❓'}</button>`).join('')}</div>
       ${achados === 8 ? `<h2>🎉 Parabéns! ${jog} jogadas</h2>` : ''}<button class="btn" id="nm" style="max-width:380px">Novo jogo</button>`;
     el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => virar(+b.dataset.i)); el.querySelector('#nm').onclick = novo;
   };
-  novo(); return () => clearTimeout(tm);
+  const svm = jgRetomar('memoria'); if (svm && svm.cartas && svm.cartas.length === 16) { cartas = svm.cartas.map(c => ({ e: c.e, ok: c.ok, v: false })); aberta = null; trava = false; jog = svm.jog; achados = svm.achados; desenha(); } else novo();
+  return () => clearTimeout(tm);
 }
 
 // --- Forca
 const PALAVRAS = ['SALARIO', 'FATURA', 'CARTAO', 'BOLETO', 'DINHEIRO', 'ECONOMIA', 'MERCADO', 'ALUGUEL', 'POUPANCA', 'INVESTIR', 'DESCONTO', 'PARCELA', 'JUROS', 'SALDO', 'EXTRATO', 'LIMITE', 'FAMILIA', 'VIAGEM', 'FERIAS', 'ELEFANTE', 'BANANA', 'COMPUTADOR', 'CHOCOLATE', 'BICICLETA', 'JARDIM', 'PRAIA', 'MONTANHA', 'FUTEBOL', 'CELULAR', 'JANELA', 'GUITARRA', 'TARTARUGA', 'ABACAXI', 'MELANCIA', 'BORBOLETA', 'CACHORRO', 'SORVETE', 'PIPOCA', 'FOGUETE', 'BRASIL', 'AMIZADE', 'CAMINHAO', 'ESCOLA', 'PRESENTE', 'TELEFONE', 'VENTILADOR', 'GELADEIRA', 'LARANJA', 'MACACO', 'ARCOIRIS'];
 function jogoForca(el, info) {
   let pal, ach, err, fim, seq = 0; const MAX = 6;
-  const novo = () => { pal = PALAVRAS[Math.floor(Math.random() * PALAVRAS.length)]; ach = new Set(); err = 0; fim = ''; desenha(); };
+  const novo = () => { jgDel('forca'); pal = PALAVRAS[Math.floor(Math.random() * PALAVRAS.length)]; ach = new Set(); err = 0; fim = ''; desenha(); };
   const tentar = l => {
     if (fim || ach.has(l)) return; ach.add(l); if (!pal.includes(l)) err++;
     if ([...pal].every(c => ach.has(c))) { fim = 'ganhou'; seq++; registrar('forca', seq); } else if (err >= MAX) { fim = 'perdeu'; seq = 0; }
     desenha();
   };
   const desenha = () => {
+    if (fim) jgDel('forca'); else if (ach.size || err) jgSet('forca', { pal, ach: [...ach], err, seq });
     info(`Seguidas ${seq} • Recorde ${Math.max(recLocal('forca'), seq)}`);
     el.innerHTML = `<div style="font-size:26px">${'❤️'.repeat(MAX - err)}${'🖤'.repeat(err)}</div>
       <div style="font-size:34px;font-weight:800;letter-spacing:6px;text-align:center;margin:8px 0">${[...pal].map(c => ach.has(c) || fim === 'perdeu' ? `<span style="${fim === 'perdeu' && !ach.has(c) ? 'color:var(--mal,#DC2626)' : ''}">${c}</span>` : '_').join(' ')}</div>
@@ -2497,7 +2534,8 @@ function jogoForca(el, info) {
     const nf = el.querySelector('#nf'); if (nf) nf.onclick = novo;
   };
   const off = teclas(e => { const l = (e.key || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toUpperCase(); if (/^[A-Z]$/.test(l)) { tentar(l); return true; } if (e.key === 'Enter' && fim) { novo(); return true; } return false; });
-  novo(); return off;
+  const svf = jgRetomar('forca'); if (svf && PALAVRAS.includes(svf.pal)) { pal = svf.pal; ach = new Set(svf.ach); err = svf.err; seq = svf.seq || 0; fim = ''; desenha(); } else novo();
+  return off;
 }
 
 // --- Termo (adivinhe a palavra de 5 letras em 6 tentativas)
@@ -2513,7 +2551,7 @@ function jogoTermo(el, info) {
   let alvo = '', alvoN = '', tent = [], atual = '', fim = '', modo = null, seq = +lsGet('termo_seq', 0) || 0;
   const COR = { v: '#16A34A', a: '#CA8A04', c: '#6B7280' };
   const dia = () => Math.floor((Date.now() - new Date().getTimezoneOffset() * 60000) / 86400000);
-  const novo = m => { modo = m; alvo = m === 'dia' ? TERMO_PAL[(dia() * 7919) % TERMO_PAL.length] : TERMO_PAL[Math.floor(Math.random() * TERMO_PAL.length)]; alvoN = termoN(alvo); tent = []; atual = ''; fim = ''; desenha(); };
+  const novo = m => { modo = m; alvo = m === 'dia' ? TERMO_PAL[(dia() * 7919) % TERMO_PAL.length] : TERMO_PAL[Math.floor(Math.random() * TERMO_PAL.length)]; alvoN = termoN(alvo); tent = []; atual = ''; fim = ''; jgDel('termo'); desenha(); };
   const enviar = () => {
     if (fim || atual.length < 5) { if (!fim) toast('Faltam letras'); return; }
     tent.push(atual);
@@ -2524,6 +2562,7 @@ function jogoTermo(el, info) {
   const letra = l => { if (!fim && atual.length < 5) { atual += l; desenha(); } };
   const apagar = () => { if (!fim) { atual = atual.slice(0, -1); desenha(); } };
   const desenha = () => {
+    if (modo) { if (fim) jgDel('termo'); else if (tent.length) jgSet('termo', { modo, alvo, tent }); }
     info(`Seguidas ${seq} • Recorde ${Math.max(recLocal('termo'), seq)}`);
     if (!modo) { el.innerHTML = `<h2>🟩 Termo</h2><p class="mut" style="max-width:340px;text-align:center">Descubra a palavra de 5 letras em 6 tentativas.<br>🟩 letra certa no lugar certo<br>🟨 letra certa no lugar errado<br>⬜ letra que não tem na palavra</p>
       <button class="btn" id="t_dia" style="max-width:340px">📅 Palavra do dia (igual para todos)</button><button class="btn sec" id="t_ale" style="max-width:340px;margin-top:8px">🎲 Palavra aleatória</button>`;
@@ -2540,6 +2579,7 @@ function jogoTermo(el, info) {
     const nv = el.querySelector('#t_nova'); if (nv) nv.onclick = () => novo('ale');
   };
   const off = teclas(e => { if (!modo) return false; const l = termoN(e.key || ''); if (/^[A-Z]$/.test(l) && (e.key || '').length === 1) { letra(l); return true; } if (e.key === 'Enter') { enviar(); return true; } if (e.key === 'Backspace') { apagar(); return true; } return false; });
+  const svt = jgRetomar('termo'); if (svt && svt.alvo) { modo = svt.modo; alvo = svt.alvo; alvoN = termoN(alvo); tent = svt.tent || []; }
   desenha(); return off;
 }
 
@@ -2569,16 +2609,20 @@ function jogoPoker(el, info) {
   const BB = 20, SB = 10, INI = 1000; let timer = null, vivo = true;
   let J, baralho, mesa, dealer = 0, fase, apostaAtual, pendentes, vez, msg, fimMao, pico = INI, over = false;
   const nomes = ['Você', 'Bia', 'Carlos', 'Dona Rita'];
-  const cartaTxt = c => `<span style="display:inline-block;min-width:34px;padding:6px 4px;margin:0 2px;border-radius:6px;background:#fff;color:${c[1] > 0 && c[1] < 3 ? '#DC2626' : '#111'};font-weight:800;border:1px solid #999">${pkNome(c[0])}${PK_NAIPES[c[1]]}</span>`;
-  const verso = '<span style="display:inline-block;min-width:34px;padding:6px 4px;margin:0 2px;border-radius:6px;background:#2563EB;color:#2563EB;border:1px solid #999">▒▒</span>';
+  const cartaTxt = c => `<span style="display:inline-flex;flex-direction:column;align-items:center;width:42px;height:60px;margin:0 2px;padding-top:2px;border-radius:6px;background:#fff;color:${c[1] > 0 && c[1] < 3 ? '#DC2626' : '#111'};font-weight:800;border:1px solid #bbb;line-height:1.1;box-sizing:border-box;vertical-align:top"><span style="font-size:18px">${pkNome(c[0])}</span><span style="font-size:22px">${PK_NAIPES[c[1]]}</span></span>`;
+  const verso = '<span style="display:inline-block;width:32px;height:46px;margin:0 2px;border-radius:5px;background:#B91C1C;border:2px solid #fff;box-sizing:border-box;vertical-align:top"></span>';
+  let regras = false;
+  const PK_MAOS = [['1. Straight flush', '5 cartas seguidas do mesmo naipe', '9♥ 8♥ 7♥ 6♥ 5♥'], ['2. Quadra', '4 cartas iguais', 'K♠ K♥ K♦ K♣ 3♠'], ['3. Full house', 'Uma trinca + um par', 'Q♠ Q♥ Q♦ 7♣ 7♠'], ['4. Flush', '5 cartas do mesmo naipe (fora de sequência)', 'A♦ J♦ 8♦ 6♦ 2♦'], ['5. Sequência', '5 cartas seguidas, naipes variados', '10♠ 9♥ 8♦ 7♣ 6♠'], ['6. Trinca', '3 cartas iguais', '8♠ 8♥ 8♦ K♣ 2♠'], ['7. Dois pares', 'Dois pares diferentes', 'J♠ J♥ 4♦ 4♣ A♠'], ['8. Par', '2 cartas iguais', '10♠ 10♥ A♦ 7♣ 3♠'], ['9. Carta alta', 'Nenhuma combinação: vale a carta mais alta', 'A♠ J♥ 8♦ 5♣ 2♠']];
+  const PK_PASSOS = ['🎯 <b>Objetivo:</b> ficar com todas as fichas da mesa. Em cada mão, quem tem a melhor combinação de 5 cartas (ou o último que não desistiu) leva o pote.', '🃏 Cada jogador recebe <b>2 cartas só dele</b>. No meio da mesa ficam até <b>5 cartas</b> que todos usam (as comunitárias).', '🔁 A mão tem 4 rodadas de apostas: <b>Pré-flop</b> (só suas 2 cartas), <b>Flop</b> (3 cartas na mesa), <b>Turn</b> (a 4ª) e <b>River</b> (a 5ª). Depois vem o <b>Showdown</b>: todos mostram as cartas.', '✅ <b>Passar:</b> não aposta (só dá se ninguém apostou). <b>Pagar:</b> cobre a aposta atual. <b>Aumentar:</b> sobe a aposta. <b>Desistir:</b> sai da mão e perde o que já pôs. <b>Tudo:</b> aposta todas as fichas.', '🅓 O botão D (dealer) muda de lugar a cada mão. Os dois jogadores depois dele pagam as apostas obrigatórias (small e big blind).', '🏆 Você monta a melhor mão de 5 cartas usando as suas 2 + as da mesa (pode usar as 2, só 1 ou nenhuma). Se empatar, o pote é dividido.'];
+  const telaRegras = () => { info(''); el.innerHTML = `<div style="background:#0B5D34;color:#fff;border-radius:14px;padding:14px;width:min(96vw,460px);box-sizing:border-box"><h2 style="margin:0 0 8px">📖 Como jogar Poker (Texas Hold'em)</h2>${PK_PASSOS.map(t => `<p style="margin:6px 0;font-size:14px">${t}</p>`).join('')}<h3 style="color:#FDE68A;margin:14px 0 0">🏅 Pontuação das mãos (da mais forte para a mais fraca)</h3>${PK_MAOS.map(m => `<div style="background:#0004;border-radius:10px;padding:10px;margin-top:8px"><b style="color:#FDE68A">${m[0]}</b><div style="font-size:13px">${m[1]}</div><div style="font-weight:800;color:#D1FAE5">Ex.: ${m[2]}</div></div>`).join('')}<p style="font-size:13px">Dica: o A pode ser a carta mais alta ou a mais baixa na sequência A-2-3-4-5. Se duas pessoas têm a mesma combinação, ganha quem tem as cartas mais altas.</p><button class="btn" id="pk_volta">Voltar para a mesa</button></div>`; el.querySelector('#pk_volta').onclick = () => { regras = false; desenha(); }; };
   const novoBaralho = () => { const b = []; for (let v = 2; v <= 14; v++) for (let n = 0; n < 4; n++) b.push([v, n]); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
   const proxVivo = i => { for (let k = 1; k <= 4; k++) { const j = (i + k) % 4; if (J[j].fichas > 0 || J[j].tot > 0) return j; } return i; };
   const ativos = () => J.filter(p => !p.dobrou);
   const paga = (p, q) => { q = Math.min(q, p.fichas); p.fichas -= q; p.ap += q; p.tot += q; if (p.fichas === 0) p.allin = true; };
   const pote = () => J.reduce((a, p) => a + p.tot, 0);
   function novaMao() {
-    if (J[0].fichas <= 0) { over = true; registrar('poker', pico); desenha(); return; }
-    if (J.slice(1).every(p => p.fichas <= 0)) { over = true; registrar('poker', pico); desenha(); return; }
+    if (J[0].fichas <= 0) { over = true; jgDel('poker'); registrar('poker', pico); desenha(); return; }
+    if (J.slice(1).every(p => p.fichas <= 0)) { over = true; jgDel('poker'); registrar('poker', pico); desenha(); return; }
     baralho = novoBaralho(); mesa = []; fase = 0; fimMao = false; msg = '';
     J.forEach(p => { p.mao = p.fichas > 0 ? [baralho.pop(), baralho.pop()] : []; p.dobrou = p.fichas <= 0; p.allin = false; p.ap = 0; p.tot = 0; p.ult = ''; });
     do { dealer = (dealer + 1) % 4; } while (J[dealer].fichas <= 0);
@@ -2637,7 +2681,7 @@ function jogoPoker(el, info) {
     ganhos.forEach((g, i) => J[i].fichas += g);
     const venc = ganhos.map((g, i) => [g, i]).filter(x => x[0] > 0).map(x => x[1]);
     msg = vivos.length === 1 ? `${nomes[venc[0]]} ganhou ${ganhos[venc[0]]} (todos desistiram)` : venc.map(i => `${nomes[i]} ganhou ${ganhos[i]} com ${pkCatDe(sc[i])}`).join(' • ');
-    fimMao = true; pico = Math.max(pico, J[0].fichas); registrar('poker', pico); vez = -1; desenha();
+    fimMao = true; pico = Math.max(pico, J[0].fichas); registrar('poker', pico); vez = -1; jgSet('poker', { f: J.map(p => p.fichas), pico }); desenha();
   }
   function passo() {
     if (!vivo) return;
@@ -2646,19 +2690,21 @@ function jogoPoker(el, info) {
   }
   function desenha() {
     info(`Fichas ${J[0].fichas} • Pico ${Math.max(pico, recLocal('poker'))}`);
+    if (regras) { telaRegras(); return; }
     if (over) { el.innerHTML = `<h2>${J[0].fichas > 0 ? '🏆 Você ganhou de todo mundo!' : '😢 Acabaram as suas fichas'}</h2><p class="mut">Maior quantidade de fichas: ${pico}</p><button class="btn" id="pk_novo" style="max-width:320px">🔄 Jogar de novo</button>`; el.querySelector('#pk_novo').onclick = inicio; return; }
     const mostra = i => fimMao && !J[i].dobrou;
-    const bots = [1, 2, 3].map(i => { const p = J[i]; return `<div class="card" style="flex:1;min-width:0;padding:6px;text-align:center;${vez === i ? 'outline:2px solid #16A34A' : ''}${p.dobrou ? ';opacity:.45' : ''}"><b style="font-size:13px">${nomes[i]}${dealer === i ? ' 🅓' : ''}</b><div style="font-size:12px">💰 ${p.fichas}</div><div style="min-height:34px">${p.mao.length ? (mostra(i) ? p.mao.map(cartaTxt).join('') : verso + verso) : ''}</div><div class="mut" style="font-size:11px;min-height:14px">${p.fichas <= 0 && p.tot === 0 ? 'sem fichas' : p.ult}</div></div>`; }).join('');
-    const mesaTxt = Array.from({ length: 5 }, (_, i) => mesa[i] ? cartaTxt(mesa[i]) : '<span style="display:inline-block;min-width:34px;padding:6px 4px;margin:0 2px;border-radius:6px;border:1px dashed #999">&nbsp;&nbsp;</span>').join('');
+    const bots = [1, 2, 3].map(i => { const p = J[i]; return `<div class="card" style="flex:1;min-width:0;padding:6px;text-align:center;background:#0004;color:#fff;border:0;${vez === i ? 'outline:2px solid #16A34A' : ''}${p.dobrou ? ';opacity:.45' : ''}"><b style="font-size:13px">${nomes[i]}${dealer === i ? ' 🅓' : ''}</b><div style="font-size:12px">💰 ${p.fichas}</div><div style="min-height:34px">${p.mao.length ? (mostra(i) ? p.mao.map(cartaTxt).join('') : verso + verso) : ''}</div><div class="mut" style="font-size:11px;min-height:14px">${p.fichas <= 0 && p.tot === 0 ? 'sem fichas' : p.ult}</div></div>`; }).join('');
+    const mesaTxt = Array.from({ length: 5 }, (_, i) => mesa[i] ? cartaTxt(mesa[i]) : '<span style="display:inline-block;width:42px;height:60px;margin:0 2px;border-radius:6px;background:#0003;border:1px solid #fff5;box-sizing:border-box;vertical-align:top"></span>').join('');
     const eu = J[0], falta = apostaAtual - eu.ap, minha = vez === 0 && !fimMao;
-    const bt = (id, t, on = true) => `<button class="btn ${id === 'd' ? 'sec' : ''}" data-a="${id}" ${on ? '' : 'disabled'} style="flex:1;padding:10px 4px;font-size:14px">${t}</button>`;
+    const bt = (id, t, on = true) => `<button class="btn ${id === 'd' ? 'sec' : ''}" data-a="${id}" ${on ? '' : 'disabled'} style="flex:1;padding:10px 4px;font-size:14px${id === 'd' ? ';color:#fff;border-color:#fff8' : ''}">${t}</button>`;
     const pt = pote();
-    el.innerHTML = `<div style="width:min(96vw,460px)"><div style="display:flex;gap:6px">${bots}</div>
-      <div class="card" style="text-align:center;margin:8px 0"><div class="mut">Pote: <b>${pt}</b></div><div>${mesaTxt}</div></div>
-      <div class="card" style="text-align:center;${minha ? 'outline:2px solid #16A34A' : ''}"><b>Você${dealer === 0 ? ' 🅓' : ''}</b> • 💰 ${eu.fichas} <small class="mut">${eu.ult}</small><div style="margin-top:4px">${eu.mao.length ? eu.mao.map(cartaTxt).join('') : ''}</div>${!fimMao && eu.mao.length && !eu.dobrou ? `<div class="mut" style="font-size:12px">${mesa.length ? pkCatDe(pkMelhor([...eu.mao, ...mesa].length >= 5 ? [...eu.mao, ...mesa] : [...eu.mao, ...mesa])) : ''}</div>` : ''}</div>
+    el.innerHTML = `<div style="width:min(96vw,460px);background:#0B5D34;border-radius:14px;padding:10px;box-sizing:border-box;color:#fff"><button class="btn sec" id="pk_regras" style="margin-bottom:8px;color:#fff;border-color:#fff8">📖 Regras e pontuação das mãos</button><div style="display:flex;gap:6px">${bots}</div>
+      <div style="text-align:center;margin:8px 0;background:#0F7A45;border:3px solid #5B3A1E;border-radius:50px;padding:14px 8px"><div style="color:#FDE68A">Pote: <b>${pt} 🪙</b></div><div>${mesaTxt}</div></div>
+      <div class="card" style="text-align:center;background:#0004;color:#fff;border:0;${minha ? 'outline:2px solid #FDE68A' : ''}"><b>Você${dealer === 0 ? ' 🅓' : ''}</b> • 💰 ${eu.fichas} <small class="mut">${eu.ult}</small><div style="margin-top:4px">${eu.mao.length ? eu.mao.map(cartaTxt).join('') : ''}</div>${!fimMao && eu.mao.length && !eu.dobrou ? `<div style="font-size:13px;font-weight:800;color:#FDE68A">${mesa.length ? 'Sua mão: ' + pkCatDe(pkMelhor([...eu.mao, ...mesa].length >= 5 ? [...eu.mao, ...mesa] : [...eu.mao, ...mesa])) : ''}</div>` : ''}</div>
       <div style="min-height:40px;text-align:center;margin:6px 0"><b>${msg}</b>${!fimMao && !minha && !eu.dobrou && !eu.allin ? '<span class="mut">Aguarde a vez…</span>' : ''}${!fimMao && eu.dobrou ? '<span class="mut">Você desistiu. Aguarde…</span>' : ''}</div>
       ${fimMao ? '<button class="btn" data-a="prox">▶ Próxima mão</button>' : `<div style="display:flex;gap:6px">${bt('d', 'Desistir', minha)}${bt('p', falta > 0 ? `Pagar ${Math.min(falta, eu.fichas)}` : 'Passar', minha)}</div>
       <div style="display:flex;gap:6px;margin-top:6px">${bt('r1', `+${Math.max(BB, Math.round(pt / 2 / 10) * 10)}`, minha && eu.fichas > falta)}${bt('r2', `+${Math.max(BB * 2, Math.round(pt / 10) * 10)}`, minha && eu.fichas > falta)}${bt('r3', 'Tudo', minha && eu.fichas > 0)}</div>`}</div>`;
+    el.querySelector('#pk_regras').onclick = () => { regras = true; desenha(); };
     el.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
       const a = b.dataset.a; if (a === 'prox') { novaMao(); return; } if (vez !== 0 || fimMao) return;
       const f = apostaAtual - J[0].ap;
@@ -2666,8 +2712,8 @@ function jogoPoker(el, info) {
       else if (a === 'r1') agir(0, ['aumentar', Math.max(BB, Math.round(pote() / 2 / 10) * 10)]); else if (a === 'r2') agir(0, ['aumentar', Math.max(BB * 2, Math.round(pote() / 10) * 10)]); else agir(0, ['aumentar', J[0].fichas]);
     });
   }
-  function inicio() { J = nomes.map((n, i) => ({ nome: n, fichas: INI, mao: [], dobrou: false, allin: false, ap: 0, tot: 0, ult: '' })); pico = INI; over = false; dealer = Math.floor(Math.random() * 4); novaMao(); }
-  inicio();
+  function inicio(sv) { J = nomes.map((n, i) => ({ nome: n, fichas: INI, mao: [], dobrou: false, allin: false, ap: 0, tot: 0, ult: '' })); pico = INI; over = false; dealer = Math.floor(Math.random() * 4); if (sv && sv.f && sv.f.length === 4 && sv.f[0] > 0) { sv.f.forEach((x, i) => { J[i].fichas = +x || 0; }); pico = sv.pico || INI; } novaMao(); }
+  inicio(jgRetomar('poker'));
   return () => { vivo = false; if (timer) clearTimeout(timer); };
 }
 
@@ -2686,10 +2732,10 @@ function sdkCriar(buracos) {
 function jogoSudoku(el, info) {
   let nivel = 0, puz, sol, val, notas, sel = -1, modoNota = false, erros = false, seg = 0, venceu = false, novoRec = false, dicas = 0, tm = null;
   const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-  const novo = () => { el.innerHTML = '<p class="mut">Preparando um jogo novo…</p>'; setTimeout(() => { [puz, sol] = sdkCriar(SDK_NIV[nivel][1]); val = [...puz]; notas = Array(81).fill(0); sel = -1; erros = false; seg = 0; venceu = false; novoRec = false; dicas = 0; desenha(); }, 30); };
-  tm = setInterval(() => { if (puz && !venceu) { seg++; info('⏱ ' + fmt(seg)); } }, 1000);
+  const novo = () => { jgDel('sudoku'); el.innerHTML = '<p class="mut">Preparando um jogo novo…</p>'; setTimeout(() => { [puz, sol] = sdkCriar(SDK_NIV[nivel][1]); val = [...puz]; notas = Array(81).fill(0); sel = -1; erros = false; seg = 0; venceu = false; novoRec = false; dicas = 0; desenha(); }, 30); };
+  tm = setInterval(() => { if (puz && !venceu) { seg++; info('⏱ ' + fmt(seg)); if (seg >= 5 && seg % 3 === 0) jgSet('sudoku', { nivel, puz, sol, val, notas, seg, dicas }); } }, 1000);
   const conflito = i => { const v = val[i]; if (!v) return false; const r = Math.floor(i / 9), c = i % 9; for (let k = 0; k < 9; k++) { if (k !== c && val[r * 9 + k] === v) return true; if (k !== r && val[k * 9 + c] === v) return true; } const br = r - r % 3, bc = c - c % 3; for (let a = 0; a < 3; a++) for (let b = 0; b < 3; b++) { const j = (br + a) * 9 + bc + b; if (j !== i && val[j] === v) return true; } return false; };
-  const conferir = () => { if (val.every((v, i) => v === sol[i])) { venceu = true; const ch = SDK_NIV[nivel][2], ant = recLocal(ch); if (!ant || seg < ant) novoRec = true; registrar(ch, seg); } };
+  const conferir = () => { if (val.every((v, i) => v === sol[i])) { venceu = true; jgDel('sudoku'); const ch = SDK_NIV[nivel][2], ant = recLocal(ch); if (!ant || seg < ant) novoRec = true; registrar(ch, seg); } };
   const digitar = d => { if (sel < 0 || venceu || puz[sel]) return; erros = false; if (modoNota) { val[sel] = 0; notas[sel] ^= (1 << d); } else { val[sel] = val[sel] === d ? 0 : d; notas[sel] = 0; conferir(); } desenha(); };
   const desenha = () => {
     info('⏱ ' + fmt(seg));
@@ -2718,7 +2764,8 @@ function jogoSudoku(el, info) {
     });
   };
   const off = teclas(e => { if (!puz || venceu) return false; if (/^[1-9]$/.test(e.key)) { digitar(+e.key); return true; } if (e.key === 'Backspace' || e.key === 'Delete') { if (sel >= 0 && !puz[sel]) { val[sel] = 0; notas[sel] = 0; desenha(); } return true; } if (sel >= 0 && /^Arrow/.test(e.key)) { const d = { ArrowUp: -9, ArrowDown: 9, ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (sel + d >= 0 && sel + d < 81) { sel += d; desenha(); } return true; } return false; });
-  novo(); return () => { clearInterval(tm); off(); };
+  const svs = jgRetomar('sudoku'); if (svs && svs.puz && svs.puz.length === 81) { nivel = svs.nivel; puz = svs.puz; sol = svs.sol; val = svs.val; notas = svs.notas; seg = svs.seg; dicas = svs.dicas || 0; desenha(); } else novo();
+  return () => { clearInterval(tm); off(); if (puz && !venceu && seg >= 5) jgSet('sudoku', { nivel, puz, sol, val, notas, seg, dicas }); };
 }
 
 // --- Palavras cruzadas (um desafio novo toda vez)
@@ -2762,7 +2809,7 @@ function crzGerar() {
 }
 function jogoCruzadas(el, info) {
   let cz, val, sr = -1, sc = -1, horiz = true, erros = false, venceu = false, resolvidas = recLocal('cruzadas');
-  const novo = () => { cz = crzGerar(); val = Array.from({ length: cz.L }, () => Array(cz.C).fill('')); sr = sc = -1; horiz = true; erros = false; venceu = false; desenha(); };
+  const novo = () => { jgDel('cruzadas'); cz = crzGerar(); val = Array.from({ length: cz.L }, () => Array(cz.C).fill('')); sr = sc = -1; horiz = true; erros = false; venceu = false; desenha(); };
   const tem = (r, c, h) => cz.ps.some(p => p.horiz === h && cz.cel(p).some(x => x[0] === r && x[1] === c));
   const atual = () => cz.ps.find(p => p.horiz === horiz && cz.cel(p).some(x => x[0] === sr && x[1] === sc)) || cz.ps.find(p => cz.cel(p).some(x => x[0] === sr && x[1] === sc));
   const avancar = n => { const p = atual(); if (!p) return; const c = cz.cel(p), i = c.findIndex(x => x[0] === sr && x[1] === sc), j = i + n; if (j >= 0 && j < c.length) { sr = c[j][0]; sc = c[j][1]; } };
@@ -2771,6 +2818,7 @@ function jogoCruzadas(el, info) {
   const apagar = () => { if (sr < 0 || venceu || cz.letras[sr][sc] === '.') return; erros = false; if (!val[sr][sc]) avancar(-1); val[sr][sc] = ''; desenha(); };
   const tocar = (r, c) => { if (cz.letras[r][c] === '.') return; if (r === sr && c === sc) { if (cz.ps.some(p => p.horiz !== horiz && cz.cel(p).some(x => x[0] === r && x[1] === c))) horiz = !horiz; } else { sr = r; sc = c; if (!tem(r, c, horiz)) horiz = !horiz; } desenha(); };
   const desenha = () => {
+    if (venceu) jgDel('cruzadas'); else if (val.some(l => l.some(x => x))) jgSet('cruzadas', { L: cz.L, C: cz.C, ps: cz.ps, letras: cz.letras, val });
     info(`Resolvidas ${resolvidas}`);
     const T = Math.min(innerWidth - 20, 460), lado = T / Math.max(cz.L, cz.C), pa = atual(), dentroP = (r, c) => pa && cz.cel(pa).some(x => x[0] === r && x[1] === c);
     const nums = {}; cz.ps.forEach(p => nums[p.r + ',' + p.c] = p.num);
@@ -2789,7 +2837,9 @@ function jogoCruzadas(el, info) {
     el.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const x = b.dataset.x; if (x === 'ap') apagar(); else if (x === 'conf') { erros = !erros; desenha(); } else novo(); });
   };
   const off = teclas(e => { if (!cz) return false; const l = termoN(e.key || ''); if (/^[A-Z]$/.test(l) && (e.key || '').length === 1) { digitar(l); return true; } if (e.key === 'Backspace') { apagar(); return true; } return false; });
-  novo(); return off;
+  const svc = jgRetomar('cruzadas');
+  if (svc && svc.ps && svc.val) { const cel = p => [...p.txt].map((_, k) => p.horiz ? [p.r, p.c + k] : [p.r + k, p.c]); cz = { L: svc.L, C: svc.C, ps: svc.ps, letras: svc.letras, cel }; val = svc.val; sr = sc = -1; horiz = true; erros = false; venceu = false; desenha(); } else novo();
+  return off;
 }
 
 // --- Cartas: Paciência (Klondike) e Spider
@@ -2817,7 +2867,7 @@ function jogoPaciencia(el, info) {
     return { tab, stock: b.slice(pos), waste: [], fund: [[], [], [], []], pts: 0 };
   };
   const clone = x => JSON.parse(JSON.stringify(x));
-  const novo = () => { s = novoEstado(); hist = []; sel = null; seg = 0; ganhou = false; bonus = 0; comecou = false; desenha(); };
+  const novo = () => { jgDel('paciencia'); s = novoEstado(); hist = []; sel = null; seg = 0; ganhou = false; bonus = 0; comecou = false; desenha(); };
   tm = setInterval(() => { if (comecou && !ganhou) { seg++; info(`Pontos ${s.pts} • ⏱ ${Math.floor(seg / 60)}:${String(seg % 60).padStart(2, '0')}`); } }, 1000);
   const guardar = () => { hist.push(clone(s)); comecou = true; };
   const podeTab = (c, dest) => { if (!dest.length) return c.r === 12; const t = dest[dest.length - 1]; return t.up && t.r === c.r + 1 && ctVerm(t) !== ctVerm(c); };
@@ -2860,6 +2910,7 @@ function jogoPaciencia(el, info) {
     desenha();
   }
   const desenha = () => {
+    if (ganhou) jgDel('paciencia'); else if (comecou) jgSet('paciencia', { s, seg, bonus, comp });
     info(`Pontos ${s.pts}`);
     const T = Math.min(innerWidth - 12, 520), w = Math.floor((T - 6 * 4) / 7), gUp = Math.round(w * 0.42), gDn = Math.round(w * 0.2), alt = Math.round(w * 1.4);
     const topo = [];
@@ -2880,7 +2931,8 @@ function jogoPaciencia(el, info) {
     });
     el.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const x = b.dataset.x; if (x === 'novo') novo(); else if (x === 'comp') { comp = comp === 1 ? 3 : 1; novo(); } else if (x === 'undo' && hist.length) { s = hist.pop(); sel = null; desenha(); } });
   };
-  novo(); return () => clearInterval(tm);
+  const svp = jgRetomar('paciencia'); if (svp && svp.s && svp.s.tab) { s = svp.s; hist = []; sel = null; seg = svp.seg || 0; ganhou = false; bonus = svp.bonus || 0; comp = svp.comp || 1; comecou = true; desenha(); } else novo();
+  return () => { clearInterval(tm); if (comecou && !ganhou) jgSet('paciencia', { s, seg, bonus, comp }); };
 }
 
 function jogoSpider(el, info) {
@@ -2888,7 +2940,7 @@ function jogoSpider(el, info) {
   const iniciar = n => {
     naipes = n; const b = []; for (let k = 0; k < 8; k++) { const su = n === 1 ? 0 : n === 2 ? k % 2 : k % 4; for (let r = 0; r < 13; r++) b.push({ r, s: su, up: false }); } ctMisturar(b);
     tab = Array.from({ length: 10 }, () => []); for (let p = 0; p < 10; p++) { const q = p < 4 ? 6 : 5; for (let k = 0; k < q; k++) { const c = b.pop(); tab[p].push(k === q - 1 ? { ...c, up: true } : c); } }
-    stock = b; feitos = 0; pts = 500; sel = null; movs = 0; hist = []; desenha();
+    stock = b; feitos = 0; pts = 500; sel = null; movs = 0; hist = []; jgDel('spider'); desenha();
   };
   const guardar = () => hist.push(JSON.parse(JSON.stringify({ tab, stock, feitos, pts })));
   const seqOk = (p, i) => { const pl = tab[p]; if (i < 0 || i >= pl.length || !pl[i].up) return false; for (let k = i; k < pl.length - 1; k++) if (pl[k + 1].r !== pl[k].r - 1 || pl[k + 1].s !== pl[k].s) return false; return true; };
@@ -2913,6 +2965,7 @@ function jogoSpider(el, info) {
   }
   function distribuir() { if (stock.length < 10 || tab.some(c => !c.length)) { toast(stock.length < 10 ? 'Acabaram as cartas' : 'Preencha as colunas vazias antes'); return; } guardar(); sel = null; for (let p = 0; p < 10; p++) { tab[p].push({ ...stock.pop(), up: true }); verificar(p); } movs++; pts = Math.max(0, pts - 1); desenha(); }
   const desenha = () => {
+    if (naipes) { if (feitos === 8) jgDel('spider'); else if (movs > 0) jgSet('spider', { naipes, tab, stock, feitos, pts, movs }); }
     if (!naipes) { info(''); el.innerHTML = `<h2>🕷️ Paciência Spider</h2><p class="mut" style="max-width:320px;text-align:center">Monte sequências de K até A do mesmo naipe para tirar da mesa. Escolha a dificuldade:</p>
       ${[1, 2, 4].map(n => `<button class="btn ${n === 1 ? '' : 'sec'}" data-n="${n}" style="max-width:320px;margin-bottom:8px">${n} naipe${n > 1 ? 's' : ''}${n === 1 ? ' (fácil)' : n === 4 ? ' (difícil)' : ''}</button>`).join('')}`;
       el.querySelectorAll('[data-n]').forEach(b => b.onclick = () => iniciar(+b.dataset.n)); return; }
@@ -2926,6 +2979,7 @@ function jogoSpider(el, info) {
     el.querySelectorAll('[data-p]').forEach(x => x.onclick = () => { const p = +x.dataset.p, i = x.dataset.i === undefined ? 0 : +x.dataset.i; if (!tab[p].length) { if (sel) { mover(p); desenha(); } } else tocar(p, i); });
     el.querySelectorAll('[data-x]').forEach(b => b.onclick = () => { const x = b.dataset.x; if (x === 'dist') distribuir(); else if (x === 'novo') { naipes = 0; desenha(); } else if (x === 'undo' && hist.length) { const h = hist.pop(); tab = h.tab; stock = h.stock; feitos = h.feitos; pts = h.pts; sel = null; desenha(); } });
   };
+  const svsp = jgRetomar('spider'); if (svsp && svsp.tab && svsp.tab.length === 10) { naipes = svsp.naipes; tab = svsp.tab; stock = svsp.stock; feitos = svsp.feitos; pts = svsp.pts; movs = svsp.movs || 0; sel = null; hist = []; }
   desenha(); return () => {};
 }
 
@@ -2938,7 +2992,7 @@ function jogoCobrinha(el, info) {
     <button class="btn" id="nc" style="max-width:400px">Novo jogo</button>`;
   const cv = el.querySelector('#cv'), cx = cv.getContext('2d'), msg = el.querySelector('#msg');
   const sorteia = () => { do { comida = [Math.floor(Math.random() * N), Math.floor(Math.random() * N)]; } while (cobra.some(s => s[0] === comida[0] && s[1] === comida[1])); };
-  const novo = () => { clearTimeout(tm); cobra = [[10, 10], [9, 10], [8, 10]]; dir = [1, 0]; prox = [1, 0]; pts = 0; estado = 'parado'; sorteia(); msg.textContent = 'Deslize ou use as setas para começar'; desenha(); };
+  const novo = () => { clearTimeout(tm); jgDel('cobrinha'); cobra = [[10, 10], [9, 10], [8, 10]]; dir = [1, 0]; prox = [1, 0]; pts = 0; estado = 'parado'; sorteia(); msg.textContent = 'Deslize ou use as setas para começar'; desenha(); };
   const virar = (dx, dy) => {
     if (estado === 'fim') return; if (dx === -dir[0] && dy === -dir[1]) return; prox = [dx, dy];
     if (estado === 'parado') { estado = 'rodando'; msg.textContent = ''; tick(); }
@@ -2952,6 +3006,7 @@ function jogoCobrinha(el, info) {
     desenha(); tm = setTimeout(tick, Math.max(70, 150 - pts * 0.6));
   };
   const desenha = () => {
+    if (estado === 'fim') jgDel('cobrinha'); else if (pts > 0) jgSet('cobrinha', { cobra, dir, comida, pts });
     info(`Pontos ${pts} • Recorde ${Math.max(recLocal('cobrinha'), pts)}`);
     cx.clearRect(0, 0, N * T, N * T);
     cx.fillStyle = '#DC2626'; cx.beginPath(); cx.arc(comida[0] * T + T / 2, comida[1] * T + T / 2, T / 2 - 2, 0, 7); cx.fill();
@@ -2961,7 +3016,8 @@ function jogoCobrinha(el, info) {
   el.querySelector('#nc').onclick = () => { if (estado === 'rodando' && pts > 0) registrar('cobrinha', pts); novo(); };
   deslizar(cv, virar);
   const off = teclas(e => { const m = SETAS[e.key]; if (!m) return false; virar(m[0], m[1]); return true; });
-  novo();
+  const svc2 = jgRetomar('cobrinha');
+  if (svc2 && svc2.cobra && svc2.cobra.length >= 3) { cobra = svc2.cobra; dir = svc2.dir; prox = svc2.dir; comida = svc2.comida; pts = svc2.pts; estado = 'parado'; msg.textContent = 'Jogo retomado: deslize ou use as setas para continuar'; desenha(); } else novo();
   return () => { off(); clearTimeout(tm); if (estado === 'rodando' && pts > 0) registrar('cobrinha', pts); };
 }
 
@@ -2990,6 +3046,7 @@ function jogoTetris(el, info) {
   const queda = () => { if (fim) return; while (cabe(p.m, p.x, p.y + 1)) p.y++; fixar(); desenha(); };
   const tick = () => { descer(); if (!fim) tm = setTimeout(tick, Math.max(90, 700 - (nivel - 1) * 60)); };
   const desenha = () => {
+    if (fim) jgDel('tetris'); else if (pts > 0 || linhas > 0) jgSet('tetris', { tab, p, pts, linhas, nivel });
     info(`Pontos ${pts} • Linhas ${linhas} • Nível ${nivel}`);
     cx.clearRect(0, 0, W * S, H * S);
     const q = (x, y, c) => { cx.fillStyle = COR[c]; cx.beginPath(); cx.roundRect(x * S + 1, y * S + 1, S - 2, S - 2, 4); cx.fill(); };
@@ -2997,12 +3054,13 @@ function jogoTetris(el, info) {
     if (!fim) p.m.forEach((r, j) => r.forEach((v, i) => { if (v) q(p.x + i, p.y + j, p.c); }));
     if (fim) { cx.fillStyle = '#000a'; cx.fillRect(0, 0, W * S, H * S); cx.fillStyle = '#fff'; cx.font = 'bold 26px system-ui'; cx.textAlign = 'center'; cx.fillText('Fim de jogo!', W * S / 2, H * S / 2); }
   };
-  const novo = () => { clearTimeout(tm); tab = Array.from({ length: H }, () => Array(W).fill(0)); pts = 0; linhas = 0; nivel = 1; fim = false; nova(); desenha(); tm = setTimeout(tick, 700); };
+  const novo = () => { clearTimeout(tm); jgDel('tetris'); tab = Array.from({ length: H }, () => Array(W).fill(0)); pts = 0; linhas = 0; nivel = 1; fim = false; nova(); desenha(); tm = setTimeout(tick, 700); };
   const acao = { e: () => mover(-1), d: () => mover(1), r: rodar, b: descer, q: queda };
   el.querySelectorAll('[data-t]').forEach(b => b.onclick = acao[b.dataset.t]);
   el.querySelector('#nt').onclick = () => { if (!fim && pts > 0) registrar('tetris', pts); novo(); };
   const off = teclas(e => { const k = { ArrowLeft: 'e', ArrowRight: 'd', ArrowUp: 'r', ArrowDown: 'b', ' ': 'q' }[e.key]; if (!k) return false; acao[k](); return true; });
-  novo();
+  const svt2 = jgRetomar('tetris');
+  if (svt2 && svt2.tab && svt2.p) { tab = svt2.tab; p = svt2.p; pts = svt2.pts; linhas = svt2.linhas; nivel = svt2.nivel; fim = false; desenha(); tm = setTimeout(tick, 1800); } else novo();
   return () => { off(); clearTimeout(tm); if (!fim && pts > 0) registrar('tetris', pts); };
 }
 
@@ -3236,6 +3294,7 @@ function dmCria(n, duplas, dif) {
 
 const DM_PIPS = { 0: [], 1: [[.5, .5]], 2: [[.27, .27], [.73, .73]], 3: [[.27, .27], [.5, .5], [.73, .73]], 4: [[.27, .27], [.73, .27], [.27, .73], [.73, .73]], 5: [[.27, .27], [.73, .27], [.5, .5], [.27, .73], [.73, .73]], 6: [[.27, .2], [.73, .2], [.27, .5], [.73, .5], [.27, .8], [.73, .8]] };
 function dmTile(p, o = {}) {
+  if (o.mesa && p[0] === p[1]) { const t = o.s || 30; return `<span style="display:inline-block;position:relative;width:${t}px;height:${t * 2}px;margin:2px;vertical-align:middle"><span style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);line-height:0">${dmTile(p, { ...o, mesa: false })}</span></span>`; }
   if (o.flip) p = [p[1], p[0]];
   const s = o.s || 30, w = s * 2, pip = (n, ox) => DM_PIPS[n].map(([x, y]) => `<circle cx="${ox + x * s}" cy="${y * s}" r="${s * 0.075 + 1.3}" fill="#222"/>`).join('');
   return `<svg class="dmt ${o.cls || ''}" ${o.k !== undefined ? `data-act="dmPeca" data-k="${o.k}"` : ''} width="${w}" height="${s}" viewBox="0 0 ${w} ${s}"><rect x="1" y="1" width="${w - 2}" height="${s - 2}" rx="6" fill="#fdfdf5" stroke="#3b3b3b" stroke-width="2"/><line x1="${s}" y1="5" x2="${s}" y2="${s - 5}" stroke="#aaa" stroke-width="2"/>${pip(p[0], 0)}${pip(p[1], s)}</svg>`;
@@ -3263,7 +3322,7 @@ function jogoDomino(el, info) {
     const larg = Math.min(window.innerWidth, 620) - 40, tam = 30, porLinha = Math.max(3, Math.floor(larg / (tam * 2 + 6)));
     const linhasM = []; for (let i = 0; i < nC; i += porLinha) linhasM.push(M.cadeia.slice(i, i + porLinha).map((p, j) => ({ p, i: i + j })));
     const tiles = linhasM.map((ln, r) => { const volta = r % 2 === 1, arr = volta ? [...ln].reverse() : ln;
-      return `<div class="dmlin">${arr.map(({ p, i }) => dmTile(p, { s: tam, flip: volta, cls: (i === novoI ? 'novo ' : '') + (i === 0 || i === nC - 1 ? 'ponta' : '') })).join('')}</div>`; }).join('');
+      return `<div class="dmlin">${arr.map(({ p, i }) => dmTile(p, { s: tam, mesa: true, flip: volta, cls: (i === novoI ? 'novo ' : '') + (i === 0 || i === nC - 1 ? 'ponta' : '') })).join('')}</div>`; }).join('');
     const E = M.ends(), pontas = E ? `<div class="dmpontas"><span class="dmend">◀ Esquerda <b>${E[0]}</b></span><span class="dmend"><b>${E[1]}</b> Direita ▶</span></div>` : '';
     const placar = Array.from({ length: ne }, (_, e) => `<span style="display:inline-block;margin:0 8px"><b>${esc(equipeTxt(e))}</b> ${'●'.repeat(M.vit[e])}${'○'.repeat(Math.max(0, M.alvo - M.vit[e]))} <small class="mut">${M.pts[e]} pts</small></span>`).join('');
     const outros = M.nomes.map((nm, i) => i === 0 ? '' : `<span class="dmj ${M.vez === i && !M.fim ? 'vez' : ''}">${esc(nm)}<br>🁢 ${M.maos[i].length}</span>`).join('');
@@ -3351,8 +3410,11 @@ function cnArruma(cards) {
     const wilds = [...jok, ...doisO, ...doisS.slice(nat2)];
     if (wilds.length > 1) continue;
     const nat = [...nao2, ...doisS.slice(0, nat2)];
-    for (const alto of [false, true]) {
-      const rk = c => c.r === 1 && alto ? 14 : c.r, ranks = nat.map(rk);
+    const nAs = nat.filter(c => c.r === 1).length;
+    for (const modoA of [0, 1, 2]) {
+      if (modoA === 2 && nAs !== 2) continue;
+      let vistoA = 0; const rkv = nat.map(c => c.r !== 1 ? c.r : modoA === 1 ? 14 : modoA === 2 ? (++vistoA === 1 ? 1 : 14) : 1);
+      const rk = c => rkv[nat.indexOf(c)], ranks = rkv;
       if (new Set(ranks).size !== ranks.length) continue;
       const mn = Math.min(...ranks), mx = Math.max(...ranks), lac = (mx - mn + 1) - ranks.length;
       if (lac > wilds.length) continue;
@@ -3370,10 +3432,10 @@ function cnArruma(cards) {
   return null;
 }
 const cnCanastra = m => m.length >= 7;
+const cnBonus = m => !cnCanastra(m) ? 0 : !cnLimpa(m) ? 100 : m.length >= 14 ? 1000 : m.length === 13 ? 500 : 200;
 function cnBaralho() {
   const d = []; let id = 0;
   for (let k = 0; k < 2; k++) for (let s = 0; s < 4; s++) for (let r = 1; r <= 13; r++) d.push({ id: id++, r, s, j: false });
-  for (let k = 0; k < 4; k++) d.push({ id: id++, r: 0, s: -1, j: true });
   for (let i = d.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [d[i], d[j]] = [d[j], d[i]]; }
   return d;
 }
@@ -3389,7 +3451,7 @@ function cnCria(modo, alvo = 1500) { // modo: 'solo2' | 'solo3' | 'duplas'
       this.maos = []; for (let i = 0; i < this.n; i++) this.maos.push(d.splice(0, 11));
       this.mortos = []; for (let e = 0; e < ne; e++) this.mortos.push(d.splice(0, 11));
       this.pegou = Array(ne).fill(false); this.melds = Array.from({ length: ne }, () => []);
-      this.monte = d; this.lixo = [this.monte.pop()]; this.vez = inicia || 0; this.fase = 0; this.semMonte = 0; this.pegas = 0; this.fim = null; this.rodada++; this.msg = '';
+      this.monte = d; this.lixo = [this.monte.pop()]; this.vez = inicia || 0; this.fase = 0; this.semMonte = 0; this.pegas = 0; this.obrig = -1; this.fim = null; this.rodada++; this.msg = '';
       this.maos.forEach(m => cnOrdena(m));
     },
     temCan(e) { return this.melds[e].some(cnCanastra); },
@@ -3411,7 +3473,7 @@ function cnCria(modo, alvo = 1500) { // modo: 'solo2' | 'solo3' | 'duplas'
     pegaLixo(i) {
       if (!this.podePegar(i)) return false;
       if (!this.monte.length) { this.semMonte = (this.semMonte || 0) + 1; if (this.semMonte > this.n * 2) return false; }
-      this.maos[i].push(...this.lixo); this.lixo = []; cnOrdena(this.maos[i]); this.fase = 1; this.pegas = (this.pegas || 0) + 1; return true;
+      this.obrig = this.lixo[this.lixo.length - 1].id; this.maos[i].push(...this.lixo); this.lixo = []; cnOrdena(this.maos[i]); this.fase = 1; this.pegas = (this.pegas || 0) + 1; return true;
     },
     tomaMorto(i) {
       const e = this.eq(i); if (this.pegou[e]) return false;
@@ -3424,18 +3486,19 @@ function cnCria(modo, alvo = 1500) { // modo: 'solo2' | 'solo3' | 'duplas'
       }
     },
     baixa(i, idx) { // novo jogo com as cartas da mão (índices)
-      const cs = idx.map(k => this.maos[i][k]), r = cnArruma(cs); if (!r) return 'Isso não forma uma sequência (3+ cartas, mesmo naipe, em ordem, no máximo 1 curinga).';
+      const cs = idx.map(k => this.maos[i][k]); if (this.obrig >= 0 && !cs.some(c => c.id === this.obrig)) return 'Você pegou o lixo: a carta de cima precisa entrar já num jogo.'; const r = cnArruma(cs); if (!r) return 'Isso não forma uma sequência (3+ cartas, mesmo naipe, em ordem, no máximo 1 curinga).';
       const e = this.eq(i);
       if (!this.podeBaixar(i, idx.length, cnCanastra(r.cards) || this.temCan(e))) return 'Sem canastra você precisa guardar pelo menos 2 cartas. (Canastra = 7 cartas seguidas.)';
-      this.pegas = 0; this.maos[i] = this.maos[i].filter((_, k) => !idx.includes(k)); this.melds[e].push(r.cards); this.depoisDeBaixar(i); return '';
+      this.pegas = 0; this.obrig = -1; this.maos[i] = this.maos[i].filter((_, k) => !idx.includes(k)); this.melds[e].push(r.cards); this.depoisDeBaixar(i); return '';
     },
     junta(i, idx, mi) {
-      const e = this.eq(i), cs = idx.map(k => this.maos[i][k]), r = cnArruma([...this.melds[e][mi], ...cs]); if (!r) return 'Essas cartas não encaixam nesse jogo.';
+      const e = this.eq(i), cs = idx.map(k => this.maos[i][k]); if (this.obrig >= 0 && !cs.some(c => c.id === this.obrig)) return 'Você pegou o lixo: a carta de cima precisa entrar já num jogo.'; const r = cnArruma([...this.melds[e][mi], ...cs]); if (!r) return 'Essas cartas não encaixam nesse jogo.';
       if (!this.podeBaixar(i, idx.length, cnCanastra(r.cards) || this.temCan(e))) return 'Sem canastra você precisa guardar pelo menos 2 cartas. (Canastra = 7 cartas seguidas.)';
-      this.pegas = 0; this.maos[i] = this.maos[i].filter((_, k) => !idx.includes(k)); this.melds[e][mi] = r.cards; this.depoisDeBaixar(i); return '';
+      this.pegas = 0; this.obrig = -1; this.maos[i] = this.maos[i].filter((_, k) => !idx.includes(k)); this.melds[e][mi] = r.cards; this.depoisDeBaixar(i); return '';
     },
     descarta(i, k) {
       const e = this.eq(i);
+      if (this.obrig >= 0) return 'Você pegou o lixo: use a carta de cima num jogo antes de descartar.';
       if (this.maos[i].length === 1 && this.pegou[e] && !this.temCan(e)) return 'Para bater você precisa de uma canastra. Baixe mais jogos primeiro.';
       const c = this.maos[i].splice(k, 1)[0]; this.lixo.push(c);
       if (!this.maos[i].length) { if (this.tomaMorto(i)) { this.msg = this.nomes[i] + ' pegou o morto'; } else { this.encerra(i, true); return ''; } }
@@ -3445,7 +3508,7 @@ function cnCria(modo, alvo = 1500) { // modo: 'solo2' | 'solo3' | 'duplas'
       const ne = this.nEq(), r = [];
       for (let e = 0; e < ne; e++) {
         let jogos = 0, can = 0, mao = 0;
-        this.melds[e].forEach(m => { jogos += m.reduce((s, c) => s + CN_VAL(c), 0); if (cnCanastra(m)) can += m.some(cnCur) && !cnLimpa(m) ? 100 : 200; });
+        this.melds[e].forEach(m => { jogos += m.reduce((s, c) => s + CN_VAL(c), 0); can += cnBonus(m); });
         for (let p = 0; p < this.n; p++) if (this.eq(p) === e) mao += this.maos[p].reduce((s, c) => s + CN_VAL(c), 0);
         const bate = bateu && this.eq(i) === e ? 100 : 0, morto = this.pegou[e] ? 0 : -100;
         const tot = jogos + can + bate - mao + morto; r.push({ jogos, can, bate, mao, morto, tot }); this.pts[e] = (this.pts[e] || 0) + tot;
@@ -3467,6 +3530,13 @@ function cnIa(G, i) {
     const t = G.lixo[G.lixo.length - 1];
     const quer = t && (G.pegas || 0) < 2 && G.maos[i].length + G.lixo.length >= 4 && G.podePegar(i) && (G.lixo.length <= 7 || G.melds[e].some(ml => cnArruma([...ml, t])));
     if (!(quer && G.pegaLixo(i))) { if (!G.compra(i)) return; }
+    else if (G.obrig >= 0) { // justificada: usa já a carta de cima
+      const ko = G.maos[i].findIndex(c => c.id === G.obrig); let usou = false;
+      for (let mi = 0; mi < G.melds[e].length && !usou; mi++) if (G.junta(i, [ko], mi) === '') usou = true;
+      for (let a = 0; a < G.maos[i].length && !usou; a++) for (let b = a + 1; b < G.maos[i].length && !usou; b++) if (a !== ko && b !== ko && G.baixa(i, [ko, a, b]) === '') usou = true;
+      if (!usou) G.obrig = -1;
+      if (G.fim) return;
+    }
   }
   const mao = () => G.maos[i];
   const tenta = (idx, mi) => { const antes = mao().length; const msg = mi === undefined ? G.baixa(i, idx) : G.junta(i, idx, mi); return msg === ''; };
@@ -3531,14 +3601,14 @@ const cnCarta = (c, o = {}) => `<div class="cnc ${c.j ? 'jk' : (c.s === 1 || c.s
 function jogoCanastra(el, info) {
   let G = null, cfg = { modo: 'solo2' }, sel = new Set(), timer = null, vivo = true, contado = false, seq = +lsGet('can_seq', 0) || 0;
   const SALVO = 'jogo_salvo_canastra';
-  const salva = () => { try { if (!G || G.partida !== null) { localStorage.removeItem(SALVO); return; } const d = {}; for (const k of ['modo', 'n', 'duplas', 'alvo', 'nomes', 'pts', 'partida', 'rodada', 'msg', 'maos', 'mortos', 'pegou', 'melds', 'monte', 'lixo', 'vez', 'fase', 'fim', 'semMonte', 'pegas']) d[k] = G[k]; localStorage.setItem(SALVO, JSON.stringify({ cfg, d, contado })); } catch (e) {} };
+  const salva = () => { try { if (!G || G.partida !== null) { localStorage.removeItem(SALVO); return; } const d = {}; for (const k of ['modo', 'n', 'duplas', 'alvo', 'nomes', 'pts', 'partida', 'rodada', 'msg', 'maos', 'mortos', 'pegou', 'melds', 'monte', 'lixo', 'vez', 'fase', 'fim', 'semMonte', 'pegas', 'obrig']) d[k] = G[k]; localStorage.setItem(SALVO, JSON.stringify({ cfg, d, contado })); } catch (e) {} };
   const restaura = () => { try { const j = JSON.parse(localStorage.getItem(SALVO) || 'null'); if (!j) return false; cfg = j.cfg; G = cnCria(j.d.modo, j.d.alvo); Object.assign(G, j.d); contado = !!j.contado; sel = new Set(); G.msg = 'Partida retomada'; return true; } catch (e) { return false; } };
   const temSalvo = () => { try { return !!localStorage.getItem(SALVO); } catch (e) { return false; } };
   const agenda = (ms, fn) => { clearTimeout(timer); timer = setTimeout(() => { if (vivo) fn(); }, ms); };
   const menu = () => {
     const op = (m, t) => `<button class="btn ${cfg.modo === m ? '' : 'sec'}" data-cn="m_${m}">${t}</button>`;
     el.innerHTML = `<div style="padding:12px;max-width:520px;margin:auto"><h2 style="margin:4px 0">🂡 Canastra</h2>
-      <p class="mut">2 baralhos + 4 curingas. Faça jogos de 3+ cartas do mesmo naipe em sequência (o 2 e o 🃏 são curingas, no máximo 1 por jogo). 7 cartas seguidas = canastra: limpa (sem curinga) vale 200, suja 100. Bater: +100. Quem chegar a 1500 pontos ganha.</p>
+      <p class="mut">2 baralhos (104 cartas, sem coringa). 11 cartas para cada um e um morto de 11 por dupla/jogador. Jogos de 3+ cartas do mesmo naipe em sequência. Só o 2 é curinga, no máximo 1 por jogo (o 2 do mesmo naipe pode ficar no lugar dele: A-2-3). Lixo justificado: para pegar o lixo, a carta de cima tem que entrar já num jogo. 7+ cartas = canastra: suja 100, limpa 200, real (A a K) 500, de mil (A a A, 14 cartas) 1000. Para bater precisa de canastra: bater direto (acabou a mão sem descartar) pega o morto e continua; indireto (descartou a última) pega o morto e joga na próxima vez. Bater: +100; sem pegar o morto: -100. Valores: 3 a 7 = 5, 8 a K = 10, A = 15, 2 = 10. Quem chegar a 1500 pontos ganha.</p>
       <div class="card"><b>Como jogar</b><div class="btns" style="flex-wrap:wrap">${op('solo2', 'Você x 1')}${op('solo3', 'Cada um por si (3)')}${op('duplas', 'Duplas 2x2')}</div></div>
       ${temSalvo() ? '<button class="btn" data-cn="cont" style="margin-top:10px">▶️ Continuar jogo anterior</button>' : ''}<button class="btn ${temSalvo() ? 'sec' : ''}" data-cn="ini" style="margin-top:10px">▶ Começar ${temSalvo() ? 'novo' : ''}</button><p class="mut" style="margin-top:10px">Vitórias seguidas: ${seq}</p></div>`;
     info('');
@@ -3549,7 +3619,7 @@ function jogoCanastra(el, info) {
     const e0 = G.eq(0), minha = G.vez === 0 && !G.fim && G.partida === null, topo = G.lixo[G.lixo.length - 1];
     const placar = G.pts.map((p, e) => `<span style="margin:0 8px"><b>${esc(nomeEq(e))}</b> ${p} pts</span>`).join('');
     const outros = G.nomes.map((nm, i) => i === 0 ? '' : `<span class="dmj ${G.vez === i && !G.fim ? 'vez' : ''}">${esc(nm)}<br>🂠 ${G.maos[i].length}</span>`).join('');
-    const jogosHtml = (e, meus) => G.melds[e].map((m, mi) => `<div class="cnjogo ${meus && minha && G.fase === 1 && sel.size ? 'alvo' : ''}" ${meus ? `data-cj="${mi}"` : ''}>${m.map(c => cnCarta(c, { cls: 'mini' })).join('')}${cnCanastra(m) ? `<span class="cnbad">${cnLimpa(m) ? '✨ limpa' : 'suja'}</span>` : ''}</div>`).join('') || '<small class="mut">nenhum jogo ainda</small>';
+    const jogosHtml = (e, meus) => G.melds[e].map((m, mi) => `<div class="cnjogo ${meus && minha && G.fase === 1 && sel.size ? 'alvo' : ''}" ${meus ? `data-cj="${mi}"` : ''}>${m.map(c => cnCarta(c, { cls: 'mini' })).join('')}${cnCanastra(m) ? `<span class="cnbad">${!cnLimpa(m) ? 'suja' : m.length >= 14 ? '👑 de mil' : m.length === 13 ? '👑 real' : '✨ limpa'}</span>` : ''}</div>`).join('') || '<small class="mut">nenhum jogo ainda</small>';
     const outrosJogos = Array.from({ length: G.nEq() }, (_, e) => e).filter(e => e !== e0).map(e => `<div style="margin-top:6px"><small><b>Jogos de ${esc(nomeEq(e))}</b></small>${jogosHtml(e, false)}</div>`).join('');
     const mao = G.maos[0].map((c, k) => cnCarta(c, { k, cls: sel.has(k) ? 'sel' : '' })).join('');
     let acao = '';
@@ -3600,7 +3670,7 @@ function jogoCanastra(el, info) {
     else if (a === 'prox') { G.novaRodada(0); sel = new Set(); desenha(); }
     else if (!G || G.fim || G.vez !== 0) return;
     else if (a === 'compra') { G.msg = ''; if (!G.compra(0)) fimTrata(); desenha(); }
-    else if (a === 'lixo') { G.msg = ''; if (!G.pegaLixo(0)) G.msg = '⚠️ Para pegar o lixo, a carta de cima precisa servir num jogo seu ou formar um jogo com 2 cartas da sua mão.'; desenha(); }
+    else if (a === 'lixo') { G.msg = ''; if (!G.pegaLixo(0)) G.msg = '⚠️ Para pegar o lixo, a carta de cima precisa servir num jogo seu ou formar um jogo com 2 cartas da sua mão.'; else G.msg = 'Use já a carta de cima do lixo num jogo (selecione-a com outras e baixe/junte).'; desenha(); }
     else if (a === 'baixa') { const m = G.baixa(0, [...sel]); G.msg = ''; erro(m); if (!m) sel = new Set(); fimTrata(); desenha(); }
     else if (a === 'desc') { const m = G.descarta(0, [...sel][0]); G.msg = ''; erro(m); if (!m) sel = new Set(); fimTrata(); desenha(); }
     else if (a === 'limpa') { sel = new Set(); G.msg = ''; desenha(); }
@@ -3814,6 +3884,7 @@ $app.addEventListener('click', async e => {
   else if (a === 'cpNota') { const i = document.getElementById('cp_nota'); if (i) { i.onchange = () => { if (i.files.length) cupomNota([...i.files]); i.value = ''; }; i.click(); } }
   else if (a === 'cpFoto') { const i = document.getElementById('cp_foto'); if (i) { i.onchange = () => { if (i.files[0]) cupomArquivo(i.files[0]); i.value = ''; }; i.click(); } }
   else if (a.startsWith('card')) cardAcao(a, e.target.closest('[data-act]'));
+  else if (a === 'cpImportar') { const i = document.getElementById('cp_imp'); if (i) { i.onchange = () => { if (i.files.length) cpImportar([...i.files]); i.value = ''; }; i.click(); } }
   else if (a === 'cpColar') cpColar();
   else if (a === 'cpTog') { const c0 = lerCompras().find(c => c.id === D.id); gravarCompras(lerCompras().map(c => c.id === D.id ? { ...c, ok: !c.ok } : c)); if (c0 && !c0.ok) gravarHist(regHist(lerHist(), c0.nome, c0.preco)); }
   else if (a === 'cpSug') cpSug(D.k);
@@ -3826,7 +3897,7 @@ $app.addEventListener('click', async e => {
   else if (a === 'orcEd') orcEditar(D.c)
   else if (a === 'ocultar') { oculto = !oculto; try { localStorage.setItem('oculto', oculto ? '1' : '0'); } catch (e) {} render(); }
   else if (a === 'cpDesm') gravarCompras(lerCompras().map(c => ({ ...c, ok: false })));
-  else if (a === 'jogo') { const j = JOGOS_SITE[D.k]; if (j) abrirJogo(j[0], j[1]); }
+  else if (a === 'jogo') { const j = JOGOS_SITE[D.k]; if (j) { if (jgGet(D.k)) jgPerguntar(D.k, () => abrirJogo(j[0], j[1])); else abrirJogo(j[0], j[1]); } }
   else if (a === 'video') abrirVideo(D.v);
   else if (a === 'tutorial') abrirTutorial(false);
   else if (a === 'mascote') { lsSet('mascote', D.t); render(); }
