@@ -19,6 +19,8 @@
 html,body{margin:0;overflow-x:hidden;overflow-x:clip}
 .fade{animation:fadeUp .28s ease-out}@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 .lua{border:0;background:transparent;font-size:20px;width:38px;height:38px;border-radius:50%;cursor:pointer;line-height:1}.lua:hover{background:var(--sv)}
+.mvivo{position:fixed;left:0;top:0;width:76px;height:76px;z-index:55;cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}.mvivo svg{width:100%;height:100%;overflow:visible}
+.festa .cx svg{animation:danca .7s ease-in-out infinite}@keyframes danca{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-34px) rotate(8deg)}}
 .festa{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center}.festa canvas{position:absolute;inset:0;width:100%;height:100%}
 .festa .cx{position:relative;background:var(--card);color:var(--tx);border-radius:24px;padding:18px 26px;text-align:center;box-shadow:0 10px 40px #0004;animation:pop .35s ease-out;font-weight:800}.festa .cx svg{width:90px;height:90px}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
@@ -2338,7 +2340,7 @@ function telaConfig() {
   if (cfgSub === 'gastos') return telaGastosPessoa();
   if (cfgSub === 'conquistas') return telaConquistas();
   if (cfgSub === 'layout') return `${voltarCfg()}<div class="titulo" style="margin-top:0">🎨 Layout</div><div class="mut">Vale só neste navegador.</div><div class="card"><b>Cor de destaque</b><div class="acentos">${ACENTOS.map(c => `<button data-act="acento" data-c="${c}" class="${lsGet('acento', '') === c ? 'on' : ''}" style="background:${c || 'var(--sv)'}">${c ? '' : 'A'}</button>`).join('')}</div></div><div class="card">${TEMAS.map(([k, n]) => `<div class="lin clic-lin" data-act="tema" data-t="${k}"><div class="t"><b>${n}</b></div><span>${document.documentElement.dataset.tema === k ? '✅' : ''}</span></div>`).join('')}</div>
-    <div class="titulo">🐾 Mascote</div><div class="card">${MASCOTES.map(([k, n]) => `<div class="lin clic-lin" data-act="mascote" data-t="${k}"><div class="t"><b>${n}</b></div><span>${tipoMascote() === k ? '✅' : ''}</span></div>`).join('')}</div>`;
+    <div class="titulo">🐾 Mascote</div><div class="card"><div class="lin clic-lin" data-act="mvsurp"><div class="t"><b>Aparecer de surpresa</b><small>Corre, dança e dorme de vez em quando</small></div><span>${mvOn() ? '✅' : '⬜'}</span></div></div><div class="card">${MASCOTES.map(([k, n]) => `<div class="lin clic-lin" data-act="mascote" data-t="${k}"><div class="t"><b>${n}</b></div><span>${tipoMascote() === k ? '✅' : ''}</span></div>`).join('')}</div>`;
   if (cfgSub === 'familia') {
     const cod = fid ? `${fid.slice(0, 5)}-${fid.slice(5)}` : '';
     return `${voltarCfg()}<div class="titulo" style="margin-top:0">👪 Minha família</div>
@@ -4107,6 +4109,7 @@ $app.addEventListener('click', async e => {
   else if (a === 'video') abrirVideo(D.v);
   else if (a === 'tutorial') abrirTutorial(false);
   else if (a === 'mascote') { lsSet('mascote', D.t); render(); }
+  else if (a === 'mvsurp') { lsSet('mascote_surp', mvOn() ? '0' : '1'); render(); }
   else if (a === 'zap') window.open('https://wa.me/?text=' + encodeURIComponent(textoConvite()), '_blank');
   else if (a === 'sair') signOut(auth);
 });
@@ -4243,6 +4246,49 @@ async function iniciar() {
   ymFixado = false; ym = ymOf(new Date()); cfgSub = ''; pediuPerfil = false; S.fam = null; pronto = true;
   render(); ouvir();
 }
+
+// ---------- mascote vivo: corre, espia, dança e dorme ----------
+const mvOn = () => lsGet('mascote_surp', '1') !== '0';
+let mvUlt = Date.now(), mvCena = false;
+['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(e => addEventListener(e, () => { mvUlt = Date.now(); }, { passive: true, capture: true }));
+function mvToca(cena, ms, humor = 'feliz') {
+  return new Promise(res => {
+    if (mvCena) return res();
+    mvCena = true;
+    const W = innerWidth, H = innerHeight, tp = 76, pi = Math.PI;
+    const d = document.createElement('div'); d.className = 'mvivo'; d.innerHTML = mascoteSVG(tipoMascote(), humor);
+    document.body.appendChild(d);
+    const dir = Math.random() < 0.5 ? 1 : -1, py = H * (0.35 + Math.random() * 0.4), px = W * (0.25 + Math.random() * 0.5);
+    let susto = 0, t0 = performance.now(); const ini = Date.now();
+    d.onclick = () => { susto = performance.now(); if (cena !== 'dormir') d.innerHTML = mascoteSVG(tipoMascote(), 'preocupado'); setTimeout(() => { if (d.isConnected && cena !== 'dormir') d.innerHTML = mascoteSVG(tipoMascote(), 'feliz'); }, 500); };
+    const fim = () => { d.remove(); mvCena = false; res(); };
+    const passo = now => {
+      if (!d.isConnected) return;
+      const v = cena === 'dormir' ? 1 : Math.min(1, (now - t0) / ms);
+      let x = 0, y = py - tp / 2, rz = 0, sx = 1, esc = 1, ry = 0;
+      if (cena === 'correr') { const tot = W + 2 * tp; x = dir > 0 ? -tp + tot * v : W + tp - tot * v; y = py - tp - Math.abs(Math.sin(v * pi * 16)) * tp * 0.22; rz = Math.sin(v * pi * 32) * 6; sx = dir; }
+      else if (cena === 'espiar') { const vis = v < 0.2 ? v / 0.2 : v < 0.8 ? 1 : (1 - v) / 0.2; x = dir > 0 ? -tp + tp * 0.6 * vis : W - tp * 0.6 * vis; rz = dir * 15 + Math.sin(v * pi * 12) * 4; }
+      else if (cena === 'dancar') { x = px - tp / 2 + Math.sin(v * pi * 6) * tp * 0.25; y -= Math.abs(Math.sin(v * pi * 10)) * tp * 0.25; rz = Math.sin(v * pi * 10) * 14; ry = v > 0.6 && v < 0.8 ? 360 * (v - 0.6) / 0.2 : 0; esc = Math.min(1, v / 0.1, (1 - v) / 0.1); }
+      else { x = W - tp - 16; y = H * 0.8 - tp; esc = Math.min(1, (now - t0) / 500); }
+      const sp = susto ? Math.max(0, 1 - (now - susto) / 500) : 0, sv = sp ? Math.sin((1 - sp) * pi) : 0;
+      d.style.transform = `translate(${x}px,${y - sv * tp * 0.5}px) rotate(${rz + Math.sin((1 - sp) * pi * 8) * 10 * (sp ? 1 : 0)}deg) rotateY(${ry}deg) scale(${sx * esc},${esc})`;
+      if (cena === 'dormir') { if (mvUlt > ini) { d.style.transition = 'opacity .3s'; d.style.opacity = 0; setTimeout(fim, 300); return; } }
+      else if (v >= 1) return fim();
+      requestAnimationFrame(passo);
+    };
+    requestAnimationFrame(passo);
+  });
+}
+(function mvLoop() {
+  let prox = Date.now() + 45000 + 150000 + Math.random() * 150000, dormiu = false;
+  setInterval(async () => {
+    if (!mvOn() || tipoMascote() === 'nenhum' || document.hidden || mvCena || !document.body.dataset) return;
+    const agora = Date.now(), oc = agora - mvUlt, h = new Date().getHours();
+    if (oc < 20000) dormiu = false;
+    if (oc > 90000 && !dormiu) { dormiu = true; await mvToca('dormir', 0, 'dormindo'); prox = Date.now() + 150000 + Math.random() * 150000; }
+    else if (agora >= prox && oc < 45000 && h >= 6 && h < 23) { const i = Math.floor(Math.random() * 3); await mvToca(['correr', 'espiar', 'dancar'][i], [4200, 4000, 4500][i]); prox = Date.now() + 180000 + Math.random() * 180000; }
+  }, 5000);
+})();
 onAuthStateChanged(auth, u => {
   user = u;
   if (!u) { unsubs.forEach(x => x()); unsubs = []; pronto = false; telaLogin(); return; }
