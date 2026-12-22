@@ -19,7 +19,8 @@
 html,body{margin:0;overflow-x:hidden;overflow-x:clip}
 .fade{animation:fadeUp .28s ease-out}@keyframes fadeUp{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}
 .lua{border:0;background:transparent;font-size:20px;width:38px;height:38px;border-radius:50%;cursor:pointer;line-height:1}.lua:hover{background:var(--sv)}
-.mvivo{position:fixed;left:0;top:0;width:76px;height:76px;z-index:55;cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}.mvivo svg{width:100%;height:100%;overflow:visible}
+.mvbal{position:fixed;z-index:70;background:#fff;color:#2B2140;border-radius:14px;padding:6px 10px;font:700 13px system-ui,sans-serif;max-width:170px;text-align:center;box-shadow:0 4px 14px #0003;pointer-events:none}.mvcor{position:fixed;z-index:70;pointer-events:none;animation:mvcor .9s ease-out forwards}@keyframes mvcor{from{transform:translateY(0);opacity:1}to{transform:translateY(-50px);opacity:0}}
+.mvivo{position:fixed;left:0;top:0;width:76px;height:76px;z-index:55;cursor:pointer;will-change:transform;-webkit-tap-highlight-color:transparent}.mvivo svg{width:100%;height:100%;overflow:visible;transform-origin:50% 50%}
 .festa .cx svg{animation:danca .7s ease-in-out infinite}@keyframes danca{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-34px) rotate(8deg)}}
 .festa{position:fixed;inset:0;z-index:60;pointer-events:none;display:flex;align-items:center;justify-content:center}.festa canvas{position:absolute;inset:0;width:100%;height:100%}
 .festa .cx{position:relative;background:var(--card);color:var(--tx);border-radius:24px;padding:18px 26px;text-align:center;box-shadow:0 10px 40px #0004;animation:pop .35s ease-out;font-weight:800}.festa .cx svg{width:90px;height:90px}
@@ -635,7 +636,7 @@ function mascoteSVG(tipo, h, ox = 0, oy = 0) {
   if (h === 'feliz') o += _bri(82, 22, 4.5, tw) + _bri(16, 30, 3.2, 1 - tw);
   else if (h === 'bravo') o += _tr('M74 14 L80 20 M80 14 L74 20', '#E53935', 2.4, 0.55 + 0.45 * tw);
   else if (h === 'dormindo') for (let i = 0; i < 3; i++) { const p = (fase + i / 3) % 1, x0 = 72 + p * 10, y0 = 30 - p * 20, sz = 2.6 + p * 3; o += _tr(`M${N(x0)} ${N(y0)} L${N(x0 + sz)} ${N(y0)} L${N(x0)} ${N(y0 + sz)} L${N(x0 + sz)} ${N(y0 + sz)}`, '#6B5B95', 1.8, Math.sin(p * Math.PI)); }
-  return `<svg class="mascote" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="94.5" rx="22" ry="3" fill="#000" opacity=".16"/><g class="corpo">${o}</g></svg>`;
+  return `<svg class="mascote" data-h="${h}" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><ellipse cx="50" cy="94.5" rx="22" ry="3" fill="#000" opacity=".16"/><g class="corpo">${o}</g></svg>`;
 }
 const MASCOTES = [['maco', 'Maço'], ['saco', 'Saco'], ['moeda', 'Moeda'], ['carteira', 'Carteira'], ['porco', 'Porquinho'], ['coruja', 'Coruja'], ['nenhum', 'Sem mascote']];
 const tipoMascote = () => { const t = lsGet('mascote', 'saco'); return MASCOTES.some(m => m[0] === t) ? t : 'saco'; };
@@ -2340,7 +2341,7 @@ function telaConfig() {
   if (cfgSub === 'gastos') return telaGastosPessoa();
   if (cfgSub === 'conquistas') return telaConquistas();
   if (cfgSub === 'layout') return `${voltarCfg()}<div class="titulo" style="margin-top:0">🎨 Layout</div><div class="mut">Vale só neste navegador.</div><div class="card"><b>Cor de destaque</b><div class="acentos">${ACENTOS.map(c => `<button data-act="acento" data-c="${c}" class="${lsGet('acento', '') === c ? 'on' : ''}" style="background:${c || 'var(--sv)'}">${c ? '' : 'A'}</button>`).join('')}</div></div><div class="card">${TEMAS.map(([k, n]) => `<div class="lin clic-lin" data-act="tema" data-t="${k}"><div class="t"><b>${n}</b></div><span>${document.documentElement.dataset.tema === k ? '✅' : ''}</span></div>`).join('')}</div>
-    <div class="titulo">🐾 Mascote</div><div class="card"><div class="lin clic-lin" data-act="mvsurp"><div class="t"><b>Aparecer de surpresa</b><small>Corre, dança e dorme de vez em quando</small></div><span>${mvOn() ? '✅' : '⬜'}</span></div></div><div class="card">${MASCOTES.map(([k, n]) => `<div class="lin clic-lin" data-act="mascote" data-t="${k}"><div class="t"><b>${n}</b></div><span>${tipoMascote() === k ? '✅' : ''}</span></div>`).join('')}</div>`;
+    <div class="titulo">🐾 Mascote</div><div class="card"><div class="lin clic-lin" data-act="mvsurp"><div class="t"><b>Aparecer de surpresa</b><small>Corre, dança e dorme de vez em quando</small></div><span>${mvOn() ? '✅' : '⬜'}</span></div></div><div class="card"><label>Nome do mascote (opcional)</label><input value="${esc(lsGet('mascote_nome', ''))}" maxlength="14" onchange="mvSalva('mascote_nome',this.value)"><label>Seu aniversário (dia/mês, ex.: 15/03)</label><input value="${esc(lsGet('mascote_aniv', ''))}" maxlength="5" placeholder="15/03" onchange="mvSalva('mascote_aniv',this.value)"></div><div class="card">${MASCOTES.map(([k, n]) => `<div class="lin clic-lin" data-act="mascote" data-t="${k}"><div class="t"><b>${n}</b></div><span>${tipoMascote() === k ? '✅' : ''}</span></div>`).join('')}</div>`;
   if (cfgSub === 'familia') {
     const cod = fid ? `${fid.slice(0, 5)}-${fid.slice(5)}` : '';
     return `${voltarCfg()}<div class="titulo" style="margin-top:0">👪 Minha família</div>
@@ -4247,32 +4248,115 @@ async function iniciar() {
   render(); ouvir();
 }
 
-// ---------- mascote vivo: corre, espia, dança e dorme ----------
+// ---------- mascote vivo: corre, espia, dança, dorme, fala e recebe carinho ----------
 const mvOn = () => lsGet('mascote_surp', '1') !== '0';
-let mvUlt = Date.now(), mvCena = false;
+window.mvSalva = (k, v) => lsSet(k, String(v).slice(0, k === 'mascote_nome' ? 14 : 5));
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const FALA = {
+  nome: () => lsGet('mascote_nome', '').trim(),
+  toque(h, n) {
+    if (n >= 5) return pick(['Tá bom, tá bom, já entendi! 😅', 'Chega, vou ficar tonto! 🌀', 'Cheio de carinho hoje, hein? 🥰']);
+    if (this.nome() && Math.random() < 0.2) return `Eu sou o ${this.nome()}! 😄`;
+    return pick({
+      feliz: ['Opa, que legal! 😄', 'Hihi, que cócegas!', 'Gostei do carinho 🥰', 'Ai! Que susto... brincadeira!'],
+      preocupado: ['Ai! Agora não, estou preocupado...', 'Será que dá para economizar?', 'Hum... cuidado com os gastos!'],
+      bravo: ['Ai! Estou bravo, hein! 😤', 'Não me cutuque agora!', 'Gastou demais e ainda me cutuca?'],
+      triste: ['Snif... obrigado pelo carinho.', 'Preciso de um colinho... 🥺', 'Fico mais animado com você aqui.'],
+      dormindo: ['Zzz... hã? Ai!', 'Shhh... sonhando com economias.', 'Mais cinco minutinhos...']
+    }[h] || ['Opa, que legal! 😄']);
+  },
+  carinho: () => pick(['Ronrom... que gostoso 🥰', 'Hmmm... continua assim 😌', 'Ai, que delícia de carinho!']),
+  arrasto: () => pick(['Wiii! Estou voando!', 'Ei, para onde vamos? 😲', 'Tô indo, tô indo!']),
+  solto: () => pick(['Aqui está bom! 😎', 'Gostei daqui!', 'Cheguei! 🏁']),
+  saudacao() {
+    const h = new Date().getHours(), n = this.nome();
+    const t = h >= 23 || h < 5 ? 'Ainda acordado? Vai descansar!' : h < 12 ? 'Bom dia!' : h < 18 ? 'Boa tarde!' : 'Boa noite!';
+    return n && Math.random() < 0.5 ? `${t} Sou o ${n} 😄` : t;
+  },
+  especial() {
+    const d = new Date(), dm = String(d.getDate()).padStart(2, '0') + '/' + String(d.getMonth() + 1).padStart(2, '0');
+    if (lsGet('mascote_aniv', '').trim() === dm) return 'Feliz aniversário! 🎂🎉';
+    return { '24/12': 'Feliz Natal! 🎄', '25/12': 'Feliz Natal! 🎄', '31/12': `Feliz ${d.getFullYear() + 1}! 🎆 Muita economia!`, '01/01': 'Feliz Ano Novo! 🎆' }[dm] || null;
+  },
+  dica: () => pick(['Dica: anote cada gasto na hora, é bem mais fácil!', 'Dica: crie metas para guardar um dinheirinho 🎯', 'Dica: o 🏷️ Mais barato compara preços entre mercados', 'Dica: use os lembretes antes do vencimento ⏰', 'Dica: veja o resumo do mês e compare com o anterior 📊', 'Dica: que tal uma partida de Canastra ou UNO? 🃏'])
+};
+let mvUlt = Date.now(), mvCena = false, mvBal = null, mvToques = [], mvCarFim = 0;
 ['pointerdown', 'keydown', 'scroll', 'touchstart'].forEach(e => addEventListener(e, () => { mvUlt = Date.now(); }, { passive: true, capture: true }));
-function mvToca(cena, ms, humor = 'feliz') {
+function mvPosBal() {
+  if (!mvBal) return;
+  if (!mvBal.el.isConnected || Date.now() > mvBal.ate) { mvBal.node.remove(); mvBal = null; return; }
+  const r = mvBal.el.getBoundingClientRect(), n = mvBal.node;
+  n.style.left = Math.max(6, Math.min(innerWidth - n.offsetWidth - 6, r.left + r.width / 2 - n.offsetWidth / 2)) + 'px';
+  n.style.top = Math.max(6, r.top - n.offsetHeight - 6) + 'px';
+}
+function mvFala(el, texto, ms = 2800) {
+  mvBal?.node.remove();
+  const node = document.createElement('div'); node.className = 'mvbal'; node.textContent = texto; document.body.appendChild(node);
+  mvBal = { el, node, ate: Date.now() + ms }; mvPosBal();
+  setTimeout(() => { if (mvBal && mvBal.node === node) mvPosBal(); }, ms + 30);
+}
+function mvCoracoes(el) {
+  const r = el.getBoundingClientRect();
+  [0.25, 0.5, 0.75].forEach((f, i) => { const c = document.createElement('div'); c.className = 'mvcor'; c.textContent = '❤️'; c.style.left = (r.left + r.width * f) + 'px'; c.style.top = (r.top + r.height * 0.2 - i * 6) + 'px'; c.style.fontSize = (16 + i * 3) + 'px'; c.style.animationDelay = (i * 0.08) + 's'; document.body.appendChild(c); setTimeout(() => c.remove(), 1100); });
+}
+// toque, segurar (carinho)
+let mvHold = null;
+document.addEventListener('pointerdown', e => {
+  const el = e.target.closest?.('svg.mascote'); if (!el || el.closest('.mvivo')?.dataset.arrasto) return;
+  let car = false;
+  const t = setTimeout(() => { car = true; mvFala(el, FALA.carinho(), 3000); mvCoracoes(el); mvHold.iv = setInterval(() => { mvCoracoes(el); }, 700); }, 300);
+  mvHold = { t, iv: 0, el, get car() { return car; } };
+}, true);
+['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, () => {
+  if (!mvHold) return; clearTimeout(mvHold.t); clearInterval(mvHold.iv); if (mvHold.car) mvCarFim = Date.now(); mvHold = null;
+}, true));
+document.addEventListener('click', e => {
+  const el = e.target.closest?.('svg.mascote'); if (!el) return;
+  if (Date.now() - mvCarFim < 400) { e.stopPropagation(); e.preventDefault(); return; }
+  const agora = Date.now(); mvToques.push(agora); mvToques = mvToques.filter(x => agora - x < 4000);
+  mvCoracoes(el);
+  const d = el.closest('.mvivo');
+  if (!el.closest('.rosto')) mvFala(el, FALA.toque(el.dataset.h || 'feliz', mvToques.length));
+  if (d && d._susto) d._susto();
+}, true);
+
+function mvToca(cena, ms, humor = 'feliz', fala = null) {
   return new Promise(res => {
     if (mvCena) return res();
     mvCena = true;
     const W = innerWidth, H = innerHeight, tp = 76, pi = Math.PI;
-    const d = document.createElement('div'); d.className = 'mvivo'; d.innerHTML = mascoteSVG(tipoMascote(), humor);
+    const d = document.createElement('div'); d.className = 'mvivo'; d.style.touchAction = 'none'; d.innerHTML = mascoteSVG(tipoMascote(), humor);
     document.body.appendChild(d);
-    const dir = Math.random() < 0.5 ? 1 : -1, py = H * (0.35 + Math.random() * 0.4), px = W * (0.25 + Math.random() * 0.5);
-    let susto = 0, t0 = performance.now(); const ini = Date.now();
-    d.onclick = () => { susto = performance.now(); if (cena !== 'dormir') d.innerHTML = mascoteSVG(tipoMascote(), 'preocupado'); setTimeout(() => { if (d.isConnected && cena !== 'dormir') d.innerHTML = mascoteSVG(tipoMascote(), 'feliz'); }, 500); };
-    const fim = () => { d.remove(); mvCena = false; res(); };
+    const dir = Math.random() < 0.5 ? 1 : -1, py = H * (0.35 + Math.random() * 0.4), px = W * (0.3 + Math.random() * 0.4);
+    let susto = 0, t0 = performance.now(), livre = false, lx = 0, ly = 0, ult = [0, 0], fimLivre = 0, dx0 = 0, dy0 = 0, down = false;
+    const ini = Date.now();
+    d._susto = () => { susto = performance.now(); if (cena !== 'dormir') { d.innerHTML = mascoteSVG(tipoMascote(), 'preocupado'); setTimeout(() => { if (d.isConnected && cena !== 'dormir') d.innerHTML = mascoteSVG(tipoMascote(), 'feliz'); }, 500); } };
+    d.addEventListener('pointerdown', e => { down = true; dx0 = e.clientX; dy0 = e.clientY; d.setPointerCapture?.(e.pointerId); });
+    d.addEventListener('pointermove', e => {
+      if (!down) return;
+      if (!livre && Math.hypot(e.clientX - dx0, e.clientY - dy0) > 8) { livre = true; d.dataset.arrasto = '1'; clearTimeout(mvHold?.t); lx = ult[0]; ly = ult[1]; dx0 = e.clientX; dy0 = e.clientY; mvFala(d, FALA.arrasto(), 2500); }
+      if (livre) { lx += e.clientX - dx0; ly += e.clientY - dy0; dx0 = e.clientX; dy0 = e.clientY; }
+    });
+    const solta = () => { if (!down) return; down = false; if (livre) { mvFala(d, FALA.solto(), 2800); fimLivre = performance.now() + 3000; mvCarFim = Date.now(); } };
+    d.addEventListener('pointerup', solta); d.addEventListener('pointercancel', solta);
+    const fim = () => { if (mvBal && mvBal.el === d) { mvBal.node.remove(); mvBal = null; } d.remove(); mvCena = false; res(); };
+    if (fala) mvFala(d, fala, 4000);
     const passo = now => {
       if (!d.isConnected) return;
       const v = cena === 'dormir' ? 1 : Math.min(1, (now - t0) / ms);
       let x = 0, y = py - tp / 2, rz = 0, sx = 1, esc = 1, ry = 0;
-      if (cena === 'correr') { const tot = W + 2 * tp; x = dir > 0 ? -tp + tot * v : W + tp - tot * v; y = py - tp - Math.abs(Math.sin(v * pi * 16)) * tp * 0.22; rz = Math.sin(v * pi * 32) * 6; sx = dir; }
+      if (livre) { x = lx; y = ly; rz = 6; }
+      else if (cena === 'correr') { const tot = W + 2 * tp; x = dir > 0 ? -tp + tot * v : W + tp - tot * v; y = py - tp - Math.abs(Math.sin(v * pi * 16)) * tp * 0.22; rz = Math.sin(v * pi * 32) * 6; sx = dir; }
       else if (cena === 'espiar') { const vis = v < 0.2 ? v / 0.2 : v < 0.8 ? 1 : (1 - v) / 0.2; x = dir > 0 ? -tp + tp * 0.6 * vis : W - tp * 0.6 * vis; rz = dir * 15 + Math.sin(v * pi * 12) * 4; }
       else if (cena === 'dancar') { x = px - tp / 2 + Math.sin(v * pi * 6) * tp * 0.25; y -= Math.abs(Math.sin(v * pi * 10)) * tp * 0.25; rz = Math.sin(v * pi * 10) * 14; ry = v > 0.6 && v < 0.8 ? 360 * (v - 0.6) / 0.2 : 0; esc = Math.min(1, v / 0.1, (1 - v) / 0.1); }
       else { x = W - tp - 16; y = H * 0.8 - tp; esc = Math.min(1, (now - t0) / 500); }
+      ult = [x, y];
       const sp = susto ? Math.max(0, 1 - (now - susto) / 500) : 0, sv = sp ? Math.sin((1 - sp) * pi) : 0;
-      d.style.transform = `translate(${x}px,${y - sv * tp * 0.5}px) rotate(${rz + Math.sin((1 - sp) * pi * 8) * 10 * (sp ? 1 : 0)}deg) rotateY(${ry}deg) scale(${sx * esc},${esc})`;
-      if (cena === 'dormir') { if (mvUlt > ini) { d.style.transition = 'opacity .3s'; d.style.opacity = 0; setTimeout(fim, 300); return; } }
+      d.style.transform = `translate(${x}px,${y - sv * tp * 0.5}px)`;
+      const svg = d.firstElementChild; if (svg) svg.style.transform = `rotate(${rz + (sp ? Math.sin((1 - sp) * pi * 8) * 10 : 0)}deg) rotateY(${ry}deg) scale(${sx * esc},${esc})`;
+      mvPosBal();
+      if (livre) { if (!down && fimLivre && now > fimLivre) return fim(); }
+      else if (cena === 'dormir') { if (mvUlt > ini) { d.style.transition = 'opacity .3s'; d.style.opacity = 0; setTimeout(fim, 300); return; } }
       else if (v >= 1) return fim();
       requestAnimationFrame(passo);
     };
@@ -4282,11 +4366,15 @@ function mvToca(cena, ms, humor = 'feliz') {
 (function mvLoop() {
   let prox = Date.now() + 45000 + 150000 + Math.random() * 150000, dormiu = false;
   setInterval(async () => {
-    if (!mvOn() || tipoMascote() === 'nenhum' || document.hidden || mvCena || !document.body.dataset) return;
+    if (!mvOn() || tipoMascote() === 'nenhum' || document.hidden || mvCena) return;
     const agora = Date.now(), oc = agora - mvUlt, h = new Date().getHours();
     if (oc < 20000) dormiu = false;
     if (oc > 90000 && !dormiu) { dormiu = true; await mvToca('dormir', 0, 'dormindo'); prox = Date.now() + 150000 + Math.random() * 150000; }
-    else if (agora >= prox && oc < 45000 && h >= 6 && h < 23) { const i = Math.floor(Math.random() * 3); await mvToca(['correr', 'espiar', 'dancar'][i], [4200, 4000, 4500][i]); prox = Date.now() + 180000 + Math.random() * 180000; }
+    else if (agora >= prox && oc < 45000 && h >= 6 && h < 23) {
+      const i = Math.floor(Math.random() * 3), cena = ['correr', 'espiar', 'dancar'][i];
+      const fala = cena === 'dancar' ? (FALA.especial() || (Math.random() < 0.33 ? FALA.dica() : FALA.saudacao())) : null;
+      await mvToca(cena, [4200, 4000, 4500][i], 'feliz', fala); prox = Date.now() + 180000 + Math.random() * 180000;
+    }
   }, 5000);
 })();
 onAuthStateChanged(auth, u => {
